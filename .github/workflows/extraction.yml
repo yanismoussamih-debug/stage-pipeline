@@ -11,6 +11,7 @@ on:
       - "scripts/**"
       - "pipeline/**"
       - ".github/workflows/**"
+      - "requirements.txt"
 
 concurrency:
   group: extraction
