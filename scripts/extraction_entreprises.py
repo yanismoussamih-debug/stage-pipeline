@@ -68,7 +68,8 @@ USE_BROWSER = "--sans-navigateur" not in ARGS
 FRESH = "--frais" in ARGS
 import os as _os  # noqa: E402
 T0 = time.monotonic()
-BUDGET_MIN = float(_os.environ.get("BUDGET_MIN") or 0)  # sur GitHub : on s'arrête à temps pour écrire le tableau
+BUDGET_MIN = float(_os.environ.get("BUDGET_MIN") or 0)
+DETECT_BUDGET_MIN = float(_os.environ.get("DETECT_BUDGET_MIN") or 0)  # sur GitHub : on s'arrête à temps pour écrire le tableau
 
 
 def over_budget() -> bool:
@@ -318,22 +319,40 @@ def detect(emps: list[Employer], fetcher: Fetcher, browser: Browser | None) -> N
             e.detection, e.confiance = "page carrière connue : lien direct vers le logiciel", "haute"
         else:
             todo.append(e)
+    pending: set[str] = set()
     now = {e.name for e in todo} | {e.name for e in emps if e.cabinet is None and e.confiance == "haute"
                                         and e.detection.startswith("page carrière connue") and e.name not in cache}
     if todo:
         print(f"ÉTAPE détection : {len(todo)} employeur(s) à explorer (une seule fois, résultat gardé dans "
               f"{CACHE.relative_to(ROOT)})", flush=True)
         seeds = {e.name: Seed(site=e.site or origin(e.careers), careers=e.careers) for e in todo}
-        firms = [Firm(row=0, name=e.name, tier=e.categorie, aliases=e.aliases, site_carriere=e.careers) for e in todo]
-        findings = Discoverer(fetcher, browser, seeds, lambda m: print(m, flush=True)).run(
-            firms, use_browser=browser is not None, workers=6)
-        for e, f in zip(todo, findings):
-            e.ats, e.ident = f.ats, f.identifiant
-            e.site_carriere = f.site_carriere or e.careers
-            e.confiance = f.confiance
-            e.detection = " ; ".join([r for r in f.raisons if r][:4] + ([f"accès : {f.acces}"] if f.acces != "ok" else []))
+        disc = Discoverer(fetcher, browser, seeds, lambda m: print(m, flush=True))
+        # par paquets de 24, avec le cache écrit après chaque paquet : un passage coupé garde ce qui est trouvé,
+        # et sur GitHub la détection s'arrête à DETECT_BUDGET_MIN pour laisser le temps de lire les offres
+        for i in range(0, len(todo), 24):
+            if DETECT_BUDGET_MIN and (time.monotonic() - T0) / 60 > DETECT_BUDGET_MIN:
+                rest = todo[i:]
+                for e in rest:
+                    pending.add(e.name)
+                    e.ats, e.detection, e.confiance = None, "détection pas encore faite (prochain passage)", ""
+                print(f"  temps de détection écoulé : {len(rest)} employeur(s) gardés pour le prochain passage", flush=True)
+                break
+            batch = todo[i:i + 24]
+            firms = [Firm(row=0, name=e.name, tier=e.categorie, aliases=e.aliases, site_carriere=e.careers) for e in batch]
+            for e, f in zip(batch, disc.run(firms, use_browser=browser is not None, workers=6)):
+                e.ats, e.ident = f.ats, f.identifiant
+                e.site_carriere = f.site_carriere or e.careers
+                e.confiance = f.confiance
+                e.detection = " ; ".join([r for r in f.raisons if r][:4] + ([f"accès : {f.acces}"] if f.acces != "ok" else []))
+            save_cache(emps, cache, now, pending | {x.name for x in todo[i + 24:]})
+            print(f"  détection : {min(i + 24, len(todo))}/{len(todo)} ({(time.monotonic() - T0) / 60:.0f} min depuis le début)",
+                  flush=True)
+    save_cache(emps, cache, now, pending)
+
+
+def save_cache(emps: list[Employer], cache: dict, now: set[str], skip: set[str]) -> None:
     for e in emps:
-        if e.cabinet is None:
+        if e.cabinet is None and e.name not in skip:
             cache[e.name] = {"ats": e.ats, "identifiant": e.ident, "site_carriere": e.site_carriere,
                              "careers_cfg": e.careers, "confiance": e.confiance, "detection": e.detection,
                              "detecte_le": TODAY.isoformat() if e.name in now else (cache.get(e.name) or {}).get("detecte_le")}
@@ -839,6 +858,8 @@ def main() -> None:
             t0 = time.monotonic()
             if over_budget():
                 return e, [], "", "temps du passage écoulé (repris au prochain passage)"
+            if (e.detection or "").startswith("détection pas encore faite"):
+                return e, [], "", "site carrière pas encore détecté (prochain passage)"
             try:
                 offers, how = collect_employer(e, fetcher, br)
                 return e, offers, f"{how} ({time.monotonic() - t0:.0f} s)", None

@@ -45,7 +45,8 @@ jobs:
 
       - name: Extraction
         env:
-          BUDGET_MIN: "270"   # au bout de 4 h 30, on arrête de lire et on écrit le tableau avec ce qu'on a
+          BUDGET_MIN: "270"         # au bout de 4 h 30, on arrête de lire et on écrit le tableau avec ce qu'on a
+          DETECT_BUDGET_MIN: "150"  # détection des sites carrières arrêtée à 2 h 30 ; la suite au prochain passage
         run: |
           mkdir -p data out logs
           python scripts/extraction_entreprises.py
