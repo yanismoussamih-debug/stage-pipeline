@@ -813,7 +813,11 @@ def main() -> None:
     print(f"ÉTAPE liste : {len(emps)} employeur(s) ({sum(e.cabinet is not None for e in emps)} cabinets du tracker). "
           "Premier passage : compter 1 h 30 à 2 h (détection des sites), puis 30 à 45 min les fois suivantes.", flush=True)
     seeds = load_seeds(ROOT / "config" / "sites.yaml")
-    extra_ca = {host_of(s.site): ROOT / s.tls_intermediaire for s in seeds.values() if s.tls_intermediaire and s.site}
+    extra_ca = {host_of(s.site): ROOT / s.tls_intermediaire for s in seeds.values()
+                if s.tls_intermediaire and s.site and (ROOT / s.tls_intermediaire).exists()}
+    for s in seeds.values():
+        if s.tls_intermediaire and s.site and not (ROOT / s.tls_intermediaire).exists():
+            print(f"  (certificat {s.tls_intermediaire} absent : {host_of(s.site)} lu sans lui, il peut échouer)")
     fetcher = PoliteFetcher(State(ROOT / "data" / "state.sqlite"), max_age=timedelta(hours=10), refresh=FRESH, extra_ca=extra_ca)
     browser = Browser(fetcher) if USE_BROWSER else None
     coverage: dict[str, dict] = {}
