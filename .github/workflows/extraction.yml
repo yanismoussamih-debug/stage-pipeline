@@ -20,7 +20,7 @@ concurrency:
 jobs:
   extraction:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
@@ -34,8 +34,8 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Cache HTTP et détection des sites carrières (gardés d'un jour à l'autre)
-        uses: actions/cache@v4
+      - name: Reprendre le cache HTTP et la détection des sites carrières
+        uses: actions/cache/restore@v4
         with:
           path: |
             data/state.sqlite
@@ -44,9 +44,20 @@ jobs:
           restore-keys: etat-
 
       - name: Extraction
+        env:
+          BUDGET_MIN: "270"   # au bout de 4 h 30, on arrête de lire et on écrit le tableau avec ce qu'on a
         run: |
           mkdir -p data out logs
           python scripts/extraction_entreprises.py
+
+      - name: Garder le cache pour le prochain passage (même si le passage a échoué)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/state.sqlite
+            data/entreprises_ats.yaml
+          key: etat-${{ github.run_id }}
 
       - name: Tableau du jour
         if: always()

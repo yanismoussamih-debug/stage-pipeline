@@ -66,6 +66,13 @@ ONLY = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--only=")), None)
 REDETECT = "--redetecter" in ARGS
 USE_BROWSER = "--sans-navigateur" not in ARGS
 FRESH = "--frais" in ARGS
+import os as _os  # noqa: E402
+T0 = time.monotonic()
+BUDGET_MIN = float(_os.environ.get("BUDGET_MIN") or 0)  # sur GitHub : on s'arrête à temps pour écrire le tableau
+
+
+def over_budget() -> bool:
+    return BUDGET_MIN > 0 and (time.monotonic() - T0) / 60 > BUDGET_MIN
 
 CONFIG = ROOT / "config" / "entreprises.yaml"
 TRACKER = ROOT / "data" / "tracker.xlsx"
@@ -830,6 +837,8 @@ def main() -> None:
 
         def one(e: Employer, br: Browser | None) -> tuple[Employer, list[RawOffer], str, str | None]:
             t0 = time.monotonic()
+            if over_budget():
+                return e, [], "", "temps du passage écoulé (repris au prochain passage)"
             try:
                 offers, how = collect_employer(e, fetcher, br)
                 return e, offers, f"{how} ({time.monotonic() - t0:.0f} s)", None
@@ -856,6 +865,9 @@ def main() -> None:
         if retry:
             print(f"ÉTAPE navigateur : {len(retry)} site(s) maison relus avec Playwright", flush=True)
             for n, e in enumerate(retry, 1):
+                if over_budget():
+                    print("  temps du passage écoulé : relecture navigateur arrêtée", flush=True)
+                    break
                 e2, offers, how, err = one(e, browser)
                 if offers or err is None:
                     raw[:] = [(x, o) for x, o in raw if x is not e]
@@ -925,6 +937,8 @@ def main() -> None:
         started = time.monotonic()
 
         def read_one(eo):
+            if over_budget():
+                return
             enrich(eo[1], fetcher)
             with progress_lock:
                 done[0] += 1
@@ -936,6 +950,8 @@ def main() -> None:
         if browser is not None:
             empty = [o for _, o in to_read if len(o.text or "") < 300 and "anti-robot" not in o.extra.get("page", "")][:80]
             for o in empty:
+                if over_budget():
+                    break
                 try:
                     enrich(o, fetcher, browser)
                 except Exception:  # noqa: BLE001 — page illisible : l'offre reste avec ce qu'on sait
