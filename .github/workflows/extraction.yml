@@ -4,6 +4,13 @@ on:
   schedule:
     - cron: "17 5 * * *"   # chaque jour vers 6 h 17 (heure de Paris en hiver)
   workflow_dispatch: {}    # bouton « Run workflow » pour lancer à la main
+  push:                    # et à chaque modification de la config ou du code
+    branches: [main]
+    paths:
+      - "config/**"
+      - "scripts/**"
+      - "pipeline/**"
+      - ".github/workflows/**"
 
 concurrency:
   group: extraction
