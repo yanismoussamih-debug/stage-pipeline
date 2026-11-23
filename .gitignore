@@ -1,0 +1,10 @@
+# données personnelles et sorties : jamais sur GitHub
+data/
+out/
+logs/
+inbox/
+*.xlsx
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

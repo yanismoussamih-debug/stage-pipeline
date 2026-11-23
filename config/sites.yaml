@@ -1,0 +1,122 @@
+# Sites officiels des cabinets : point de départ de `python -m pipeline discover`.
+# Clé = nom exact de l'onglet Cabinets. Modifiable par Yanis.
+#   site            page d'accueil officielle (discover y cherche le lien « Carrières / Careers / Rejoignez-nous »)
+#   careers         (optionnel) page carrière connue, testée en premier si le lien n'est pas trouvable sur l'accueil
+#   positionnement  (optionnel) texte écrit dans Positionnement seulement si la cellule vaut « À compléter »
+#   note            (optionnel) remarque reprise dans le rapport
+#   tls_intermediaire (optionnel) certificat intermédiaire que le serveur oublie d'envoyer, pour ce domaine seulement
+#                   (la vérification TLS reste complète ; jamais de désactivation ni d'imitation d'empreinte)
+# Ce fichier ne sert qu'à amorcer : dès qu'une valeur existe dans l'onglet Cabinets, c'est elle qui prime.
+# Un cabinet renommé retrouve son entrée par ses alias.
+# Domaines vérifiés par recherche web le 21/09/2026 pour les boutiques les moins connues.
+
+"McKinsey & Company":
+  site: https://www.mckinsey.com/fr
+  careers: https://www.mckinsey.com/careers
+"Boston Consulting Group (BCG)":
+  site: https://www.bcg.com/offices/paris/default
+  careers: https://careers.bcg.com/
+"Bain & Company":
+  site: https://www.bain.com/fr/
+  careers: https://www.bain.com/careers/
+"Roland Berger":
+  site: https://www.rolandberger.com/fr/
+"Oliver Wyman":
+  site: https://www.oliverwyman.com/
+"Kearney":
+  site: https://www.kearney.com/
+"Strategy& (PwC)":
+  site: https://www.strategyand.pwc.com/fr/fr.html
+"EY-Parthenon":
+  site: https://www.ey.com/fr_fr/services/strategy
+  careers: https://www.ey.com/fr_fr/careers
+"Arthur D. Little":
+  site: https://www.adlittle.com/fr
+"L.E.K. Consulting":
+  site: https://www.lek.com/
+"OC&C Strategy Consultants":
+  site: https://www.occstrategy.com/en/
+"Simon-Kucher":
+  site: https://www.simon-kucher.com/fr
+"Deloitte (Monitor / Strategy)":
+  site: https://www.deloitte.com/fr/fr.html
+"Advancy":
+  site: https://www.advancy.com/
+"Estin & Co":
+  site: https://estin.com/
+"CVA (Corporate Value Associates)":
+  site: https://www.corporate-value.com/
+"Mars & Co":
+  site: https://www.marsandco.com/
+"Eleven Strategy":
+  site: https://eleven-strategy.com/
+"Circle Strategy":
+  site: https://www.circle-strategy.com/
+"Cylad Consulting":
+  site: https://cylad.com/
+"Eight Advisory (Stratégie & Opérations)":
+  site: https://www.8advisory.com/fr/
+  note: "Ex-Mawenzi Partners (racheté par Eight Advisory en 2024) ; filtrer les offres sur l'équipe Stratégie & Opérations."
+"Advention Business Partners":
+  site: https://www.adventionbp.com/
+"Ares & Co":
+  site: https://www.aresandco.com/
+  positionnement: "Stratégie, services financiers (banque, assurance, fonds)"
+"Emerton":
+  site: https://www.emerton.co/
+  positionnement: "Stratégie industrie & tech, marchés émergents, PE"
+"Altermind":
+  site: https://altermind.com/fr/
+  note: "Pas de page carrière sur altermind.com ; la filiale Altermind Economics recrute par email (hiring@altermind-economics.com)."
+"Indefi":
+  site: https://indefi.com/
+"Kéa":
+  site: https://www.kea-partners.com/
+  careers: https://www.kea-partners.com/annonces/
+  # le serveur n'envoie pas l'intermédiaire Sectigo DV R36 (récupéré à l'adresse AIA de son certificat, valable
+  # jusqu'en 2036, SHA-256 8C:54:C3:34…EF:22:E0) : fourni pour ce domaine seulement, chaîne vérifiée jusqu'à la racine
+  tls_intermediaire: config/certs/sectigo-dv-r36.pem
+"Alvarez & Marsal":
+  site: https://www.alvarezandmarsal.com/
+  careers: https://careers.alvarezandmarsal.com/
+"AlixPartners":
+  site: https://www.alixpartners.com/
+"Opeo":
+  site: https://www.opeo.consulting/
+"Argon & Co":
+  site: https://www.argonandco.com/
+"Accenture (Strategy & Consulting)":
+  site: https://www.accenture.com/fr-fr
+"Capgemini Invent":
+  site: https://www.capgemini.com/fr-fr/
+"BearingPoint":
+  site: https://www.bearingpoint.com/fr-fr/
+"Wavestone":
+  site: https://www.wavestone.com/fr/
+"Sia Partners":
+  site: https://www.sia-partners.com/fr
+"Eurogroup Consulting":
+  site: https://www.eurogroupconsulting.com/fr/
+"Colombus Consulting":
+  site: https://colombus-consulting.com/
+"Julhiet Sterwen":
+  site: https://www.julhiet-sterwen.com/
+"Onepoint":
+  site: https://www.groupeonepoint.com/fr/
+"Square Management":
+  site: https://www.square-management.com/
+"Stanwell":
+  site: https://stanwell.fr/
+"Bartle":
+  site: https://bartle.fr/
+  positionnement: "Management, innovation, transformation"
+"Alcimed":
+  site: https://www.alcimed.com/fr/
+  careers: https://www.alcimed.com/fr/recrutement/
+"KPMG (Advisory)":
+  site: https://kpmg.com/fr/fr.html
+"PwC (Advisory)":
+  site: https://www.pwc.fr/
+"EY Consulting":
+  site: https://www.ey.com/fr_fr
+  careers: https://www.ey.com/fr_fr/careers

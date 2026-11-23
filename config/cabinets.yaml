@@ -1,0 +1,648 @@
+cabinets:
+- name: McKinsey & Company
+  tier: MBB
+  positionnement: Généraliste
+  presence_golfe: Oui
+  aliases:
+  - McKinsey
+  - McKinsey & Co
+  site_carriere: https://www.mckinsey.com/fr/careers/careers-in-france
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Boston Consulting Group (BCG)
+  tier: MBB
+  positionnement: Généraliste
+  presence_golfe: Oui
+  aliases:
+  - BCG
+  - The Boston Consulting Group
+  - Boston Consulting Group
+  - BCG X
+  site_carriere: https://careers.bcg.com/global/en/search-results
+  ats: generic
+  identifiant_ats: eightfold:bcg
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Bain & Company
+  tier: MBB
+  positionnement: Généraliste, private equity
+  presence_golfe: Oui
+  aliases:
+  - Bain
+  - Bain & Co
+  site_carriere: https://www.bain.com/careers/
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Roland Berger
+  tier: Tier 2
+  positionnement: Généraliste, industrie
+  presence_golfe: Oui
+  aliases:
+  - Roland Berger Strategy Consultants
+  site_carriere: https://www.rolandberger.com/en/Join/All-Jobs/
+  ats: smartrecruiters
+  identifiant_ats: RolandBerger
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Oliver Wyman
+  tier: Tier 2
+  positionnement: Généraliste, services financiers
+  presence_golfe: Oui
+  aliases:
+  - Oliver Wyman Group
+  site_carriere: https://careers.marsh.com/global/en/oliver-wyman-search
+  ats: workday
+  identifiant_ats: mmc.wd1.myworkdayjobs.com/MMC
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice:
+  - Oliver Wyman
+- name: Kearney
+  tier: Tier 2
+  positionnement: Généraliste, opérations, achats
+  presence_golfe: Oui
+  aliases:
+  - A.T. Kearney
+  - AT Kearney
+  site_carriere: https://kearney.recsolu.com/job_boards/1
+  ats: generic
+  identifiant_ats: yello:kearney
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Strategy& (PwC)
+  tier: Tier 2
+  positionnement: Généraliste (réseau PwC)
+  presence_golfe: Oui
+  aliases:
+  - Strategy&
+  - PwC Strategy&
+  site_carriere: https://carrieres.pwc.fr/fr/stage-offres.html
+  ats: workday
+  identifiant_ats: pwc.wd3.myworkdayjobs.com/Global_Campus_Careers
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice:
+  - Strategy&
+  - Strategyand
+  - Strategy and
+- name: EY-Parthenon
+  tier: Tier 2
+  positionnement: Stratégie & transactions
+  presence_golfe: Oui
+  aliases:
+  - EY Parthenon
+  - Parthenon-EY
+  site_carriere: https://eyglobal.yello.co/job_boards/c1riT--B2O-KySgYWsZO1Q?locale=fr
+  ats: generic
+  identifiant_ats: yello:eyglobal
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice:
+  - Parthenon
+  - Strategy and Transactions
+  - Strategy & Transactions
+  - Stratégie et Transactions
+- name: Arthur D. Little
+  tier: Tier 2
+  positionnement: Innovation, télécoms, énergie
+  presence_golfe: Oui
+  aliases:
+  - ADL
+  - Arthur D Little
+  site_carriere: https://www.adlittle.com/en/careers
+  ats: generic
+  identifiant_ats: icims:early-careers-adlittle
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: L.E.K. Consulting
+  tier: Tier 2
+  positionnement: Due diligence, santé, conso
+  presence_golfe: À vérifier
+  aliases:
+  - LEK Consulting
+  - LEK
+  site_carriere: https://lek.tal.net/vx/lang-en-GB/mobile-0/system-42/appcentre-1/brand-2/candidate/jobboard/vacancy/1/adv/
+  ats: generic
+  identifiant_ats: oleeo:lek
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: OC&C Strategy Consultants
+  tier: Tier 2
+  positionnement: Conso, retail, TMT, PE
+  presence_golfe: À vérifier
+  aliases:
+  - OC&C
+  site_carriere: https://careers.occstrategy.com/vacancies/vacancy-search-results.aspx
+  ats: generic
+  identifiant_ats: eploy:careers.occstrategy.com
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Simon-Kucher
+  tier: Tier 2
+  positionnement: Pricing, croissance
+  presence_golfe: À vérifier
+  aliases:
+  - Simon-Kucher & Partners
+  - Simon Kucher
+  site_carriere: https://simon-kucher.csod.com/ux/ats/careersite/6/home?c=simon-kucher
+  ats: generic
+  identifiant_ats: cornerstone:simon-kucher
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Deloitte (Monitor / Strategy)
+  tier: Tier 2
+  positionnement: Généraliste (réseau Deloitte)
+  presence_golfe: Oui
+  aliases:
+  - Monitor Deloitte
+  - Deloitte Strategy
+  site_carriere: https://www.deloitte.com/fr/fr/careers/content/job/results.html?icid=top_results
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice:
+  - Monitor
+  - Strategy
+  - Stratégie
+- name: Advancy
+  tier: Boutique strat
+  positionnement: Stratégie, M&A, transformation
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://advancy.recruitee.com/careers
+  ats: recruitee
+  identifiant_ats: advancy.recruitee.com
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Estin & Co
+  tier: Boutique strat
+  positionnement: Croissance, due diligence
+  presence_golfe: À vérifier
+  aliases:
+  - Estin
+  site_carriere: https://estin.com/careers/apply/
+  ats: none
+  identifiant_ats: null
+  mode_recrutement: Candidature spontanée
+  statut: À cibler
+  filtre_practice: []
+- name: CVA (Corporate Value Associates)
+  tier: Boutique strat
+  positionnement: Généraliste
+  presence_golfe: À vérifier
+  aliases:
+  - CVA
+  - Corporate Value Associates
+  site_carriere: https://www.corporate-value.com/careers
+  ats: none
+  identifiant_ats: null
+  mode_recrutement: Candidature spontanée
+  statut: À cibler
+  filtre_practice: []
+- name: Mars & Co
+  tier: Boutique strat
+  positionnement: Généraliste
+  presence_golfe: À vérifier
+  aliases:
+  - Mars and Co
+  - Mars & Company
+  site_carriere: https://www.marsandco.com/careers/apply-to-mars-co/
+  ats: none
+  identifiant_ats: null
+  mode_recrutement: Candidature spontanée
+  statut: À cibler
+  filtre_practice: []
+- name: Eleven Strategy
+  tier: Boutique strat
+  positionnement: Stratégie, innovation
+  presence_golfe: À vérifier
+  aliases:
+  - eleven
+  - eleven strategy & management consultants
+  site_carriere: https://www.eleven.fr/careers
+  ats: generic
+  identifiant_ats: zohorecruit
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Circle Strategy
+  tier: Boutique strat
+  positionnement: Généraliste
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://careers.flatchr.io/fr/company/circlestrategy/
+  ats: generic
+  identifiant_ats: flatchr
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Cylad Consulting
+  tier: Boutique strat
+  positionnement: Généraliste
+  presence_golfe: À vérifier
+  aliases:
+  - Cylad
+  site_carriere: https://cylad.com/job/
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Eight Advisory (Stratégie & Opérations)
+  tier: Boutique strat
+  positionnement: Stratégie & opérations (ex-Mawenzi), transactions
+  presence_golfe: À vérifier
+  aliases:
+  - Mawenzi
+  - Mawenzi Partners
+  site_carriere: https://www.8advisory.com/emplois/
+  ats: recruitee
+  identifiant_ats: 8advisory.recruitee.com
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice:
+  - Stratégie
+  - Strategy
+  - Opérations
+  - Operations
+  - Mawenzi
+- name: Advention Business Partners
+  tier: Boutique strat
+  positionnement: Industrie, B2B
+  presence_golfe: À vérifier
+  aliases:
+  - Advention
+  site_carriere: https://www.adventionbp.com/career
+  ats: none
+  identifiant_ats: null
+  mode_recrutement: Candidature spontanée
+  statut: À cibler
+  filtre_practice: []
+- name: Ares & Co
+  tier: Boutique strat
+  positionnement: Stratégie, services financiers (banque, assurance, fonds)
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://app.bc.direct/recruitment/career/6762df316023b0056f41bb7a?page=1&limit=10
+  ats: generic
+  identifiant_ats: bcdirect:6762df316023b0056f41bb7a
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Emerton
+  tier: Boutique strat
+  positionnement: Stratégie industrie & tech, marchés émergents, PE
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://www.emerton.co/fr/careers
+  ats: recruitee
+  identifiant_ats: emertongroup.recruitee.com
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Altermind
+  tier: Boutique strat
+  positionnement: Stratégie, économie
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: null
+  ats: null
+  identifiant_ats: null
+  mode_recrutement: null
+  statut: À cibler
+  filtre_practice: []
+- name: Indefi
+  tier: Boutique strat
+  positionnement: Asset management, private equity
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://indefi.teamtailor.com/jobs
+  ats: teamtailor
+  identifiant_ats: indefi.teamtailor.com
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Kéa
+  tier: Boutique strat
+  positionnement: Stratégie & transformation
+  presence_golfe: À vérifier
+  aliases:
+  - Kea & Partners
+  - Kéa & Partners
+  - Kea
+  site_carriere: https://www.kea-partners.com/annonces/
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Alvarez & Marsal
+  tier: Perf & Ops
+  positionnement: Restructuring, performance
+  presence_golfe: Oui
+  aliases:
+  - A&M
+  site_carriere: https://careers.alvarezandmarsal.com/search/jobs
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: AlixPartners
+  tier: Perf & Ops
+  positionnement: Restructuring, performance
+  presence_golfe: À vérifier
+  aliases:
+  - Alix Partners
+  site_carriere: https://www.alixpartners.com/careers/students-and-recent-graduates/
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Opeo
+  tier: Perf & Ops
+  positionnement: Excellence opérationnelle
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://www.opeo.consulting/carrieres/
+  ats: generic
+  identifiant_ats: factorial:opeo
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Argon & Co
+  tier: Perf & Ops
+  positionnement: Supply chain, opérations
+  presence_golfe: À vérifier
+  aliases:
+  - Argon Consulting
+  site_carriere: https://www.argonandco.com/fr/carrieres/
+  ats: none
+  identifiant_ats: null
+  mode_recrutement: Candidature spontanée
+  statut: À cibler
+  filtre_practice: []
+- name: Accenture (Strategy & Consulting)
+  tier: Management
+  positionnement: Transformation, tech
+  presence_golfe: Oui
+  aliases:
+  - Accenture
+  - Accenture Strategy
+  site_carriere: https://www.accenture.com/fr-fr/careers/explore-careers/career-areas
+  ats: workday
+  identifiant_ats: accenture.wd103.myworkdayjobs.com/AccentureCareers
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice:
+  - Strategy
+  - Stratégie
+  - Management Consulting
+  - Conseil en management
+- name: Capgemini Invent
+  tier: Management
+  positionnement: Innovation, transformation digitale
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://www.capgemini.com/fr-fr/carrieres/parcours-professionnels/etudiants-jeunes-diplomes/stage-et-alternance/
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice:
+  - Invent
+- name: BearingPoint
+  tier: Management
+  positionnement: Management & technologie
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://carrieresfrance.bearingpoint.com/
+  ats: teamtailor
+  identifiant_ats: carrieresfrance.bearingpoint.com
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Wavestone
+  tier: Management
+  positionnement: Transformation, stratégie SI
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://www.wavestone.com/fr/carrieres/nos-offres/
+  ats: smartrecruiters
+  identifiant_ats: Wavestone1
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice:
+  - Stratégie
+  - Gouvernance
+  - Transformation
+- name: Sia Partners
+  tier: Management
+  positionnement: Management, data / IA
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://www.sia-partners.com/fr/opportunities
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Eurogroup Consulting
+  tier: Management
+  positionnement: Secteur public, transformation
+  presence_golfe: À vérifier
+  aliases:
+  - Eurogroup
+  site_carriere: https://eurogroup.recruitmentplatform.com/QNBFK026203F3VBQB8NQW79QY/list.html
+  ats: generic
+  identifiant_ats: talentlink:eurogroup
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Colombus Consulting
+  tier: Management
+  positionnement: Transformation
+  presence_golfe: À vérifier
+  aliases:
+  - Colombus
+  site_carriere: https://career.colombus-consulting.com/
+  ats: wttj
+  identifiant_ats: colombus-consulting
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Julhiet Sterwen
+  tier: Management
+  positionnement: Transformation, RH
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://julhiet-sterwen.com/recrutement/devenez-justine/
+  ats: smartrecruiters
+  identifiant_ats: JulhietSterwen
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Onepoint
+  tier: Management
+  positionnement: Transformation, tech
+  presence_golfe: À vérifier
+  aliases:
+  - onepoint
+  site_carriere: https://www.groupeonepoint.com/fr/nous-rejoindre/
+  ats: workday
+  identifiant_ats: onepoint.wd3.myworkdayjobs.com/OnepointFR
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Square Management
+  tier: Management
+  positionnement: Management, services financiers
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://www.square-management.com/postuler/
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Stanwell
+  tier: Management
+  positionnement: Stratégie & transformation
+  presence_golfe: À vérifier
+  aliases:
+  - Stanwell Consulting
+  site_carriere: https://stanwell.fr/recrutement/
+  ats: generic
+  identifiant_ats: flatchr
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: Bartle
+  tier: Management
+  positionnement: Management, innovation, transformation
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://bartle.fr/recrutement/parcours/
+  ats: wttj
+  identifiant_ats: bartle
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice: []
+- name: Alcimed
+  tier: Management
+  positionnement: Innovation, santé
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: https://www.alcimed.com/fr/postes-a-pourvoir/
+  ats: generic
+  identifiant_ats: site maison
+  mode_recrutement: Les deux
+  statut: À cibler
+  filtre_practice: []
+- name: KPMG (Advisory)
+  tier: Management
+  positionnement: Management, deal advisory
+  presence_golfe: Oui
+  aliases:
+  - KPMG
+  - KPMG Advisory
+  site_carriere: https://emplois.kpmg.fr/profils-stages-alternances
+  ats: generic
+  identifiant_ats: radancy
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice:
+  - Advisory
+  - Deal Advisory
+  - Conseil
+  - Consulting
+  - Stratégie
+  - Strategy
+- name: PwC (Advisory)
+  tier: Management
+  positionnement: Management
+  presence_golfe: Oui
+  aliases:
+  - PwC
+  - PwC Advisory
+  - PwC Consulting
+  site_carriere: https://carrieres.pwc.fr/fr/stage-offres.html
+  ats: workday
+  identifiant_ats: pwc.wd3.myworkdayjobs.com/Global_Campus_Careers
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice:
+  - Advisory
+  - Conseil
+  - Consulting
+  - Consultant
+  - Transformation
+  - Deals
+  - Stratégie
+- name: EY Consulting
+  tier: Management
+  positionnement: Management
+  presence_golfe: Oui
+  aliases:
+  - EY
+  - Ernst & Young
+  site_carriere: https://eyglobal.yello.co/job_boards/c1riT--B2O-KySgYWsZO1Q?locale=fr
+  ats: generic
+  identifiant_ats: yello:eyglobal
+  mode_recrutement: Offres publiées
+  statut: À cibler
+  filtre_practice:
+  - Consulting
+  - Conseil
+  - Consultant
+  - Transformation
+- name: BNP Paribas CIB Consulting
+  tier: Management
+  positionnement: À compléter
+  presence_golfe: À vérifier
+  aliases:
+  - BNP Paribas - CIB Consulting & Transformation
+  site_carriere: null
+  ats: null
+  identifiant_ats: null
+  mode_recrutement: null
+  statut: À cibler
+  filtre_practice: []
+- name: CMI
+  tier: À classer
+  positionnement: À compléter
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: null
+  ats: null
+  identifiant_ats: null
+  mode_recrutement: null
+  statut: À cibler
+  filtre_practice: []
+- name: Strategia Partners
+  tier: À classer
+  positionnement: À compléter
+  presence_golfe: À vérifier
+  aliases: []
+  site_carriere: null
+  ats: null
+  identifiant_ats: null
+  mode_recrutement: null
+  statut: À cibler
+  filtre_practice: []

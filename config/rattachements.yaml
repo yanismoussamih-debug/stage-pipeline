@@ -1,0 +1,11 @@
+# Exceptions décidées par Yanis, offre par offre. Clé = URL de l'offre sans paramètres (?…).
+# Valeur : le cabinet (rattachement seul), ou {cabinet, exclusions_levees: [termes de filters.yaml ignorés pour
+# CETTE offre]}. Prime sur le filtre practice ; les autres règles (stage, lieu, début, durée) s'appliquent.
+
+# « Consultant stagiaire fin d'études en stratégie - H/F » : la description cite l'équipe EY-Parthenon Strategy (22/09/2026)
+"https://eyglobal.yello.co/jobs/MzCZAUf6SMbQnvPxBMQ1IA": EY-Parthenon
+
+# « Strategy Consultant & Data Scientist (Internship) » : stage mixte stratégie + data, gardé chez Emerton (22/09/2026)
+"https://emertongroup.recruitee.com/o/strategy-consultant-data-scientist-internship":
+  cabinet: Emerton
+  exclusions_levees: ["data scientist", "data engineer", "data & analytics"]

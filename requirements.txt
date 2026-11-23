@@ -1,0 +1,11 @@
+httpx
+certifi
+pyyaml
+openpyxl
+selectolax
+python-dateutil
+pydantic
+rapidfuzz
+rich
+typer
+playwright

@@ -1,0 +1,76 @@
+# Filtres du pipeline — modifiables par Yanis sans toucher au code.
+# Comparaisons insensibles à la casse et aux accents, sur mots entiers (sauf exclude_case_sensitive).
+# Logique d'application : docs/SPEC.md §4.
+
+stage:
+  include: [stage, stages, stagiaire, stagiaires, intern, interns, internship, internships, "stage de fin d'études",
+            césure, "gap year"]
+  # intitulé qui cite un stage ET un autre contrat (« stages et CDI », « stage ou alternance ») : gardé et signalé
+  # (pluriels et règle validés par Yanis le 22/09/2026)
+  exclude_si_seul: [alternance, alternant, alternante, apprenti, apprentie, apprentis, apprentissage, CDI, CDD]
+  exclude: [alternance, alternant, alternante, apprenti, apprentie, apprentissage, freelance, "contrat pro", "summer internship"]
+  exclude_case_sensitive: [CDI, CDD, VIE, V.I.E]
+
+lieu:
+  departements: ["75", "77", "78", "91", "92", "93", "94", "95"]
+  labels_region: ["Île-de-France", "Ile-de-France", "IDF", "Région parisienne", "Paris Region", "Greater Paris"]
+  communes: [Paris, "La Défense", Puteaux, Courbevoie, "Neuilly-sur-Seine", "Boulogne-Billancourt", "Levallois-Perret",
+             "Issy-les-Moulineaux", Nanterre, "Rueil-Malmaison", Suresnes, Clichy, "Saint-Ouen", "Saint-Denis", Montrouge,
+             Vincennes, "Saint-Cloud", Sèvres, Meudon, Clamart, "Ivry-sur-Seine", Montreuil, Pantin, Aubervilliers,
+             "Charenton-le-Pont", Gennevilliers, Colombes, "Asnières-sur-Seine", Massy, Palaiseau, Saclay, Versailles,
+             Guyancourt, "Vélizy-Villacoublay", Cergy, Évry, Créteil, "Noisy-le-Grand", "Marne-la-Vallée", Roissy]
+  a_verifier: [France, Remote, Télétravail, Hybride, Hybrid]   # gardé avec Lieu = "France (à vérifier)"
+  # villes / régions hors IDF repérées dans l'INTITULÉ quand la source ne donne pas de lieu (validé le 22/09/2026)
+  hors_idf: [Lille, Lyon, Marseille, Bordeaux, Toulouse, Nantes, Rennes, Strasbourg, Nice, Montpellier, Grenoble,
+             "Sophia Antipolis", "Marcq-en-Barœul", Mérignac, Bayonne, "Sud-Ouest", "Sud-Est", Monaco, Luxembourg,
+             Bruxelles, Brussels, Genève, Geneva, Zurich, Londres, London, Munich, München, Berlin, Frankfurt,
+             Düsseldorf, Hamburg, Vienna, Wien, Madrid, Barcelona, Lisbonne, Lisbon, Milan, Milano, Rome, Roma,
+             Amsterdam, Stockholm, Copenhagen, Oslo, Helsinki, Dublin, Warsaw, Varsovie, Wroclaw, Prague, Casablanca,
+             Dubai, Dubaï, "Abu Dhabi", Riyadh, Doha, Singapore, Singapour, "Hong Kong", Shanghai, Tokyo,
+             "New York", Boston, Chicago, Montréal, Montreal, Toronto, Sydney]
+
+perimetre:
+  strong: [consultant, consultante, consulting, "conseil en stratégie", "conseil en management", stratégie, strategy]
+  weak: [transformation, management, "business analyst", associate, analyst, advisory, performance, operations,
+         opérations, "due diligence", "M&A", "corporate finance"]
+  exclude: [développeur, developer, "data engineer", "data scientist", "data analyst", devops, SAP, ServiceNow,
+            Salesforce, cybersécurité, cybersecurity, "office manager", assistant, assistante, RH, "ressources humaines",
+            recrutement, recruitment, "talent acquisition", marketing, communication, graphiste, designer, juriste,
+            legal, comptable, accounting, "business developer", commercial, sales, knowledge, "research analyst",
+            "IT support", helpdesk,
+            # ajoutés et validés le 22/09/2026 : métiers d'audit / fiscalité / juridique / tech
+            audit, auditeur, auditrice, fiscalité, fiscal, fiscaliste, tax, douane, paie, juridique, avocat,
+            "full stack", fullstack, "software engineer", "ingénieur logiciel", actuariat, actuarial, droit, EPM,
+            # ajoutés le 22/09/2026 (Yanis) : hors cible qui passaient grâce à « Consultant » / « Stage »
+            cyber, CSIRT, GRC, SEO, "Digital Media", "référent handicap", RSSI, SOC]
+  # exclus même si l'intitulé contient un terme strong (« Consultant stagiaire SAP Advisory ») — validé le 22/09/2026
+  exclude_prioritaire: [SAP, Salesforce, EPM, cyber, cybersécurité, cybersecurity, CSIRT, GRC, SEO, "Digital Media",
+                        "référent handicap", RSSI, SOC,
+                        # ajoutés le 22/09/2026 (Yanis) : data / ingénierie / design / quant
+                        "data engineer", "data scientist", "data & analytics", "digital engineering",
+                        "intelligent industry", "smart plant", "connected product", "design strategist",
+                        "modélisation quant", "analyste quantitatif"]
+  # exclusions prioritaires propres à un cabinet (nom exact de l'onglet Cabinets), en plus des précédentes.
+  # EY : Transaction Services / évaluation financière = finance, due diligence (Yanis, 22/09/2026). Ailleurs ces
+  # intitulés restent dans le périmètre (Alvarez & Marsal : FIG M&A, Valuation Services).
+  exclude_prioritaire_par_cabinet:
+    "EY-Parthenon": ["Transaction Services", "évaluation financière"]
+    "EY Consulting": ["Transaction Services", "évaluation financière"]
+  # exclude_prioritaire dans l'intitulé -> rejet ; sinon garder si strong ; sinon rejet si exclude dans l'intitulé ;
+  # sinon garder si weak (intitulé ou texte).
+
+debut:
+  cible: ["2027-01", "2027-02"]        # -> "Janv-Fév 2027"
+  tardif: ["2027-03"]                   # -> "Mars 2027" (fin après la rentrée INSEAD : à négocier)
+  autre: ["2026-12"]                    # -> "Autre"
+  fenetre_explicite: ["2026-12", "2027-03"]   # démarrage explicite hors de cette plage -> exclu
+  # intitulé qui porte une année de promotion antérieure (« Business Analyst Intern 2026 ») -> exclu « millésime
+  # périmé » ; une année précédée d'un mois (« décembre 2026 ») relève de fenetre_explicite (Yanis, 22/09/2026)
+  millesime_min: 2027
+  flexible: ["dès que possible", "asap", "as soon as possible", rolling, "à définir", flexible, "au plus tôt",
+             immédiat, "dès maintenant"]   # -> "Flexible / non précisé" (idem si aucune info)
+
+duree:
+  cible_mois: 6                         # "6 mois", "six mois", "6-month", "4 à 6 mois", "5 à 6 mois" -> "6 mois"
+  intermediaire_mois: [4, 5]            # -> "4-5 mois"
+  exclure_si_max_inferieur_ou_egal: 3   # 3 mois ou moins -> exclu

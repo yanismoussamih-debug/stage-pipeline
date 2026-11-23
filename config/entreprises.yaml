@@ -1,0 +1,1302 @@
+# Employeurs connus balayés par scripts/extraction_entreprises.py (en plus des cabinets de l'onglet Cabinets du tracker).
+# Modifiable : ajoute, retire ou corrige une ligne, le script relit ce fichier à chaque passage.
+#   site      page d'accueil officielle : le script y cherche la page carrière et le logiciel de recrutement
+#   careers   (optionnel) page carrière ou liste d'offres connue, testée en premier
+#   categorie l'une des catégories ci-dessous ; elle donne la note de base
+#   signal    (optionnel) note de base propre à l'employeur, prime sur la catégorie
+#   aliases   (optionnel) autres noms (filiales, marques)
+# Signal MBB /100 d'une offre = note de base de l'employeur (prestige) ; -10 si le rôle est adjacent
+# (transformation, business development, opérations, business analyst…). C'est une estimation, pas une donnée.
+# Pages carrière CAC 40 reprises de l'onglet « Groupes CAC 40 » du référentiel (vérifiées le 16/10/2026).
+
+categories:
+  CAC 40: 72
+  Luxe & grandes marques: 76
+  Banque d'affaires: 78
+  Fonds d'investissement: 76
+  Banque & assurance: 66
+  Grand groupe: 66
+  SBF 120: 65
+  Tech: 65
+  Public: 65
+  Conseil: 55
+
+entreprises:
+  Accor:
+    categorie: CAC 40
+    careers: https://careers.accor.com/fr/fr/stages-et-alternances
+    aliases:
+    - Groupe Accor
+  Air Liquide:
+    categorie: CAC 40
+    careers: https://airliquidehr.wd3.myworkdayjobs.com/fr-FR/AirLiquideExternalCareer
+    signal: 74
+    aliases:
+    - Air Liquide France Industrie
+  Airbus:
+    categorie: CAC 40
+    careers: https://ag.wd3.myworkdayjobs.com/en-US/Airbus
+    signal: 75
+    aliases:
+    - Airbus SAS
+    - Airbus Defence and Space
+    - Airbus Helicopters
+  ArcelorMittal:
+    categorie: CAC 40
+    careers: https://france.arcelormittal.com/nous-rejoindre/postuler
+    signal: 68
+    aliases:
+    - ArcelorMittal France
+  AXA:
+    categorie: CAC 40
+    careers: https://careers.axa.com/global/en/
+    signal: 74
+    aliases:
+    - AXA France
+    - AXA Group
+    - AXA SA
+  BNP Paribas:
+    categorie: CAC 40
+    careers: https://group.bnpparibas/emploi-carriere
+    signal: 74
+    aliases:
+    - BNP Paribas SA
+  Bouygues:
+    categorie: CAC 40
+    site: https://www.bouygues.com
+    aliases:
+    - Bouygues SA
+    - Bouygues Construction
+    - Bouygues Telecom
+    - Colas
+    - Equans
+    - TF1
+  Bureau Veritas:
+    categorie: CAC 40
+    careers: https://www.bureauveritas.fr/nous-rejoindre
+    signal: 68
+    aliases:
+    - Bureau Véritas
+  Capgemini:
+    categorie: CAC 40
+    careers: https://careers.capgemini.com
+    aliases:
+    - Capgemini SE
+  Carrefour:
+    categorie: CAC 40
+    careers: https://recrute.carrefour.fr
+    aliases:
+    - Carrefour France
+    - Groupe Carrefour
+  Crédit Agricole:
+    categorie: CAC 40
+    careers: https://groupecreditagricole.jobs/fr/
+    aliases:
+    - Crédit Agricole S.A.
+    - Groupe Crédit Agricole
+  Danone:
+    categorie: CAC 40
+    careers: https://careers.danone.com
+    signal: 75
+    aliases:
+    - Danone France
+    - Groupe Danone
+  Dassault Systèmes:
+    categorie: CAC 40
+    careers: https://www.3ds.com/careers/our-teams/strategy
+    aliases:
+    - 3DS
+    - Dassault Systemes
+  Eiffage:
+    categorie: CAC 40
+    careers: https://www.eiffage.com
+    signal: 68
+    aliases:
+    - Groupe Eiffage
+  Engie:
+    categorie: CAC 40
+    careers: https://jobs.engie.com
+    aliases:
+    - ENGIE SA
+    - Groupe ENGIE
+  EssilorLuxottica:
+    categorie: CAC 40
+    careers: https://careers.essilorluxottica.com
+    aliases:
+    - Essilor
+    - Luxottica
+  Eurofins Scientific:
+    categorie: CAC 40
+    careers: https://careers.eurofins.com/fr/
+    signal: 68
+    aliases:
+    - Eurofins
+  Euronext:
+    categorie: CAC 40
+    careers: https://www.euronext.com/en/about/careers/open-positions
+    aliases:
+    - Euronext Paris
+  Hermès:
+    categorie: CAC 40
+    careers: https://talents.hermes.com/
+    signal: 78
+    aliases:
+    - Hermès International
+    - Hermes
+  Kering:
+    categorie: CAC 40
+    careers: https://www.kering.com
+    signal: 78
+    aliases:
+    - Gucci
+    - Saint Laurent
+    - Bottega Veneta
+    - Balenciaga
+  Legrand:
+    categorie: CAC 40
+    careers: https://www.legrandgroup.com
+    aliases:
+    - Groupe Legrand
+  L'Oréal:
+    categorie: CAC 40
+    careers: https://careers.loreal.com
+    signal: 78
+    aliases:
+    - L'Oréal Groupe
+    - L'Oreal
+  LVMH:
+    categorie: CAC 40
+    careers: https://www.lvmh.com/fr/nous-rejoindre/nos-offres
+    signal: 80
+    aliases:
+    - Moët Hennessy
+    - LVMH Moët Hennessy Louis Vuitton
+  Michelin:
+    categorie: CAC 40
+    careers: https://recrutement.michelin.fr/fr/etudiants/vos-opportunites_france
+    aliases:
+    - Groupe Michelin
+  Orange:
+    categorie: CAC 40
+    careers: https://orange.jobs/fr/fr/etudiant/stages-france
+    aliases:
+    - Orange SA
+    - Orange Business
+  Pernod Ricard:
+    categorie: CAC 40
+    careers: https://www.pernod-ricard.com
+    signal: 75
+    aliases:
+    - Pernod Ricard France
+  Publicis Groupe:
+    categorie: CAC 40
+    site: https://www.publicisgroupe.com
+    aliases:
+    - Publicis
+    - Publicis France
+  Renault:
+    categorie: CAC 40
+    careers: https://www.renaultgroup.com
+    aliases:
+    - Renault Group
+    - Renault SAS
+    - Ampere
+  Safran:
+    categorie: CAC 40
+    careers: https://www.safran-group.com
+    signal: 74
+    aliases:
+    - Safran SA
+    - Safran Electronics & Defense
+    - Safran Aircraft Engines
+  Saint-Gobain:
+    categorie: CAC 40
+    careers: https://joinus.saint-gobain.com
+    aliases:
+    - Compagnie de Saint-Gobain
+    - Saint-Gobain Interservices
+  Sanofi:
+    categorie: CAC 40
+    careers: https://jobs.sanofi.com/en/search_jobs/stage/20874/1/1
+    signal: 74
+    aliases:
+    - Sanofi-Aventis Groupe
+  Schneider Electric:
+    categorie: CAC 40
+    careers: https://careers.se.com
+    signal: 74
+    aliases:
+    - Schneider
+  Société Générale:
+    categorie: CAC 40
+    careers: https://careers.societegenerale.com
+    aliases:
+    - Groupe Société Générale
+  Stellantis:
+    categorie: CAC 40
+    careers: https://careers.stellantis.com
+    aliases:
+    - Groupe PSA
+  STMicroelectronics:
+    categorie: CAC 40
+    site: https://www.st.com
+    aliases:
+    - STMicro
+  Thales:
+    categorie: CAC 40
+    careers: https://careers.thalesgroup.com/fr/fr
+    aliases:
+    - Thales SA
+    - Thales Group
+  TotalEnergies:
+    categorie: CAC 40
+    careers: https://jobs.totalenergies.com/fr_FR/careers/SearchJobsFiltered?domain=2&domainName=Strategy+Economics+Business
+    signal: 74
+    aliases:
+    - Total
+    - TotalEnergies SE
+    - Saft
+    - TotalEnergies Marketing Services
+  Unibail-Rodamco-Westfield:
+    categorie: CAC 40
+    site: https://www.urw.com
+    aliases:
+    - URW
+    - Unibail
+    - Westfield
+  Veolia:
+    categorie: CAC 40
+    careers: https://jobs.veolia.com
+    aliases:
+    - Veolia Environnement
+  Vinci:
+    categorie: CAC 40
+    careers: https://jobs.vinci.com
+    aliases:
+    - VINCI
+    - VINCI Concessions
+    - VINCI Airports
+  Chanel:
+    categorie: Luxe & grandes marques
+    site: https://www.chanel.com/fr/
+    signal: 80
+  Dior:
+    categorie: Luxe & grandes marques
+    site: https://www.dior.com
+    signal: 78
+    aliases:
+    - Christian Dior Couture
+    - Parfums Christian Dior
+  Richemont:
+    categorie: Luxe & grandes marques
+    site: https://www.richemont.com
+    aliases:
+    - Cartier
+    - Van Cleef & Arpels
+  Puig:
+    categorie: Luxe & grandes marques
+    site: https://www.puig.com
+  Clarins:
+    categorie: Luxe & grandes marques
+    site: https://www.clarins.com
+    signal: 72
+  Groupe Rocher:
+    categorie: Luxe & grandes marques
+    site: https://www.groupe-rocher.com
+    signal: 70
+    aliases:
+    - Yves Rocher
+  Lacoste:
+    categorie: Luxe & grandes marques
+    site: https://www.lacoste.com
+    signal: 72
+  Longchamp:
+    categorie: Luxe & grandes marques
+    site: https://www.longchamp.com
+    signal: 72
+  Estée Lauder Companies:
+    categorie: Luxe & grandes marques
+    site: https://www.elcompanies.com
+    signal: 72
+  Coty:
+    categorie: Luxe & grandes marques
+    site: https://www.coty.com
+    signal: 70
+  Lactalis:
+    categorie: Grand groupe
+    site: https://www.lactalis.com
+  Bel:
+    categorie: Grand groupe
+    site: https://www.groupe-bel.com
+  Savencia:
+    categorie: Grand groupe
+    site: https://www.savencia.com
+  Nestlé:
+    categorie: Grand groupe
+    site: https://www.nestle.com
+    signal: 70
+  Unilever:
+    categorie: Grand groupe
+    site: https://www.unilever.com
+    signal: 70
+  Procter & Gamble:
+    categorie: Grand groupe
+    site: https://us.pg.com
+    signal: 70
+    aliases:
+    - P&G
+  PepsiCo:
+    categorie: Grand groupe
+    site: https://www.pepsico.com
+    signal: 68
+  The Coca-Cola Company:
+    categorie: Grand groupe
+    site: https://www.coca-colacompany.com
+    signal: 68
+  Coca-Cola Europacific Partners:
+    categorie: Grand groupe
+    site: https://www.cocacolaep.com
+  Mars:
+    categorie: Grand groupe
+    site: https://www.mars.com
+    signal: 68
+  Mondelez:
+    categorie: Grand groupe
+    site: https://www.mondelezinternational.com
+  Heineken:
+    categorie: Grand groupe
+    site: https://www.theheinekencompany.com
+  Diageo:
+    categorie: Grand groupe
+    site: https://www.diageo.com
+    signal: 68
+  Ferrero:
+    categorie: Grand groupe
+    site: https://www.ferrero.com
+  Groupe Casino:
+    categorie: Grand groupe
+    site: https://www.groupe-casino.fr
+  Auchan:
+    categorie: Grand groupe
+    site: https://www.auchan-retail.com
+  Les Mousquetaires:
+    categorie: Grand groupe
+    site: https://www.mousquetaires.com
+    aliases:
+    - Intermarché
+  Galeries Lafayette:
+    categorie: Grand groupe
+    site: https://www.groupegalerieslafayette.com
+    signal: 68
+  Decathlon:
+    categorie: Grand groupe
+    site: https://www.decathlon.com
+    signal: 68
+  Adeo:
+    categorie: Grand groupe
+    site: https://www.adeo.com
+    aliases:
+    - Leroy Merlin
+  EDF:
+    categorie: Grand groupe
+    site: https://www.edf.fr
+    signal: 70
+  SNCF:
+    categorie: Grand groupe
+    site: https://www.groupe-sncf.com
+    aliases:
+    - SNCF Voyageurs
+    - SNCF Réseau
+  RATP:
+    categorie: Grand groupe
+    site: https://www.ratp.fr
+  La Poste:
+    categorie: Grand groupe
+    site: https://www.groupelaposte.com
+    aliases:
+    - Groupe La Poste
+  Air France-KLM:
+    categorie: Grand groupe
+    site: https://www.airfranceklm.com
+    signal: 70
+    aliases:
+    - Air France
+  CMA CGM:
+    categorie: Grand groupe
+    site: https://www.cmacgm-group.com
+    signal: 70
+  Naval Group:
+    categorie: Grand groupe
+    site: https://www.naval-group.com
+  MBDA:
+    categorie: Grand groupe
+    site: https://www.mbda-systems.com
+  Dassault Aviation:
+    categorie: Grand groupe
+    site: https://www.dassault-aviation.com
+    signal: 68
+  KNDS:
+    categorie: Grand groupe
+    site: https://www.knds.com
+  ArianeGroup:
+    categorie: Grand groupe
+    site: https://www.ariane.group
+  Framatome:
+    categorie: Grand groupe
+    site: https://www.framatome.com
+  Orano:
+    categorie: Grand groupe
+    site: https://www.orano.group
+  Suez:
+    categorie: Grand groupe
+    site: https://www.suez.com
+  RTE:
+    categorie: Grand groupe
+    site: https://www.rte-france.com
+  Enedis:
+    categorie: Grand groupe
+    site: https://www.enedis.fr
+  GRTgaz:
+    categorie: Grand groupe
+    site: https://www.grtgaz.com
+  Siemens:
+    categorie: Grand groupe
+    site: https://www.siemens.com
+  GE Vernova:
+    categorie: Grand groupe
+    site: https://www.gevernova.com
+  Egis:
+    categorie: Grand groupe
+    site: https://www.egis-group.com
+  Transdev:
+    categorie: Grand groupe
+    site: https://www.transdev.com
+  Keolis:
+    categorie: Grand groupe
+    site: https://www.keolis.com
+  Solvay:
+    categorie: Grand groupe
+    site: https://www.solvay.com
+  Servier:
+    categorie: Grand groupe
+    site: https://servier.com
+  Pierre Fabre:
+    categorie: Grand groupe
+    site: https://www.pierre-fabre.com
+  Novartis:
+    categorie: Grand groupe
+    site: https://www.novartis.com
+  Roche:
+    categorie: Grand groupe
+    site: https://www.roche.com
+  AstraZeneca:
+    categorie: Grand groupe
+    site: https://www.astrazeneca.com
+  GSK:
+    categorie: Grand groupe
+    site: https://www.gsk.com
+  Pfizer:
+    categorie: Grand groupe
+    site: https://www.pfizer.com
+  MSD:
+    categorie: Grand groupe
+    site: https://www.msd.com
+  Johnson & Johnson:
+    categorie: Grand groupe
+    site: https://www.jnj.com
+  Bristol Myers Squibb:
+    categorie: Grand groupe
+    site: https://www.bms.com
+  AbbVie:
+    categorie: Grand groupe
+    site: https://www.abbvie.com
+  Bayer:
+    categorie: Grand groupe
+    site: https://www.bayer.com
+  Iliad:
+    categorie: Grand groupe
+    site: https://www.iliad.fr
+    aliases:
+    - Free
+  SFR:
+    categorie: Grand groupe
+    site: https://www.sfr.fr
+    aliases:
+    - Altice France
+  France Télévisions:
+    categorie: Grand groupe
+    site: https://www.francetelevisions.fr
+  Club Med:
+    categorie: Grand groupe
+    site: https://www.clubmed.com
+  Groupe ADP:
+    categorie: SBF 120
+    site: https://www.groupeadp.fr
+    aliases:
+    - Aéroports de Paris
+    - Paris Aéroport
+  Alstom:
+    categorie: SBF 120
+    site: https://www.alstom.com
+  Arkema:
+    categorie: SBF 120
+    site: https://www.arkema.com
+  Atos:
+    categorie: SBF 120
+    site: https://atos.net
+  Ayvens:
+    categorie: SBF 120
+    site: https://www.ayvens.com
+  bioMérieux:
+    categorie: SBF 120
+    site: https://www.biomerieux.com
+  Bolloré:
+    categorie: SBF 120
+    site: https://www.bollore.com
+  Covivio:
+    categorie: SBF 120
+    site: https://www.covivio.eu
+  Edenred:
+    categorie: SBF 120
+    site: https://www.edenred.com
+  Elis:
+    categorie: SBF 120
+    site: https://www.elis.com
+  Eramet:
+    categorie: SBF 120
+    site: https://www.eramet.com
+  Forvia:
+    categorie: SBF 120
+    site: https://www.forvia.com
+    aliases:
+    - Faurecia
+  Gecina:
+    categorie: SBF 120
+    site: https://www.gecina.fr
+  Getlink:
+    categorie: SBF 120
+    site: https://www.getlinkgroup.com
+  Icade:
+    categorie: SBF 120
+    site: https://www.icade.fr
+  Imerys:
+    categorie: SBF 120
+    site: https://www.imerys.com
+  Ipsen:
+    categorie: SBF 120
+    site: https://www.ipsen.com
+  Ipsos:
+    categorie: SBF 120
+    site: https://www.ipsos.com
+  JCDecaux:
+    categorie: SBF 120
+    site: https://www.jcdecaux.com
+  Klépierre:
+    categorie: SBF 120
+    site: https://www.klepierre.com
+  FDJ United:
+    categorie: SBF 120
+    site: https://www.groupefdj.com
+    aliases:
+    - FDJ
+    - Française des Jeux
+  Nexans:
+    categorie: SBF 120
+    site: https://www.nexans.com
+  Nexity:
+    categorie: SBF 120
+    site: https://www.nexity.fr
+  Rexel:
+    categorie: SBF 120
+    site: https://www.rexel.com
+  Rubis:
+    categorie: SBF 120
+    site: https://www.rubis.fr
+  Sartorius:
+    categorie: SBF 120
+    site: https://www.sartorius.com
+  Sodexo:
+    categorie: SBF 120
+    site: https://www.sodexo.com
+  Soitec:
+    categorie: SBF 120
+    site: https://www.soitec.com
+  Sopra Steria:
+    categorie: SBF 120
+    site: https://www.soprasteria.com
+  Spie:
+    categorie: SBF 120
+    site: https://www.spie.com
+  Teleperformance:
+    categorie: SBF 120
+    site: https://www.tp.com
+    aliases:
+    - TP
+  Ubisoft:
+    categorie: SBF 120
+    site: https://www.ubisoft.com
+    signal: 68
+  Valeo:
+    categorie: SBF 120
+    site: https://www.valeo.com
+  Vallourec:
+    categorie: SBF 120
+    site: https://www.vallourec.com
+  Verallia:
+    categorie: SBF 120
+    site: https://www.verallia.com
+  Vivendi:
+    categorie: SBF 120
+    site: https://www.vivendi.com
+  Worldline:
+    categorie: SBF 120
+    site: https://worldline.com
+  Alten:
+    categorie: SBF 120
+    site: https://www.alten.com
+  Canal+:
+    categorie: SBF 120
+    site: https://www.canalplusgroup.com
+    aliases:
+    - Groupe Canal+
+  Havas:
+    categorie: SBF 120
+    site: https://www.havas.com
+  Lagardère:
+    categorie: SBF 120
+    site: https://www.lagardere.com
+  Neoen:
+    categorie: SBF 120
+    site: https://www.neoen.com
+  OVHcloud:
+    categorie: SBF 120
+    site: https://www.ovhcloud.com
+  Technip Energies:
+    categorie: SBF 120
+    site: https://www.technipenergies.com
+  TF1:
+    categorie: SBF 120
+    site: https://www.groupe-tf1.fr
+  M6:
+    categorie: SBF 120
+    site: https://www.groupem6.fr
+    aliases:
+    - Groupe M6
+  OPmobility:
+    categorie: SBF 120
+    site: https://www.opmobility.com
+    aliases:
+    - Plastic Omnium
+  Eutelsat:
+    categorie: SBF 120
+    site: https://www.eutelsat.com
+  Elior:
+    categorie: SBF 120
+    site: https://www.eliorgroup.com
+  Altarea:
+    categorie: SBF 120
+    site: https://www.altarea.com
+  Rémy Cointreau:
+    categorie: SBF 120
+    site: https://www.remy-cointreau.com
+    signal: 70
+  SEB:
+    categorie: SBF 120
+    site: https://www.groupeseb.com
+  BIC:
+    categorie: SBF 120
+    site: https://www.bic.com
+  Fnac Darty:
+    categorie: SBF 120
+    site: https://www.fnacdarty.com
+  Criteo:
+    categorie: SBF 120
+    site: https://www.criteo.com
+  BPCE:
+    categorie: Banque & assurance
+    site: https://groupebpce.com
+    signal: 70
+    aliases:
+    - Groupe BPCE
+  Natixis CIB:
+    categorie: Banque & assurance
+    site: https://www.natixis.com
+    signal: 70
+    aliases:
+    - Natixis
+  La Banque Postale:
+    categorie: Banque & assurance
+    site: https://www.labanquepostale.com
+  Crédit Mutuel Alliance Fédérale:
+    categorie: Banque & assurance
+    site: https://www.creditmutuelalliancefederale.fr
+    aliases:
+    - CIC
+    - Crédit Mutuel
+  HSBC:
+    categorie: Banque & assurance
+    site: https://www.hsbc.com
+    signal: 70
+  Crédit Agricole CIB:
+    categorie: Banque & assurance
+    site: https://www.ca-cib.com
+    signal: 72
+  Amundi:
+    categorie: Banque & assurance
+    site: https://www.amundi.com
+    signal: 70
+  Allianz France:
+    categorie: Banque & assurance
+    site: https://www.allianz.fr
+    signal: 70
+    aliases:
+    - Allianz
+  Generali France:
+    categorie: Banque & assurance
+    site: https://www.generali.fr
+  Groupama:
+    categorie: Banque & assurance
+    site: https://www.groupama.com
+  CNP Assurances:
+    categorie: Banque & assurance
+    site: https://www.cnp.fr
+  MAIF:
+    categorie: Banque & assurance
+    site: https://www.maif.fr
+  Macif:
+    categorie: Banque & assurance
+    site: https://www.macif.fr
+  AG2R La Mondiale:
+    categorie: Banque & assurance
+    site: https://www.ag2rlamondiale.fr
+  Malakoff Humanis:
+    categorie: Banque & assurance
+    site: https://www.malakoffhumanis.com
+  SCOR:
+    categorie: Banque & assurance
+    site: https://www.scor.com
+    signal: 68
+  Coface:
+    categorie: Banque & assurance
+    site: https://www.coface.com
+  Edmond de Rothschild:
+    categorie: Banque & assurance
+    site: https://www.edmond-de-rothschild.com
+    signal: 70
+  Oddo BHF:
+    categorie: Banque & assurance
+    site: https://www.oddo-bhf.com
+    signal: 68
+  Carmignac:
+    categorie: Banque & assurance
+    site: https://www.carmignac.com
+    signal: 68
+  Bpifrance:
+    categorie: Public
+    site: https://www.bpifrance.fr
+    signal: 70
+  Caisse des Dépôts:
+    categorie: Public
+    site: https://www.caissedesdepots.fr
+    signal: 66
+  Banque de France:
+    categorie: Public
+    site: https://www.banque-france.fr
+    signal: 66
+  AMF:
+    categorie: Public
+    site: https://www.amf-france.org
+  Lazard:
+    categorie: Banque d'affaires
+    site: https://www.lazard.com
+    signal: 82
+  Rothschild & Co:
+    categorie: Banque d'affaires
+    site: https://www.rothschildandco.com
+    signal: 82
+  Goldman Sachs:
+    categorie: Banque d'affaires
+    site: https://www.goldmansachs.com
+    signal: 85
+  J.P. Morgan:
+    categorie: Banque d'affaires
+    site: https://www.jpmorganchase.com
+    signal: 84
+    aliases:
+    - JPMorgan
+  Morgan Stanley:
+    categorie: Banque d'affaires
+    site: https://www.morganstanley.com
+    signal: 84
+  Bank of America:
+    categorie: Banque d'affaires
+    site: https://www.bankofamerica.com
+    signal: 80
+  Citi:
+    categorie: Banque d'affaires
+    site: https://www.citigroup.com
+  Barclays:
+    categorie: Banque d'affaires
+    site: https://home.barclays
+    signal: 76
+  Deutsche Bank:
+    categorie: Banque d'affaires
+    site: https://www.db.com
+    signal: 74
+  UBS:
+    categorie: Banque d'affaires
+    site: https://www.ubs.com
+    signal: 76
+  Evercore:
+    categorie: Banque d'affaires
+    site: https://www.evercore.com
+    signal: 80
+  Perella Weinberg:
+    categorie: Banque d'affaires
+    site: https://pwpartners.com
+    signal: 80
+  Moelis:
+    categorie: Banque d'affaires
+    site: https://www.moelis.com
+  PJT Partners:
+    categorie: Banque d'affaires
+    site: https://www.pjtpartners.com
+  Jefferies:
+    categorie: Banque d'affaires
+    site: https://www.jefferies.com
+    signal: 74
+  Houlihan Lokey:
+    categorie: Banque d'affaires
+    site: https://hl.com
+    signal: 72
+  Alantra:
+    categorie: Banque d'affaires
+    site: https://www.alantra.com
+    signal: 68
+  DC Advisory:
+    categorie: Banque d'affaires
+    site: https://www.dcadvisory.com
+    signal: 70
+  Ardian:
+    categorie: Fonds d'investissement
+    site: https://www.ardian.com
+    signal: 82
+    careers: https://ardian.wd103.myworkdayjobs.com/ArdianCareers
+  Eurazeo:
+    categorie: Fonds d'investissement
+    site: https://www.eurazeo.com
+    signal: 78
+  Wendel:
+    categorie: Fonds d'investissement
+    site: https://www.wendelgroup.com
+  PAI Partners:
+    categorie: Fonds d'investissement
+    site: https://www.paipartners.com
+    signal: 80
+  Tikehau Capital:
+    categorie: Fonds d'investissement
+    site: https://www.tikehaucapital.com
+    signal: 74
+  Antin Infrastructure Partners:
+    categorie: Fonds d'investissement
+    site: https://www.antin-ip.com
+    signal: 78
+  Astorg:
+    categorie: Fonds d'investissement
+    site: https://www.astorg.com
+  Bridgepoint:
+    categorie: Fonds d'investissement
+    site: https://www.bridgepoint.eu
+  CVC Capital Partners:
+    categorie: Fonds d'investissement
+    site: https://www.cvc.com
+    signal: 80
+  KKR:
+    categorie: Fonds d'investissement
+    site: https://www.kkr.com
+    signal: 82
+  Blackstone:
+    categorie: Fonds d'investissement
+    site: https://www.blackstone.com
+    signal: 82
+  Carlyle:
+    categorie: Fonds d'investissement
+    site: https://www.carlyle.com
+    signal: 80
+  EQT:
+    categorie: Fonds d'investissement
+    site: https://eqtgroup.com
+    signal: 80
+  Apax:
+    categorie: Fonds d'investissement
+    site: https://www.apax.com
+  Seven2:
+    categorie: Fonds d'investissement
+    site: https://www.seven2.eu
+    aliases:
+    - Apax Partners France
+  Cinven:
+    categorie: Fonds d'investissement
+    site: https://www.cinven.com
+    signal: 78
+  Permira:
+    categorie: Fonds d'investissement
+    site: https://www.permira.com
+    signal: 78
+  TPG:
+    categorie: Fonds d'investissement
+    site: https://www.tpg.com
+    signal: 80
+  Advent International:
+    categorie: Fonds d'investissement
+    site: https://www.adventinternational.com
+    signal: 80
+  Bain Capital:
+    categorie: Fonds d'investissement
+    site: https://www.baincapital.com
+    signal: 82
+  Warburg Pincus:
+    categorie: Fonds d'investissement
+    site: https://warburgpincus.com
+    signal: 78
+  General Atlantic:
+    categorie: Fonds d'investissement
+    site: https://www.generalatlantic.com
+    signal: 80
+  Partners Group:
+    categorie: Fonds d'investissement
+    site: https://www.partnersgroup.com
+  Sagard:
+    categorie: Fonds d'investissement
+    site: https://www.sagard.com
+    signal: 72
+  IK Partners:
+    categorie: Fonds d'investissement
+    site: https://ikpartners.com
+    signal: 72
+  Keensight Capital:
+    categorie: Fonds d'investissement
+    site: https://www.keensightcapital.com
+    signal: 70
+  Siparex:
+    categorie: Fonds d'investissement
+    site: https://www.siparex.com
+    signal: 66
+  LBO France:
+    categorie: Fonds d'investissement
+    site: https://www.lbofrance.com
+    signal: 70
+  Abénex:
+    categorie: Fonds d'investissement
+    site: https://www.abenex.com
+    signal: 66
+  Meridiam:
+    categorie: Fonds d'investissement
+    site: https://www.meridiam.com
+    signal: 72
+  Mirova:
+    categorie: Fonds d'investissement
+    site: https://www.mirova.com
+    signal: 68
+  InfraVia Capital Partners:
+    categorie: Fonds d'investissement
+    site: https://infraviacapital.com
+    signal: 72
+  Omnes Capital:
+    categorie: Fonds d'investissement
+    site: https://www.omnescapital.com
+    signal: 66
+  Peugeot Invest:
+    categorie: Fonds d'investissement
+    site: https://www.peugeot-invest.com
+    signal: 70
+  Partech:
+    categorie: Fonds d'investissement
+    site: https://partechpartners.com
+    signal: 68
+  Hg:
+    categorie: Fonds d'investissement
+    site: https://hgcapital.com
+  Ares Management:
+    categorie: Fonds d'investissement
+    site: https://www.aresmgmt.com
+    signal: 74
+  Brookfield:
+    categorie: Fonds d'investissement
+    site: https://www.brookfield.com
+  Apollo:
+    categorie: Fonds d'investissement
+    site: https://www.apollo.com
+    signal: 80
+  Montagu:
+    categorie: Fonds d'investissement
+    site: https://www.montagu.com
+    signal: 74
+  Doctolib:
+    categorie: Tech
+    site: https://www.doctolib.fr
+    signal: 70
+  Alan:
+    categorie: Tech
+    site: https://alan.com
+    signal: 68
+  Qonto:
+    categorie: Tech
+    site: https://qonto.com
+    signal: 68
+  BlaBlaCar:
+    categorie: Tech
+    site: https://www.blablacar.fr
+  Back Market:
+    categorie: Tech
+    site: https://www.backmarket.fr
+  Mistral AI:
+    categorie: Tech
+    site: https://mistral.ai
+    signal: 72
+  Contentsquare:
+    categorie: Tech
+    site: https://contentsquare.com
+  Dataiku:
+    categorie: Tech
+    site: https://www.dataiku.com
+  Ledger:
+    categorie: Tech
+    site: https://www.ledger.com
+  Swile:
+    categorie: Tech
+    site: https://www.swile.co
+  PayFit:
+    categorie: Tech
+    site: https://payfit.com
+  Pennylane:
+    categorie: Tech
+    site: https://www.pennylane.com
+  ManoMano:
+    categorie: Tech
+    site: https://www.manomano.fr
+  Deezer:
+    categorie: Tech
+    site: https://www.deezer.com
+  Mirakl:
+    categorie: Tech
+    site: https://www.mirakl.com
+  Spendesk:
+    categorie: Tech
+    site: https://www.spendesk.com
+  Sorare:
+    categorie: Tech
+    site: https://sorare.com
+  Aircall:
+    categorie: Tech
+    site: https://aircall.io
+  Algolia:
+    categorie: Tech
+    site: https://www.algolia.com
+  Veepee:
+    categorie: Tech
+    site: https://www.veepee.fr
+  Leboncoin:
+    categorie: Tech
+    site: https://www.leboncoin.fr
+  Malt:
+    categorie: Tech
+    site: https://www.malt.fr
+  Ankorstore:
+    categorie: Tech
+    site: https://www.ankorstore.com
+  Shift Technology:
+    categorie: Tech
+    site: https://www.shift-technology.com
+  Hugging Face:
+    categorie: Tech
+    site: https://huggingface.co
+  Owkin:
+    categorie: Tech
+    site: https://www.owkin.com
+  Voodoo:
+    categorie: Tech
+    site: https://voodoo.io
+  Withings:
+    categorie: Tech
+    site: https://www.withings.com
+  Brevo:
+    categorie: Tech
+    site: https://www.brevo.com
+  Google:
+    categorie: Tech
+    site: https://about.google
+    signal: 72
+  Amazon:
+    categorie: Tech
+    site: https://www.amazon.jobs/fr/
+    signal: 70
+  Microsoft:
+    categorie: Tech
+    site: https://www.microsoft.com/fr-fr
+    signal: 70
+  Salesforce:
+    categorie: Tech
+    site: https://www.salesforce.com/fr/
+    signal: 68
+  Stripe:
+    categorie: Tech
+    site: https://stripe.com
+    signal: 70
+  Datadog:
+    categorie: Tech
+    site: https://www.datadoghq.com
+    signal: 68
+  Altman Solon:
+    categorie: Conseil
+    site: https://www.altmansolon.com
+    signal: 72
+  Accuracy:
+    categorie: Conseil
+    site: https://www.accuracy.com
+    signal: 70
+  FTI Consulting:
+    categorie: Conseil
+    site: https://www.fticonsulting.com
+    signal: 62
+  Veltys:
+    categorie: Conseil
+    site: https://www.veltys.com
+    signal: 62
+  Forvis Mazars:
+    categorie: Conseil
+    site: https://www.forvismazars.com
+    signal: 58
+  Grant Thornton:
+    categorie: Conseil
+    site: https://www.grantthornton.fr
+    signal: 55
+  Talan:
+    categorie: Conseil
+    site: https://www.talan.com
+    signal: 52
+  Devoteam:
+    categorie: Conseil
+    site: https://www.devoteam.com
+    signal: 52
+  Artefact:
+    categorie: Conseil
+    site: https://www.artefact.com
+    signal: 58
+  Ekimetrics:
+    categorie: Conseil
+    site: https://www.ekimetrics.com
+    signal: 56
+  Sephora:
+    categorie: Luxe & grandes marques
+    site: https://www.sephora.fr
+    signal: 72
+  L'Occitane:
+    categorie: Luxe & grandes marques
+    site: https://www.loccitane.com
+    signal: 68
+  SMCP:
+    categorie: Luxe & grandes marques
+    site: https://www.smcp.com
+    signal: 66
+    aliases:
+    - Sandro
+    - Maje
+  Colas:
+    categorie: Grand groupe
+    site: https://www.colas.com
+  Equans:
+    categorie: Grand groupe
+    site: https://www.equans.com
+  Bouygues Construction:
+    categorie: Grand groupe
+    site: https://www.bouygues-construction.com
+  Saur:
+    categorie: Grand groupe
+    site: https://www.saur.com
+  Groupe Avril:
+    categorie: Grand groupe
+    site: https://www.groupeavril.com
+  InVivo:
+    categorie: Grand groupe
+    site: https://www.invivo-group.com
+  Tereos:
+    categorie: Grand groupe
+    site: https://www.tereos.com
+  Roquette:
+    categorie: Grand groupe
+    site: https://www.roquette.com
+  Disney:
+    categorie: Grand groupe
+    site: https://www.disneylandparis.com
+    aliases:
+    - Disneyland Paris
+  Allianz Trade:
+    categorie: Grand groupe
+    site: https://www.allianz-trade.com
+    aliases:
+    - Euler Hermes
+  Clariane:
+    categorie: SBF 120
+    site: https://www.clariane.com
+  Quadient:
+    categorie: SBF 120
+    site: https://www.quadient.com
+  Pluxee:
+    categorie: SBF 120
+    site: https://www.pluxeegroup.com
+  Arkéa:
+    categorie: Banque & assurance
+    site: https://www.arkea.com
+    aliases:
+    - Crédit Mutuel Arkéa
+  ING:
+    categorie: Banque & assurance
+    site: https://www.ing.com
+  BlackRock:
+    categorie: Banque & assurance
+    site: https://www.blackrock.com
+    signal: 76
+  Nomura:
+    categorie: Banque d'affaires
+    site: https://www.nomura.com
+    signal: 72
+  Lincoln International:
+    categorie: Banque d'affaires
+    site: https://www.lincolninternational.com
+    signal: 68
+  Bryan, Garnier & Co:
+    categorie: Banque d'affaires
+    site: https://www.bryangarnier.com
+    signal: 66
+  Kepler Cheuvreux:
+    categorie: Banque d'affaires
+    site: https://www.keplercheuvreux.com
+    signal: 66
+  CNES:
+    categorie: Public
+    site: https://cnes.fr
+  CEA:
+    categorie: Public
+    site: https://www.cea.fr
+  AFD:
+    categorie: Public
+    site: https://www.afd.fr
+    aliases:
+    - Agence française de développement
+  SAP:
+    categorie: Tech
+    site: https://www.sap.com/france/
+    signal: 66
+  Vinted:
+    categorie: Tech
+    site: https://www.vinted.com
+  Agicap:
+    categorie: Tech
+    site: https://agicap.com
+  Murex:
+    categorie: Tech
+    site: https://www.murex.com
+  Cegid:
+    categorie: Tech
+    site: https://www.cegid.com

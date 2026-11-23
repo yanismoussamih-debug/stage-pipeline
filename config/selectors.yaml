@@ -1,0 +1,34 @@
+# Réglages par cabinet pour l'adapter générique (clé = nom exact de l'onglet Cabinets). Modifiable par Yanis.
+#   url / urls           page(s) de liste d'offres à lire (sinon : Site carrière du tracker)
+#   offer_link, title    sélecteurs CSS des liens d'offres et de leur intitulé (sinon : heuristiques de discover)
+#   render: true         lire la liste avec le navigateur (contenu chargé en JavaScript)
+#   verification_manuelle: "<raison>"   exclure le cabinet de la collecte automatique
+#   api + filtres        API publique de recherche d'offres du site (ex. capgemini-jobstream)
+"Arthur D. Little":
+  # portails iCIMS (www.adlittle.com refuse l'UA honnête, les portails l'acceptent) : Europe de l'Ouest + monde
+  urls:
+    - https://internshipswe-adlittle.icims.com/jobs/search?ss=1&in_iframe=1
+    - https://internships-adlittle.icims.com/jobs/search?ss=1&in_iframe=1
+"Sia Partners":
+  url: https://www.sia-partners.com/fr/opportunities?experience=Intern
+"Alvarez & Marsal":
+  # www.alvarezandmarsal.com refuse l'UA honnête ; le portail carrières l'accepte : stages à Paris
+  url: https://careers.alvarezandmarsal.com/search/job-type/intern/jobs/in/paris
+"Stanwell":
+  url: https://stanwell.fr/recrutement/
+"Wavestone":
+  # offres France (Paris, Nantes, Lyon, Marseille), contrat stage ; liens vers SmartRecruiters
+  url: https://www.wavestone.com/fr/carrieres/nos-offres/?city=paris-fr%2Cnantes-fr%2Clyon-fr%2Cmarseille-fr&contract-type=internship-fr&sort=desc
+"Deloitte (Monitor / Strategy)":
+  url: https://www.deloitte.com/fr/fr/careers/content/job/results.html?contract_type=Stage
+  render: true
+"McKinsey & Company":
+  url: https://www.mckinsey.com/fr/careers/careers-in-france
+"Capgemini Invent":
+  # API publique de la recherche d'offres de capgemini.com (robots.txt absent) : stages Capgemini Invent en France
+  api: capgemini-jobstream
+  filtres: {country_code: fr-fr, brand: Capgemini Invent, contract_type: Stage}
+"Opeo":
+  # ATS Factorial (page en JavaScript, robots.txt sans restriction)
+  url: https://opeo.factorial.fr/
+  render: true
