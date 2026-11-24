@@ -47,10 +47,11 @@ jobs:
       - name: Extraction
         env:
           BUDGET_MIN: "270"         # au bout de 4 h 30, on arrête de lire et on écrit le tableau avec ce qu'on a
-          DETECT_BUDGET_MIN: "150"  # détection des sites carrières arrêtée à 2 h 30 ; la suite au prochain passage
+          DETECT_BUDGET_MIN: "60"   # détection des sites carrières arrêtée à 1 h ; la suite au prochain passage
+          DETECT_MAX: "24"          # au plus 24 nouveaux sites détectés par passage, pour que la lecture des offres passe toujours
         run: |
           mkdir -p data out logs
-          python scripts/extraction_entreprises.py
+          timeout --signal=INT 290m python scripts/extraction_entreprises.py || echo "passage arrêté par la limite de temps"
 
       - name: Garder le cache pour le prochain passage (même si le passage a échoué)
         if: always()

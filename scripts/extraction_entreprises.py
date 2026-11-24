@@ -69,7 +69,8 @@ FRESH = "--frais" in ARGS
 import os as _os  # noqa: E402
 T0 = time.monotonic()
 BUDGET_MIN = float(_os.environ.get("BUDGET_MIN") or 0)
-DETECT_BUDGET_MIN = float(_os.environ.get("DETECT_BUDGET_MIN") or 0)  # sur GitHub : on s'arrête à temps pour écrire le tableau
+DETECT_BUDGET_MIN = float(_os.environ.get("DETECT_BUDGET_MIN") or 0)
+DETECT_MAX = int(_os.environ.get("DETECT_MAX") or 0)  # sur GitHub : on s'arrête à temps pour écrire le tableau
 
 
 def over_budget() -> bool:
@@ -322,6 +323,12 @@ def detect(emps: list[Employer], fetcher: Fetcher, browser: Browser | None) -> N
     pending: set[str] = set()
     now = {e.name for e in todo} | {e.name for e in emps if e.cabinet is None and e.confiance == "haute"
                                         and e.detection.startswith("page carrière connue") and e.name not in cache}
+    if DETECT_MAX and len(todo) > DETECT_MAX:  # sur GitHub : un paquet par passage, la lecture des offres passe d'abord
+        for e in todo[DETECT_MAX:]:
+            pending.add(e.name)
+            e.ats, e.detection, e.confiance = None, "détection pas encore faite (prochain passage)", ""
+        print(f"  détection limitée à {DETECT_MAX} employeur(s) ce passage ; {len(todo) - DETECT_MAX} au prochain", flush=True)
+        todo = todo[:DETECT_MAX]
     if todo:
         print(f"ÉTAPE détection : {len(todo)} employeur(s) à explorer (une seule fois, résultat gardé dans "
               f"{CACHE.relative_to(ROOT)})", flush=True)
