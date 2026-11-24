@@ -40,6 +40,7 @@ jobs:
           path: |
             data/state.sqlite
             data/entreprises_ats.yaml
+            data/entreprises_offres_vues.json
           key: etat-${{ github.run_id }}
           restore-keys: etat-
 
@@ -58,7 +59,12 @@ jobs:
           path: |
             data/state.sqlite
             data/entreprises_ats.yaml
+            data/entreprises_offres_vues.json
           key: etat-${{ github.run_id }}
+
+      - name: Liste des offres retenues (lisible dans le journal)
+        if: always()
+        run: python scripts/resume_offres.py
 
       - name: Tableau du jour
         if: always()
