@@ -51,7 +51,7 @@ jobs:
           DETECT_MAX: "24"          # au plus 24 nouveaux sites détectés par passage, pour que la lecture des offres passe toujours
         run: |
           mkdir -p data out logs
-          timeout --signal=INT 290m python scripts/extraction_entreprises.py || echo "passage arrêté par la limite de temps"
+          timeout --signal=INT --kill-after=10m 290m python scripts/extraction_entreprises.py || echo "passage arrêté par la limite de temps"
 
       - name: Garder le cache pour le prochain passage (même si le passage a échoué)
         if: always()
