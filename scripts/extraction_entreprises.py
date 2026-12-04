@@ -27,6 +27,7 @@ Usage (depuis le dossier stage-pipeline) :
 from __future__ import annotations
 
 import json
+import signal
 import threading
 import re
 import sys
@@ -73,8 +74,28 @@ DETECT_BUDGET_MIN = float(_os.environ.get("DETECT_BUDGET_MIN") or 0)
 DETECT_MAX = int(_os.environ.get("DETECT_MAX") or 0)  # sur GitHub : on s'arrête à temps pour écrire le tableau
 
 
+SITE_CAP_S = float(_os.environ.get("SITE_CAP_MIN") or 0) * 60  # sur GitHub : au plus 5 min par employeur
+STOP = threading.Event()  # arrêt demandé (limite de temps du passage) : on finit vite et on écrit le tableau
+SITE = threading.local()  # échéance de l'employeur en cours de lecture, propre à chaque fil
+
+
+class SiteTimeout(SourceError):
+    """Employeur coupé : limite de temps par site atteinte, ou passage arrêté."""
+
+
 def over_budget() -> bool:
-    return BUDGET_MIN > 0 and (time.monotonic() - T0) / 60 > BUDGET_MIN
+    return STOP.is_set() or (BUDGET_MIN > 0 and (time.monotonic() - T0) / 60 > BUDGET_MIN)
+
+
+def check_site_deadline() -> None:
+    """Appelée avant chaque requête : coupe l'employeur en cours s'il a dépassé sa limite (ou si le passage s'arrête)."""
+    deadline = getattr(SITE, "deadline", None)
+    if deadline is None:
+        return
+    if STOP.is_set():
+        raise SiteTimeout("passage arrêté : employeur interrompu")
+    if time.monotonic() > deadline:
+        raise SiteTimeout(f"coupé au bout de {SITE_CAP_S / 60:.0f} min (limite de temps par site)")
 
 CONFIG = ROOT / "config" / "entreprises.yaml"
 TRACKER = ROOT / "data" / "tracker.xlsx"
@@ -337,7 +358,7 @@ def detect(emps: list[Employer], fetcher: Fetcher, browser: Browser | None) -> N
         # par paquets de 24, avec le cache écrit après chaque paquet : un passage coupé garde ce qui est trouvé,
         # et sur GitHub la détection s'arrête à DETECT_BUDGET_MIN pour laisser le temps de lire les offres
         for i in range(0, len(todo), 24):
-            if DETECT_BUDGET_MIN and (time.monotonic() - T0) / 60 > DETECT_BUDGET_MIN:
+            if STOP.is_set() or (DETECT_BUDGET_MIN and (time.monotonic() - T0) / 60 > DETECT_BUDGET_MIN):
                 rest = todo[i:]
                 for e in rest:
                     pending.add(e.name)
@@ -381,6 +402,7 @@ class PoliteFetcher(Fetcher):
 
     @contextmanager
     def turn(self, url: str):
+        check_site_deadline()  # limite par site : pas de nouvelle requête pour un employeur qui a dépassé son temps
         key = domain_key(url)
         with self._guard:
             lock = self._domain_locks[key]
@@ -571,12 +593,21 @@ def phenom(fetcher: Fetcher, url: str, company: str, search_url: str | None = No
     parts = urlsplit(search_url)
     prefix = "/".join(parts.path.split("/")[:3])
     jobs: dict[str, dict] = {}
-    for kw in ("stage", "stagiaire", "intern", "internship", "stage Paris", "stage France", "internship Paris",
-               "intern France"):
+    cut = False
+    # Paris d'abord : si la limite de temps par site coupe la lecture, les stages parisiens sont déjà là
+    for kw in ("stage Paris", "internship Paris", "stage", "stagiaire", "stage France", "intern France", "intern",
+               "internship"):
+        if cut:
+            break
         start = 0
         while start < 500:
             sep = "&" if "?" in search_url else "?"
-            page = fetcher.get(f"{search_url}{sep}keywords={quote(kw)}&from={start}&s=1")
+            try:
+                page = fetcher.get(f"{search_url}{sep}keywords={quote(kw)}&from={start}&s=1")
+            except SiteTimeout:
+                cut = True  # on garde ce qui est déjà lu
+                SITE.partial = True
+                break
             if not page.ok or "phApp.ddo = " not in page.text:
                 break
             i = page.text.find("phApp.ddo = ")
@@ -840,7 +871,18 @@ def verdict(e: Employer, o: RawOffer) -> tuple[dict | None, str]:
 
 
 # --- run -------------------------------------------------------------------------------------------------------------
+def _on_stop(signum, frame) -> None:  # noqa: ARG001
+    """Signal de la limite de temps (timeout --signal=INT) : au premier, on arrête de lire et on écrit le tableau avec
+    ce qui est collecté ; au second, arrêt immédiat."""
+    if STOP.is_set():
+        raise KeyboardInterrupt
+    STOP.set()
+    print("ARRÊT DEMANDÉ (limite de temps du passage) : lecture arrêtée, le tableau est écrit avec ce qui est collecté",
+          flush=True)
+
+
 def main() -> None:
+    signal.signal(signal.SIGINT, _on_stop)
     started = time.monotonic()
     emps = load_employers()
     print(f"ÉTAPE liste : {len(emps)} employeur(s) ({sum(e.cabinet is not None for e in emps)} cabinets du tracker). "
@@ -867,13 +909,19 @@ def main() -> None:
                 return e, [], "", "temps du passage écoulé (repris au prochain passage)"
             if (e.detection or "").startswith("détection pas encore faite"):
                 return e, [], "", "site carrière pas encore détecté (prochain passage)"
+            SITE.deadline = t0 + SITE_CAP_S if SITE_CAP_S else None
+            SITE.partial = False
             try:
                 offers, how = collect_employer(e, fetcher, br)
+                if getattr(SITE, "partial", False):
+                    how += f", liste partielle (coupé à {SITE_CAP_S / 60:.0f} min)"
                 return e, offers, f"{how} ({time.monotonic() - t0:.0f} s)", None
             except SourceError as exc:
                 return e, [], "", str(exc)
             except Exception as exc:  # un employeur en échec n'arrête pas le balayage
                 return e, [], "", f"{type(exc).__name__} : {exc}"
+            finally:
+                SITE.deadline = None
 
         def record(e: Employer, offers: list[RawOffer], how: str, err: str | None, n: int, total: int) -> None:
             coverage[e.name] = {"statut": "lu" if err is None else "non lu", "comment": how, "erreur": err or "",
@@ -908,7 +956,7 @@ def main() -> None:
         net = ("erreur réseau", "injoignable", "Timeout")
         again = [e for e in emps if coverage.get(e.name, {}).get("statut") == "non lu"
                  and any(k in (coverage[e.name].get("erreur") or "") for k in net)]
-        if again:
+        if again and not over_budget():
             print(f"ÉTAPE nouvel essai : {len(again)} employeur(s) en erreur réseau, après 60 s de pause", flush=True)
             time.sleep(60)
             for origin in list(fetcher.robots_unreachable):
@@ -926,7 +974,7 @@ def main() -> None:
 
         print("ÉTAPE JobTeaser : offres publiées par ces employeurs sur JobTeaser", flush=True)
         try:
-            jt, jt_note = jobteaser(fetcher, emps)
+            jt, jt_note = jobteaser(fetcher, emps) if not over_budget() else ([], "sautée : temps du passage écoulé")
         except Exception as exc:  # noqa: BLE001 — JobTeaser en panne n'arrête pas l'extraction
             jt, jt_note = [], f"erreur {type(exc).__name__} : {exc}"
         print(f"  {jt_note}", flush=True)

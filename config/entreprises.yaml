@@ -1155,6 +1155,34 @@ entreprises:
     categorie: Conseil
     site: https://www.accuracy.com
     signal: 70
+  # conseil financier (transaction services, évaluation, restructuring), ajoutés le 04/12/2026
+  Finexsi:
+    categorie: Conseil
+    site: https://finexsi.eu
+    signal: 62
+  Sorgem:
+    categorie: Conseil
+    site: https://www.sorgem.com
+    careers: https://sorgem.com/nous-rejoindre/
+    signal: 60
+    aliases:
+    - Sorgem Evaluation
+  Ledouble:
+    categorie: Conseil
+    site: https://www.ledouble.fr
+    careers: https://www.ledouble.fr/nous-rejoindre/
+    signal: 60
+  BDO France:
+    categorie: Conseil
+    site: https://www.bdo.fr
+    careers: https://www.bdo.fr/fr-fr/carrieres
+    signal: 55
+    aliases:
+    - BDO
+  Advolis Orfis:
+    categorie: Conseil
+    site: https://advolis-orfis.com
+    signal: 52
   FTI Consulting:
     categorie: Conseil
     site: https://www.fticonsulting.com

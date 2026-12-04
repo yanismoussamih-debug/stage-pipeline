@@ -265,7 +265,7 @@ cabinets:
   filtre_practice: []
 - name: Eight Advisory (Stratégie & Opérations)
   tier: Boutique strat
-  positionnement: Stratégie & opérations (ex-Mawenzi), transactions
+  positionnement: Stratégie & opérations (ex-Mawenzi), transactions, restructuring, évaluation
   presence_golfe: À vérifier
   aliases:
   - Mawenzi
@@ -275,12 +275,7 @@ cabinets:
   identifiant_ats: 8advisory.recruitee.com
   mode_recrutement: Les deux
   statut: À cibler
-  filtre_practice:
-  - Stratégie
-  - Strategy
-  - Opérations
-  - Operations
-  - Mawenzi
+  filtre_practice: []  # 04/12/2026 : toutes les équipes (TS, Restructuring, Valuation, Strategy), plus seulement Stratégie & Opérations
 - name: Advention Business Partners
   tier: Boutique strat
   positionnement: Industrie, B2B
