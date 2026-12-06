@@ -19,6 +19,7 @@ from urllib.parse import urljoin, urlsplit
 from selectolax.parser import HTMLParser
 
 from ..normalize import find_term, location_may_be_idf
+from ..fetch import DETAIL_MAX_AGE
 from .base import Context, RawOffer, SourceError, detail_from_page
 from .generic import job_key
 
@@ -83,7 +84,7 @@ def collect(ctx: Context, ident: str | None, site: str | None) -> list[RawOffer]
             wanted = ctx.title_prefilter(title) and location_may_be_idf(where) and \
                 (not ctx.practice_keywords or find_term(title, ctx.practice_keywords))
             if wanted:
-                detail = ctx.fetcher.get(url)
+                detail = ctx.fetcher.get(url, max_age=DETAIL_MAX_AGE)
                 if detail.ok:
                     d = detail_from_page(detail)
                     offer.text, offer.published = d["text"], d["published"]

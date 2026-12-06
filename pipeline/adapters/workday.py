@@ -11,6 +11,7 @@ import json
 import re
 
 from ..normalize import idf_place, location_may_be_idf
+from ..fetch import DETAIL_MAX_AGE
 from .base import Context, RawOffer, SourceError, html_to_text, parse_day
 
 SEARCHES = ("stage", "intern")
@@ -76,7 +77,7 @@ def collect(ctx: Context, ident: str, site_url: str | None = None) -> list[RawOf
             offers.append(RawOffer(source="Site cabinet", title=title, url=f"https://{host}/{site}{path}",
                                    location=where, ats="workday", job_id=job_key(path), detail_read=False))
             continue
-        page = ctx.fetcher.get(f"{api}{path}")
+        page = ctx.fetcher.get(f"{api}{path}", max_age=DETAIL_MAX_AGE)  # détail : relu au plus toutes les 2 semaines
         if not page.ok:
             offers.append(RawOffer(source="Site cabinet", title=title, url=f"https://{host}/{site}{path}",
                                    location=where, ats="workday", job_id=job_key(path), detail_read=False))

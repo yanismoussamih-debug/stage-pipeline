@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from selectolax.parser import HTMLParser
 
 from ..discover import CTA_ONLY, analyse
-from ..fetch import Page, absolute, host_of
+from ..fetch import Page, absolute, host_of, DETAIL_MAX_AGE
 from .base import Context, RawOffer, SourceError, detail_from_page
 
 MAX_DETAILS = 40
@@ -108,13 +108,13 @@ def fetch_listing(ctx: Context, url: str, selector: dict) -> Page:
 
 
 def read_detail(ctx: Context, url: str) -> dict | None:
-    page = ctx.fetcher.get(url)
+    page = ctx.fetcher.get(url, max_age=DETAIL_MAX_AGE)
     if page.ok:
         detail = detail_from_page(page)
         if len(detail["text"]) >= 200 or ctx.browser is None:
             return detail
     if ctx.browser is not None:
-        rendered = ctx.browser.render(url)
+        rendered = ctx.browser.render(url, max_age=DETAIL_MAX_AGE)
         if rendered.ok:
             return detail_from_page(rendered)
     return detail_from_page(page) if page.ok else None

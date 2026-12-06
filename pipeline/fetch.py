@@ -49,6 +49,11 @@ CHALLENGE_MARKERS = (
 )
 
 
+# Une page d'offre ne change pas d'un jour à l'autre : relue au plus toutes les 2 semaines. Une offre retirée
+# disparaît de la liste (relue à chaque passage), donc elle sort des résultats même si sa page est encore en cache.
+DETAIL_MAX_AGE = timedelta(days=14)
+
+
 def host_of(url: str) -> str:
     return (urlsplit(url).hostname or "").lower()
 
@@ -178,11 +183,13 @@ class Fetcher:
         return parse_robots(page.status, page.content_type, page.text)
 
     # --- GET / POST ---
-    def get(self, url: str, *, check_robots: bool = True) -> Page:
+    def get(self, url: str, *, check_robots: bool = True, max_age: timedelta | None = None) -> Page:
+        """max_age : durée de validité du cache pour CETTE requête (pages d'offres : DETAIL_MAX_AGE, elles ne
+        changent pas d'un jour à l'autre) ; sinon celle du Fetcher (listes d'offres, à relire à chaque passage)."""
         if check_robots and not self.allowed(url):
             reason = "robots.txt injoignable" if origin_of(url) in self.robots_unreachable else "interdit par robots.txt"
             return Page(url, url, 0, error=reason)
-        return self._get_raw(url)
+        return self._get_raw(url, max_age=max_age)
 
     def post_json(self, url: str, payload: dict) -> Page:
         """POST JSON (API publiques d'ATS, ex. Workday). robots.txt, débit, cache et retries identiques au GET."""
@@ -190,10 +197,10 @@ class Fetcher:
             return Page(url, url, 0, error="interdit par robots.txt")
         return self._get_raw(url, payload)
 
-    def _get_raw(self, url: str, payload: dict | None = None) -> Page:
+    def _get_raw(self, url: str, payload: dict | None = None, max_age: timedelta | None = None) -> Page:
         key = ("GET " + url) if payload is None else f"POST {url} {json.dumps(payload, sort_keys=True)}"
         if not self.refresh:
-            cached = self.state.cache_get(key, self.max_age)
+            cached = self.state.cache_get(key, max_age or self.max_age)
             if cached is not None and cached.extra.get("ua") == USER_AGENT:  # jamais une réponse obtenue avec un autre UA
                 self.accepted_hosts.add(host_of(url))
                 return Page(url, cached.final_url, cached.status, cached.body, cached.content_type, from_cache=True)
@@ -295,14 +302,14 @@ class Browser:
             return Page(url, url, 0, error="interdit par robots.txt", rendered=True)
         return None
 
-    def render(self, url: str) -> Page:
+    def render(self, url: str, *, max_age: timedelta | None = None) -> Page:
         key = "RENDER " + url
         state = self.fetcher.state
         refused = self.refusal(url)  # avant le cache : un rendu ancien ne sert jamais sur un hôte refusé
         if refused is not None:
             return refused
         if not self.fetcher.refresh:
-            cached = state.cache_get(key, self.fetcher.max_age)
+            cached = state.cache_get(key, max_age or self.fetcher.max_age)
             if cached is not None and cached.extra.get("ua") == USER_AGENT:
                 return Page(
                     url, cached.final_url, cached.status, cached.body, cached.content_type, from_cache=True,

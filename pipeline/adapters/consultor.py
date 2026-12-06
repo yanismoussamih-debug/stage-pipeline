@@ -11,6 +11,7 @@ from urllib.parse import urljoin
 
 from selectolax.parser import HTMLParser
 
+from ..fetch import DETAIL_MAX_AGE
 from .base import Context, RawOffer, SourceError, detail_from_page, jsonld_jobposting, parse_day
 
 LIST_URL = "https://www.consultor.fr/carrieres/offre-d-emploi"
@@ -58,7 +59,7 @@ def collect(ctx: Context) -> list[RawOffer]:
                              location=card["location"], published=card["published"], ats="consultor",
                              job_id=card["url"].rstrip("/").rsplit("/", 1)[-1], detail_read=False)
             if ctx.title_prefilter(f"{card['title']} {offer.job_id.replace('-', ' ')}"):  # slug : « consultant-stagiaire »
-                detail = ctx.fetcher.get(card["url"])
+                detail = ctx.fetcher.get(card["url"], max_age=DETAIL_MAX_AGE)
                 if detail.ok:
                     d = detail_from_page(detail)
                     posting = jsonld_jobposting(detail.text) or {}

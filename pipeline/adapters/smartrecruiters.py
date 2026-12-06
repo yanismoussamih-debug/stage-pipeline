@@ -13,6 +13,7 @@ import re
 
 from selectolax.parser import HTMLParser
 
+from ..fetch import DETAIL_MAX_AGE
 from .base import Context, RawOffer, detail_from_page
 
 
@@ -67,7 +68,7 @@ def collect(ctx: Context, ident: str, site: str | None = None) -> list[RawOffer]
         offer = RawOffer(source="Site cabinet", title=title, url=url, ats="smartrecruiters", job_id=job_id,
                          contract=label or None, detail_read=False)
         if ctx.title_prefilter(f"{title} {label} {url.rsplit('/', 1)[-1].replace('-', ' ')}"):
-            page = ctx.fetcher.get(url)
+            page = ctx.fetcher.get(url, max_age=DETAIL_MAX_AGE)
             if page.ok:
                 d = detail_from_page(page)
                 offer.title = d["title"] or title

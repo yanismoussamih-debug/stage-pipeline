@@ -41,15 +41,22 @@ jobs:
             data/state.sqlite
             data/entreprises_ats.yaml
             data/entreprises_offres_vues.json
+            data/navigateur_vides.json
           key: etat-${{ github.run_id }}
           restore-keys: etat-
+
+      - name: Base publique job-board-data (copie du jour, usage non commercial)
+        run: |
+          git clone --depth 1 --quiet https://github.com/Feashliaa/job-board-data data/base_publique \
+            || echo "base publique indisponible : le passage continue sans elle"
 
       - name: Extraction
         env:
           BUDGET_MIN: "270"         # au bout de 4 h 30, on arrête de lire et on écrit le tableau avec ce qu'on a (idem au signal de la limite)
           DETECT_BUDGET_MIN: "60"   # détection des sites carrières arrêtée à 1 h ; la suite au prochain passage
           DETECT_MAX: "24"          # au plus 24 nouveaux sites détectés par passage, pour que la lecture des offres passe toujours
-          SITE_CAP_MIN: "5"         # au plus 5 min par employeur : un site lent (Alantra, FTI, Roche…) ne bloque plus le passage
+          SITE_CAP_MIN: "5"         # au plus 5 min par employeur, attente des domaines partagés comprise
+          WORKERS: "16"             # employeurs lus en parallèle (toujours 1 requête/s au plus par domaine)
         run: |
           mkdir -p data out logs
           timeout --signal=INT --kill-after=10m 290m python scripts/extraction_entreprises.py || echo "passage arrêté par la limite de temps"
@@ -62,6 +69,7 @@ jobs:
             data/state.sqlite
             data/entreprises_ats.yaml
             data/entreprises_offres_vues.json
+            data/navigateur_vides.json
           key: etat-${{ github.run_id }}
 
       - name: Liste des offres retenues (lisible dans le journal)

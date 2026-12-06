@@ -10,6 +10,8 @@ banques d'affaires, grands groupes, luxe, tech, public).
                adjacent : transformation, business development, opérations, business analyst…), plus de 3 mois,
                millésime 2027, début pas encore passé.
 5. Lecture     page de chaque offre retenue : début tel qu'écrit, durée, date de publication.
+   (base)      + base publique job-board-data (scripts/base_publique.py) : employeurs non lus ce jour-là et entreprises
+               hors liste ; copie clonée par le workflow, aucun site visité en plus.
 6. Sortie      data/offres_entreprises_AAAA-MM-JJ.xlsx : Offres ciblées (février–avril d'abord), Tous les stages IDF,
                Couverture (ce qui a été lu ou non, et pourquoi), Lisez-moi.
 
@@ -54,7 +56,8 @@ from pipeline import run as P  # noqa: E402
 from pipeline.adapters import BOARD_ADAPTERS, EXCLUDED_ATS, generic, workday  # noqa: E402
 from pipeline.adapters.base import Context, RawOffer, SourceError, detail_from_page, load_selectors, parse_day  # noqa: E402
 from pipeline.discover import Discoverer, Seed, find_signatures, load_seeds, norm  # noqa: E402
-from pipeline.fetch import Browser, Fetcher, Page, absolute, domain_key, host_of  # noqa: E402
+from pipeline.fetch import DETAIL_MAX_AGE, Browser, Fetcher, Page, absolute, domain_key, host_of  # noqa: E402
+import base_publique as B  # noqa: E402
 from pipeline.models import Firm  # noqa: E402
 from pipeline.normalize import (cabinet_exclusion, classify_internship, classify_scope, filters, find_term,  # noqa: E402
                                 find_term_cs, stale_vintage)
@@ -101,6 +104,9 @@ CONFIG = ROOT / "config" / "entreprises.yaml"
 TRACKER = ROOT / "data" / "tracker.xlsx"
 CACHE = ROOT / "data" / "entreprises_ats.yaml"
 SEEN = ROOT / "data" / "entreprises_offres_vues.json"
+NAV_EMPTY = ROOT / "data" / "navigateur_vides.json"  # sites maison restés vides au navigateur, et quand
+NAV_EMPTY_DAYS = 7
+WORKERS = int(_os.environ.get("WORKERS") or 16)
 SUFFIX = "_test" if TEST or ONLY else ""
 OUT_XLSX = ROOT / "data" / f"offres_entreprises_{TODAY:%Y-%m-%d}{SUFFIX}.xlsx"
 OUT_JSON = ROOT / "out" / f"extraction_entreprises_{TODAY:%Y-%m-%d}{SUFFIX}.json"
@@ -406,7 +412,11 @@ class PoliteFetcher(Fetcher):
         key = domain_key(url)
         with self._guard:
             lock = self._domain_locks[key]
-        with lock:
+        # domaine partagé (Workday, Greenhouse…) occupé par d'autres employeurs : on attend par tranches de 2 s en
+        # revérifiant la limite, au lieu d'attendre sans fin (Houlihan Lokey : 642 s pour 1 offre au passage #18)
+        while not lock.acquire(timeout=2):
+            check_site_deadline()
+        try:
             gap = max(self.min_interval, SLOW_DOMAINS.get(key, 0.0))
             wait = self._last_hit.get(key, 0.0) + gap - time.monotonic()
             if wait > 0:
@@ -415,6 +425,8 @@ class PoliteFetcher(Fetcher):
                 yield
             finally:
                 self._last_hit[key] = max(self._last_hit.get(key, 0.0), time.monotonic())
+        finally:
+            lock.release()
 
     def _download(self, url: str, payload: dict | None = None) -> Page:
         page = super()._download(url, payload)
@@ -595,12 +607,13 @@ def phenom(fetcher: Fetcher, url: str, company: str, search_url: str | None = No
     jobs: dict[str, dict] = {}
     cut = False
     # Paris d'abord : si la limite de temps par site coupe la lecture, les stages parisiens sont déjà là
-    for kw in ("stage Paris", "internship Paris", "stage", "stagiaire", "stage France", "intern France", "intern",
-               "internship"):
+    # (« intern » / « internship » seuls ramenaient 500 annonces du monde entier : Thales, MSD, P&G à 9 min chacun)
+    for kw in ("stage Paris", "internship Paris", "intern Paris", "stage", "stagiaire", "internship France",
+               "intern France"):
         if cut:
             break
         start = 0
-        while start < 500:
+        while start < 300:
             sep = "&" if "?" in search_url else "?"
             try:
                 page = fetcher.get(f"{search_url}{sep}keywords={quote(kw)}&from={start}&s=1")
@@ -797,7 +810,9 @@ def enrich(o: RawOffer, fetcher: Fetcher, browser: Browser | None = None) -> Non
     """Texte, lieu et date de publication depuis la page de l'offre (JSON-LD, sinon HTML)."""
     if o.detail_read and len(o.text or "") >= 300:
         return
-    page = browser.render(o.url) if browser is not None else fetcher.get(o.url)
+    if o.ats == "workday" and "/wday/cxs/" not in o.url and B.workday_detail(o, fetcher):
+        return  # page Workday publique = coquille JavaScript : l'API du même site donne le texte
+    page = browser.render(o.url, max_age=DETAIL_MAX_AGE) if browser is not None else fetcher.get(o.url, max_age=DETAIL_MAX_AGE)
     if not page.ok:
         o.extra["page"] = page.describe()
         return
@@ -870,6 +885,65 @@ def verdict(e: Employer, o: RawOffer) -> tuple[dict | None, str]:
             "ats": o.ats or e.ats or "", "texte_lu": bool(text.strip()), "note": note or "", **cols}, ""
 
 
+def recent(day: str | None, days: int) -> bool:
+    try:
+        return bool(day) and (TODAY - date.fromisoformat(day)).days < days
+    except ValueError:
+        return False
+
+
+def add_public_base(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverage: dict[str, dict]) -> None:
+    """Base publique job-board-data (voir scripts/base_publique.py) : offres des employeurs de la liste que notre robot
+    n'a pas pu lire aujourd'hui, et offres des entreprises absentes de la liste. Aucune requête réseau."""
+    print("ÉTAPE base publique : copie du jour de job-board-data (aucun site visité en plus)", flush=True)
+    base = B.load(today=TODAY)
+    print(f"  {base.note}", flush=True)
+    coverage["Base publique (job-board-data)"] = {"statut": "lu" if base.ok else "non lu", "categorie": "Source",
+                                                  "erreur": "" if base.ok else base.note, "comment": base.note,
+                                                  "annonces": len(base.records), "site": B.SITE}
+    if not base.records:
+        return
+    by_key: dict[str, Employer] = {}
+    by_name: dict[str, Employer] = {}
+    for e in emps:
+        for k in B.keys_of_employer(e.ats, e.ident):
+            by_key.setdefault(k, e)
+        for n in [e.name, *e.aliases]:
+            by_name.setdefault(B.squash(n), e)
+    pseudo: dict[str, Employer] = {}
+    fallback: dict[str, int] = {}
+    skipped = 0
+    for r in base.records:
+        name = B.display_name(r)
+        # le nom (table NAMES, précise au site Workday près) d'abord, puis l'identifiant du logiciel détecté
+        e = by_name.get(B.squash(name)) or next((by_key[k] for k in B.keys_of_record(r) if k in by_key), None)
+        o = RawOffer(source=B.SOURCE, title=r.get("title") or "", url=r["url"], company=name,
+                     location=r.get("location"), ats=(r.get("ats") or "").lower() or None,
+                     job_id=r["url"].rstrip("/").rsplit("/", 1)[-1][:80], published=B.day_of(r.get("updated_at")),
+                     detail_read=False, extra={"base_vue_le": (r.get("first_seen") or "")[:10]})
+        if e is not None:
+            c = coverage.get(e.name) or {}
+            if c.get("statut") == "lu" and c.get("annonces"):
+                skipped += 1  # notre lecture de cet employeur a marché : elle prime (texte complet, filtres du cabinet)
+                continue
+            fallback[e.name] = fallback.get(e.name, 0) + 1
+            raw.append((e, o))
+            continue
+        pe = pseudo.get(name)
+        if pe is None:
+            pe = pseudo[name] = Employer(name=name, categorie=B.CATEGORIE, signal=B.SIGNAL, ats=o.ats,
+                                         site_carriere=None, detection="base publique", listes=["base publique"])
+        raw.append((pe, o))
+    for name, n in fallback.items():
+        c = coverage.setdefault(name, {"statut": "non lu", "comment": "", "erreur": "", "annonces": 0})
+        c["comment"] = (c.get("comment") or "") + f" + {n} via la base publique"
+        if c.get("statut") != "lu":
+            c["statut"] = "base publique seule"
+    print(f"  {sum(fallback.values())} offre(s) pour {len(fallback)} employeur(s) de la liste non lus aujourd'hui, "
+          f"{sum(1 for _ in raw if _[0].categorie == B.CATEGORIE)} chez {len(pseudo)} entreprise(s) hors liste ; "
+          f"{skipped} déjà couvertes par notre lecture", flush=True)
+
+
 # --- run -------------------------------------------------------------------------------------------------------------
 def _on_stop(signum, frame) -> None:  # noqa: ARG001
     """Signal de la limite de temps (timeout --signal=INT) : au premier, on arrête de lire et on écrit le tableau avec
@@ -886,7 +960,7 @@ def main() -> None:
     started = time.monotonic()
     emps = load_employers()
     print(f"ÉTAPE liste : {len(emps)} employeur(s) ({sum(e.cabinet is not None for e in emps)} cabinets du tracker). "
-          "Premier passage : compter 1 h 30 à 2 h (détection des sites), puis 30 à 45 min les fois suivantes.", flush=True)
+          "Pages d'offres déjà lues gardées 14 jours : seules les nouvelles sont ouvertes.", flush=True)
     seeds = load_seeds(ROOT / "config" / "sites.yaml")
     extra_ca = {host_of(s.site): ROOT / s.tls_intermediaire for s in seeds.values()
                 if s.tls_intermediaire and s.site and (ROOT / s.tls_intermediaire).exists()}
@@ -930,7 +1004,7 @@ def main() -> None:
             print(f"  [{n}/{total}] {e.name} : " + (f"{len(offers)} annonce(s), {how}" if err is None else f"non lu ({err})"),
                   flush=True)
 
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:  # 1 requête/s par domaine quel que soit le nombre de fils
             futures = [pool.submit(one, e, None) for e in emps]
             for n, fut in enumerate(as_completed(futures), 1):
                 e, offers, how, err = fut.result()
@@ -938,6 +1012,12 @@ def main() -> None:
                 if browser is not None and generic_like and e.site_carriere and (err is not None or not offers):
                     retry.append(e)
                 record(e, offers, how, err, n, len(emps))
+        nav_empty = json.loads(NAV_EMPTY.read_text(encoding="utf-8")) if NAV_EMPTY.exists() else {}
+        skipped = [e for e in retry if recent(nav_empty.get(e.name), NAV_EMPTY_DAYS)]
+        retry = [e for e in retry if e not in skipped]
+        if skipped:
+            print(f"  navigateur : {len(skipped)} site(s) restés vides au navigateur il y a moins de {NAV_EMPTY_DAYS} jours, "
+                  "non rouverts (revus chaque semaine)", flush=True)
         if retry:
             print(f"ÉTAPE navigateur : {len(retry)} site(s) maison relus avec Playwright", flush=True)
             for n, e in enumerate(retry, 1):
@@ -945,11 +1025,17 @@ def main() -> None:
                     print("  temps du passage écoulé : relecture navigateur arrêtée", flush=True)
                     break
                 e2, offers, how, err = one(e, browser)
+                if offers:
+                    nav_empty.pop(e.name, None)
+                elif not (err and "anti-robot" in err):
+                    nav_empty[e.name] = TODAY.isoformat()
                 if offers or err is None:
                     raw[:] = [(x, o) for x, o in raw if x is not e]
                     record(e2, offers, how + " (navigateur)", err, n, len(retry))
                 else:
                     print(f"  [{n}/{len(retry)}] {e.name} : toujours rien ({err})", flush=True)
+        if not (TEST or ONLY):
+            NAV_EMPTY.write_text(json.dumps(nav_empty, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
 
         # coupure réseau passagère : robots.txt « injoignable » interdit tout l'hôte pour le reste du passage ; on
         # oublie ces robots.txt et on réessaie une fois les employeurs concernés, après une pause
@@ -971,6 +1057,8 @@ def main() -> None:
                         record(e, offers, how + " (2e essai)", err, n, len(again))
                     else:
                         print(f"  [{n}/{len(again)}] {e.name} : toujours non lu ({err[:150]})", flush=True)
+
+        add_public_base(emps, raw, coverage)
 
         print("ÉTAPE JobTeaser : offres publiées par ces employeurs sur JobTeaser", flush=True)
         try:
@@ -1010,7 +1098,7 @@ def main() -> None:
                    and worth_reading(e, o) and not (o.detail_read and len(o.text or "") >= 300)]
         print(f"ÉTAPE lecture : {len(to_read)} page(s) d'offres à ouvrir (le compteur avance par 50)", flush=True)
         done = [0]
-        started = time.monotonic()
+        t_read = time.monotonic()
 
         def read_one(eo):
             if over_budget():
@@ -1019,9 +1107,9 @@ def main() -> None:
             with progress_lock:
                 done[0] += 1
                 if done[0] % 50 == 0 or done[0] == len(to_read):
-                    print(f"  lecture : {done[0]}/{len(to_read)} ({(time.monotonic() - started) / 60:.0f} min)", flush=True)
+                    print(f"  lecture : {done[0]}/{len(to_read)} ({(time.monotonic() - t_read) / 60:.0f} min)", flush=True)
         progress_lock = threading.Lock()
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
             list(pool.map(read_one, to_read))
         if browser is not None:
             empty = [o for _, o in to_read if len(o.text or "") < 300 and "anti-robot" not in o.extra.get("page", "")][:80]
@@ -1044,7 +1132,7 @@ def main() -> None:
                 everything.append({"entreprise": e.name, "categorie": e.categorie, "intitule": o.title, "lieu": lieu,
                                    "publiee": o.published, "lien": o.url,
                                    "selection": "Oui" if row is not None else f"Non : {why}"})
-            c = coverage.setdefault(e.name, {"annonces": 0})
+            c = coverage.setdefault(e.name, {"annonces": 0}) if e.categorie != B.CATEGORIE else {}
             c["stages_idf"] = c.get("stages_idf", 0) + int(internship and lieu is not None)
             c["retenues"] = c.get("retenues", 0) + int(row is not None)
             reasons[why or "retenue"] = reasons.get(why or "retenue", 0) + 1
