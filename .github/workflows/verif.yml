@@ -1,0 +1,41 @@
+name: Revérifier des liens d'offres
+
+# Lancé à la main avec une liste d'offres (JSON compressé) : chaque page est relue le jour même, robots.txt respecté,
+# 1 requête/s par domaine, LinkedIn jamais ouvert. Résultat en artefact (gardé 1 jour), le journal ne montre que des totaux.
+on:
+  workflow_dispatch:
+    inputs:
+      liste:
+        description: "Offres à revérifier (JSON gzip + base64)"
+        required: true
+
+concurrency:
+  group: verif
+  cancel-in-progress: false
+
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Dépendances
+        run: pip install httpx==0.28.1 certifi PyYAML==6.0.3
+
+      - name: Revérification
+        env:
+          LISTE: ${{ inputs.liste }}
+        run: python scripts/verif_liens.py
+
+      - name: Résultat
+        uses: actions/upload-artifact@v4
+        with:
+          name: verif
+          path: out/verif.json
+          retention-days: 1
