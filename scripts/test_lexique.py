@@ -43,6 +43,14 @@ CASES = [
     ("Revenue Manager - Stage (F/H/X)", "Adjacent"),
     ("Stage : Prix Produit", "Adjacent"),
     ("Chargé d’innovation - Génie Civil - Stage PFE F/H", "Adjacent"),   # apostrophe typographique
+    ("STAGIAIRE BUSINESS DEVELOPPER - FEVRIER 2027", "Adjacent"),     # « developper » : faute fréquente
+    ("Stagiaire Etudes de marchés & Intelligence Artificielle H/F", "Adjacent"),
+    ("Expansion Intern (German-speaking)", "Adjacent"),
+    ("International Business Analytics Internship (H/F)", "Adjacent"),
+    ("Stage Mars Petcare - Amélioration Continue / Mars Supply Excellence", "Adjacent"),
+    ("Stage Family Office - Juillet 2027", "Cœur"),
+    ("Stage - Private Markets Analyst", "Cœur"),
+    ("Stage Chef de cabinet du Président", "Cœur"),
     # intitulés vagues : la page est lue
     ("Oliver Wyman - Intern - Paris", "Vague"),
     ("Analyst (6-month internship)", "Vague"),

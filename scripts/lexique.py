@@ -52,7 +52,7 @@ MA = _rx(r"\bm ?& ?a\b", r"\bm and a\b", r"\bm et a\b", r"\bmna\b", r"\bfusions?
          r"\bacquisitions?\b", r"\bcorp(?:orate)? ?dev\w*", r"\bdeveloppement (?:corporate|externe)\b",
          r"\bcroissance externe\b", r"\bexternal growth\b", r"\bbuild ups?\b", r"\bpost merger\b", r"\bpmi\b",
          r"\bcarve outs?\b", r"\btransactions?\b")
-DEALS = _rx(r"\bdeals?\b", r"\bdue diligences?\b", r"\bvaluations?\b", r"\bevaluation (?:financiere|d entreprises?)\b",
+DEALS = _rx(r"\bdeals?\b", r"\bdeal ?flow\b", r"\blev ?fin\b", r"\bbanque d investissement\b", r"\bdue diligences?\b", r"\bvaluations?\b", r"\bevaluation (?:financiere|d entreprises?)\b",
             r"\bmodelisation financiere\b", r"\bfinancial model\w*", r"\brestructur\w*", r"\bturnaround\b",
             r"\bdebt advisory\b", r"\bfinancial advisory\b", r"\bcorporate finance\b", r"\bfinance d entreprise\b",
             r"\b[ed]cm\b", r"\bcapital markets\b", r"\bmarches de capitaux\b", r"\bleveraged\b", r"\blbo\b",
@@ -61,14 +61,16 @@ DEALS = _rx(r"\bdeals?\b", r"\bdue diligences?\b", r"\bvaluations?\b", r"\bevalu
             r"\bconseil financier\b", r"\bcorporate banking\b")
 INVEST = _rx(r"\bprivate equity\b", r"\bcapital (?:investissement|developpement|risque|transmission)\b",
              r"\bventure\w*", r"\bvc\b", r"\bgrowth equity\b", r"\binvestment\w*", r"\binvestissements?\b",
-             r"\binvestor relations\b", r"\brelations? investisseurs?\b", r"\bparticipations\b")
+             r"\binvestor relations\b", r"\brelations? investisseurs?\b", r"\bparticipations\b",
+             r"\bprivate (?:markets?|capital|credit|debt)\b", r"\bfamily office\b", r"\bgestion de participations\b")
 DG = _rx(r"\bchief of staff\b", r"\bcos\b", r"\bbras droits?\b", r"\bright hand\b", r"\bceo\b", r"\bpdg\b",
          r"\bfounders? associate\b", r"\bfounder s associate\b", r"\bfounding associate\b",
          r"\boffice of the (?:ceo|chairman|president|cfo|coo|group)\b", r"\b(?:ceo|cfo|coo|president|chairman) office\b",
          r"\bcabinet du (?:president|pdg|directeur general|dg)\b", r"\bdirection generale\b", r"\bpresidence\b",
          r"\bsecretari\w* general\w*", r"\bsecretaire general\w*", r"\bgeneral secretar\w*",
          r"\baupres (?:de la |du |de l |des )?(?:direction|president|pdg|dg|ceo|secretaire|directeur|directrice|dga|comex)",
-         r"\bcomex\b", r"\bexecutive committee\b", r"\bbusiness manager\b")
+         r"\bcomex\b", r"\bexecutive committee\b", r"\bbusiness manager\b", r"\bchef de cabinet\b",
+         r"\bstrategy office\b", r"\bexecutive office\b", r"\bconseill\w* (?:du|de la) (?:president|presidente|direction)\b")
 CONSEIL_FORT = _rx(r"\bconseil interne\b", r"\bconsultants? internes?\b", r"\binternal consult\w*",
                    r"\bin house consult\w*", r"\bstrategy consult\w*", r"\bmanagement consult\w*",
                    r"\bvisiting associate\b", r"\bassociate consultant\b", r"\bbusiness analyst\b", r"\banalyste business\b",
@@ -80,10 +82,18 @@ CORE = [("stratégie", STRAT), ("M&A", MA), ("deals / financement", DEALS), ("in
 ADJ = _rx(r"\btransformation\w*", r"\bperformance\w*", r"\bpilotage\b", r"\bpmo\b", r"\bprogram(?:me)?s?\b",
           r"\bproject (?:manager|officer|lead)\b", r"\bchef(?:fe)? de projets?\b",
           r"\bcharges? (?:de|d) (?:missions?|projets?|etudes?|affaires)\b", r"\bmarket (?:analyst|analysis|intelligence|research)\b",
-          r"\betudes? de marche\b", r"\bbusiness (?:insights?|intelligence|development|developer|design|performance)\b",
+          r"\betudes? de marches?\b", r"\bbusiness (?:insights?|intelligence|development|developer|design|performance)\b",
           r"\bdeveloppement (?:commercial|international|des affaires|business)\b", r"\bpartenariats?\b",
           r"\bpartnerships?\b", r"\bpricing\b", r"\brevenue manag\w*", r"\bpolitique (?:de )?prix\b",
-          r"\bprix (?:produits?|de vente)\b", r"\bstart ?ups?\b", r"\basset manag\w*", r"\bcapital management\b", r"\bbizops\b", r"\boperations?\b",
+          r"\bprix (?:produits?|de vente)\b", r"\bstart ?ups?\b", r"\basset manag\w*", r"\bcapital management\b",
+          r"\bbusiness develop\w*", r"\bbusiness analytics\b", r"\bbusiness associate\b", r"\bexpansion\b",
+          r"\bmarket entry\b", r"\bnew markets?\b", r"\bdeveloppement (?:retail|immobilier|reseau|du reseau|de reseau)\b",
+          r"\banalyste developpement\b", r"\bproject (?:coordinat\w*|management)\b", r"\bcoordinat\w* de projets?\b",
+          r"\bamelioration continue\b", r"\bcontinuous improvement\b", r"\boperational excellence\b",
+          r"\bexcellence operationnelle\b", r"\blean\b", r"\bgouvernance d entreprises?\b", r"\bcorporate governance\b",
+          r"\brevenue growth\b", r"\brgm\b", r"\bincubat\w*", r"\baccelerat\w*", r"\borgani[sz]ation\b",
+          r"\bchange management\b", r"\bconduite du changement\b", r"\bbusiness process\w*",
+          r"\bveille (?:concurrentielle|marche|marches)\b", r"\bcorporate affairs\b", r"\bbizops\b", r"\boperations?\b",
           r"\binnovation\b", r"\bnew business\b", r"\bfinanc\w*", r"\bconsult\w*", r"\bconseil\b", r"\badvisory\b",
           r"\bfonds?\b", r"\bfunds?\b", r"\bportfolio\b", r"\bprojets?\b", r"\bpilot\w*", r"\bpractice\b")
 

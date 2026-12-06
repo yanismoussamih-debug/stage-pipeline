@@ -134,10 +134,23 @@ def load(directory: Path = DIR, today: date | None = None) -> Base:
             title = norm(r.get("title"))
             if not r.get("url") or not IDF.search(norm(r.get("location"))):
                 continue
-            if not LX.is_stage(title) or APPRENTI.search(title):
+            if APPRENTI.search(title):
+                continue
+            # intitulé sans le mot « stage » mais rôle du périmètre et poste junior (Ardian « Relations Investisseurs –
+            # Janvier 2027 », « Founder's Associate – CEO office ») : la page est ouverte, le texte dit si c'est un stage
+            if not LX.is_stage(title) and not junior_core(r.get("title") or "", r.get("company") or ""):
                 continue
             records.append(r)
     return Base(True, f"base publique du {day} : {total} offres, {len(records)} stages en Île-de-France", day, records)
+
+
+NOT_INTERN = re.compile(r"\b(?:cdi|cdd|freelance|vie|account executive|executive|volunteer|benevole|responsable|expert"
+                        r"|specialist|staff|officer|engineer|ingenieur)\b|^(?:ceo|cto|cfo|coo|cmo)\b")
+
+
+def junior_core(title: str, company: str) -> bool:
+    t = norm(title)
+    return (LX.role(title, "", [company])[0] == "Cœur" and not LX.SENIOR.search(t) and not NOT_INTERN.search(t))
 
 
 def keys_of_record(r: dict) -> list[str]:
