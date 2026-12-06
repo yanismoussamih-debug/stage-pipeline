@@ -362,8 +362,8 @@ SLOW_DOMAINS = {"myworkdayjobs.com": 2.0, "myworkdaysite.com": 2.0}
 
 class PoliteFetcher(Fetcher):
     """Fetcher du pipeline, avec deux règles de plus : certains domaines partagés par des centaines d'employeurs
-    (Workday) sont espacés de 2 s, et une réponse 429 (« ralentissez ») met tout le domaine en pause 30 s puis 60 s
-    avant de réessayer, au lieu d'abandonner le site."""
+    (Workday) sont espacés de 2 s, et une réponse 429 (« ralentissez ») met tout le domaine en pause 30 s avant un
+    seul nouvel essai ; s'il répond encore 429, le domaine est laissé de côté pour le reste du passage."""
 
     @contextmanager
     def turn(self, url: str):
@@ -387,15 +387,26 @@ class PoliteFetcher(Fetcher):
         finally:
             lock.release()
 
+    throttled: set[str] = set()  # domaines qui répondent encore 429 après une pause : laissés pour ce passage
+
     def _download(self, url: str, payload: dict | None = None) -> Page:
+        key = domain_key(url)
+        if key in self.throttled:
+            return Page(url, url, 0, error="trop de requêtes (429) : domaine mis de côté pour ce passage")
         page = super()._download(url, payload)
-        for pause in (30, 60):
-            if page.status != 429:
-                break
+        if page.status == 429 and key not in self.throttled:
             with self._guard:
-                self._last_hit[domain_key(url)] = time.monotonic() + pause  # tout le domaine attend
-            time.sleep(pause)
+                self._last_hit[key] = time.monotonic() + 30  # tout le domaine attend une fois
+            time.sleep(30)
             page = super()._download(url, payload)
+            if page.status == 429:
+                # le site demande de ralentir et insiste : on arrête de le solliciter pour ce passage, au lieu
+                # d'attendre 90 s par requête en bloquant tous les employeurs du même domaine (Workday, passage #20)
+                with self._guard:
+                    if key not in self.throttled:
+                        self.throttled.add(key)
+                        print(f"  {key} répond « trop de requêtes » (429) même après une pause : domaine laissé de côté "
+                              "pour ce passage", flush=True)
         return page
 
 
