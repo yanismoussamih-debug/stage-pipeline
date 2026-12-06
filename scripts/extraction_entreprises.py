@@ -58,6 +58,7 @@ from pipeline.adapters.base import Context, RawOffer, SourceError, detail_from_p
 from pipeline.discover import Discoverer, Seed, find_signatures, load_seeds, norm  # noqa: E402
 from pipeline.fetch import DETAIL_MAX_AGE, Browser, Fetcher, Page, absolute, domain_key, host_of  # noqa: E402
 import base_publique as B  # noqa: E402
+import lexique as LX  # noqa: E402
 from pipeline.models import Firm  # noqa: E402
 from pipeline.normalize import (cabinet_exclusion, classify_internship, classify_scope, filters, find_term,  # noqa: E402
                                 find_term_cs, stale_vintage)
@@ -121,46 +122,10 @@ CABINET_SIGNAL = {"Roland Berger": 85, "Oliver Wyman": 85, "Kearney": 85, "Strat
                   "Advancy": 75, "CVA (Corporate Value Associates)": 75, "Simon-Kucher": 75, "Emerton": 72, "Indefi": 70}
 ADJACENT_MALUS = 5
 BIG_BOARDS = {"workday", "yello", "smartrecruiters", "successfactors", "oleeo", "icims", "eightfold", "phenom", "avature"}
-STAGE_WORD = re.compile(r"\b(stage|stagiaire|intern|internship|interns|trainee|off[- ]cycle|summer analyst|fin d'[ée]tudes)\b", re.I)
 GLOBAL_BOARDS = {"EY-Parthenon", "EY Consulting", "Strategy& (PwC)", "PwC (Advisory)", "Kearney", "Oliver Wyman",
                  "Accenture (Strategy & Consulting)", "KPMG (Advisory)", "Deloitte (Monitor / Strategy)", "Simon-Kucher"}
 
-# --- rôle (entreprises hors cabinets) ------------------------------------------------------------------------------
-CORE = re.compile(
-    r"strat[ée]g|strategy|strategic|corporate develop|corp\.? ?dev\b|d[ée]veloppement corporate|\bm\s?&\s?a\b|\bm\s?and\s?a\b"
-    r"|fusions?[- ]acquisitions?|mergers|acquisitions?\b|chief of staff|ceo office|office of the (?:ceo|chairman|president)"
-    r"|\bceo\b|founders?.? associate|bras droit|right[- ]hand|secr[ée]tariat g[ée]n[ée]ral|general secretary"
-    r"|cabinet du (?:pr[ée]sident|pdg|directeur g[ée]n[ée]ral)|direction g[ée]n[ée]rale|conseil interne|consultant interne"
-    r"|internal consult|in-house consult|strategy consult|investment|investissement|private equity|capital[- ](?:investissement"
-    r"|d[ée]veloppement|risque|transmission)|venture|growth equity|corporate finance|finance d.entreprise|leveraged|\blbo\b"
-    r"|\bdeals?\b|transaction services|due diligence|projets? strat|planning strat|investor relations"
-    r"|relations? investisseurs?|off[- ]cycle|business develop|d[ée]veloppement (?:commercial|international|des affaires|business)"
-    r"|business analyst|analyste business|\badvisory\b|capital markets|march[ée]s de capitaux|\b[ed]cm\b|coverage|origination"
-    r"|acquisition finance|leveraged finance|financements? (?:structur|d.acquisition)|structured finance|corporate banking",
-    re.I)
-# fonds et banques d'affaires : les équipes d'investissement portent le nom de leur classe d'actifs
-FUND_CORE = re.compile(r"infrastructure|real estate|immobilier|real assets|buyout|expansion|growth|co-?invest|secondar"
-                       r"|private (?:credit|debt|markets)|dette priv|mid[- ]?cap|large[- ]?cap|small[- ]?cap|equity|\bfund\b"
-                       r"|fonds|analyst|analyste|associate|advisory|conseil|long[- ]term internship|stage long", re.I)
-FUND_ADJ = re.compile(r"sustainability|durabilit|\besg\b|impact|value creation|portfolio", re.I)
-ADJACENT = re.compile(
-    r"transformation|business develop|d[ée]veloppement (?:commercial|international|des affaires|business)|performance"
-    r"|\boperations?\b|op[ée]rations|business analyst|analyste business|bizops|\bpmo\b|chef(?:fe)? de projet"
-    r"|charg[ée]e? de (?:mission|projets?)|project (?:manager|officer)|program(?:me)? manager|pricing|[ée]conomiste"
-    r"|economist|innovation|new business|partenariats?|partnerships?|market intelligence|[ée]tudes [ée]conomiques"
-    r"|business intelligence|revenue management|\bfinance\b|direction financi|financial analyst|analyste financier|consult", re.I)
-OFF = re.compile(
-    r"marketing|merchandising|communication|\bbrand\b|\bmarque|r[ée]seaux sociaux|social media|\bcrm\b|e-?commerce|\btrade\b"
-    r"|category manag|juridique|juriste|\bdroit\b|\blegal\b|avocat|compliance|conformit[ée]|ing[ée]nieur|engineer"
-    r"|d[ée]velopp(?:eur|euse)|developer|software|data scien|data engineer|machine learning|devops|cyber|informatique"
-    r"|\brh\b|ressources humaines|human resources|recrut|recruit|talent|\bpaie\b|payroll|comptab|accounting|\baudit"
-    r"|fiscal|\btax\b|tr[ée]sorerie|treasury|achats?\b|procurement|purchasing|supply chain|logisti|qualit[ée]|quality"
-    r"|\bhse\b|s[ée]curit[ée]|\bdesign|\bux\b|\bui\b|graphi|[ée]v[ée]nement|\bevents?\b|vendeu|sales associate"
-    r"|service client|customer service|assistant\w*\W+(?:de direction|administrati|commercia|rh\b)|executive assistant|administrati|secr[ée]tariat|office manager|sourcing|contr[ôo]le de gestion|fp&a"
-    r"|actuari|\bcomptes?\b|r&d|recherche clinique|clinical|r[ée]glementaire|regulatory|m[ée]dical|pharmacovigilance"
-    r"|interop|int[ée]rop|d[ée]ploiement|deployment|implementation|onboarding|\bsupport\b|product owner|\bsecurity\b"
-    r"|s[ée]curit|\bdata\b", re.I)
-IT_WORD = re.compile(r"\bIT\b")
+# --- rôle (entreprises hors cabinets) : voir scripts/lexique.py ------------------------------------------------------
 SUMMER = re.compile(r"\bsummer\b|stage d.[ée]t[ée]|\bjob d.[ée]t[ée]\b", re.I)
 SPONTANEOUS = re.compile(r"candidature spontan|spontaneous application|open application", re.I)
 MONTH_YEAR = re.compile(rf"\b({L.MONTH})\.?\s*(20\d\d)\b", re.I)
@@ -189,18 +154,11 @@ def role_of(title: str, text: str, cabinet: Firm | None, names: list[str] | None
     hit = find_term_cs(title, prio) or find_term(title, prio)
     if hit:
         return None, f"hors cible ({hit})"
-    if OFF.search(title) or IT_WORD.search(title):
-        return None, "hors cible (marketing, juridique, ingénierie, RH, finance opérationnelle…)"
-    if CORE.search(title):
-        return "Cœur", ""
-    if categorie in ("Fonds d'investissement", "Banque d'affaires"):
-        if FUND_ADJ.search(title):
-            return "Adjacent", ""
-        if FUND_CORE.search(title):
-            return "Cœur", ""
-    if ADJACENT.search(title):
-        return "Adjacent", ""
-    return None, "rôle hors stratégie / M&A / investissement / conseil"
+    # lexique (scripts/lexique.py) : variantes FR/EN, abréviations, écriture inclusive, fautes fréquentes
+    role, why = LX.role(title, categorie, names or [])
+    if role == "Vague":  # « Intern – Paris », « Analyste », « Visiting Associate » : le texte de l'offre décide
+        return LX.role_from_text(text)
+    return role, why
 
 
 # --- lieu ------------------------------------------------------------------------------------------------------------
@@ -442,7 +400,7 @@ class PoliteFetcher(Fetcher):
 
 # --- collecte --------------------------------------------------------------------------------------------------------
 SELECTORS = load_selectors()
-workday.SEARCHES = ("stage", "stagiaire", "intern", "internship")
+workday.SEARCHES = ("stage", "stagiaire", "intern", "internship", "PFE", "trainee")
 workday.MAX_RESULTS = 400
 workday.idf_place = lambda _text: None  # Workday : n'ouvrir que les offres dont l'intitulé est dans le périmètre
 generic.MAX_DETAILS = 80  # plusieurs pages de liste : plus d'offres du périmètre à ouvrir
@@ -580,15 +538,18 @@ def all_list_pages(ctx: Context, first: str) -> list[str]:
 
 
 
-def in_scope_title(title: str, categorie: str = "") -> bool:
-    """Entreprises : l'intitulé évoque un rôle du périmètre (on n'ouvre que ces offres-là)."""
-    t = title or ""
-    fund = categorie in ("Fonds d'investissement", "Banque d'affaires") and bool(FUND_CORE.search(t) or FUND_ADJ.search(t))
-    return bool(CORE.search(t) or ADJACENT.search(t) or fund) and not (OFF.search(t) or IT_WORD.search(t))
+def in_scope_title(title: str, categorie: str = "", names: list[str] | None = None) -> bool:
+    """Entreprises : l'intitulé évoque un rôle du périmètre, ou ne dit rien du rôle (« Intern – Paris ») : on ouvre."""
+    return LX.worth_reading(title or "", categorie, names or [])
+
+
+def cabinet_prefilter(title: str) -> bool:
+    """Cabinets : intitulé « stage / intern » (règle du pipeline) ou poste junior sans le mot (« Strategy Analyst »)."""
+    return P.title_prefilter(title or "") or LX.cabinet_worth_reading(title or "")
 
 
 def make_ctx(fetcher: Fetcher, browser: Browser | None, e: "Employer") -> Context:
-    prefilter = P.title_prefilter if e.cabinet is not None else (lambda t: in_scope_title(t, e.categorie))
+    prefilter = cabinet_prefilter if e.cabinet is not None else (lambda t: in_scope_title(t, e.categorie, [e.name, *e.aliases]))
     return Context(fetcher, browser, lambda m: None, prefilter, SELECTORS)
 
 
@@ -1090,11 +1051,11 @@ def main() -> None:
             if lieu is None:
                 return False
             # grands boards mondiaux (Workday, Yello…) : sans lieu en Île-de-France, n'ouvrir que les vrais stages
-            if o.ats in BIG_BOARDS and lieu in ("non indiqué", "France (à vérifier)") and not STAGE_WORD.search(o.title or ""):
+            if o.ats in BIG_BOARDS and lieu in ("non indiqué", "France (à vérifier)") and not LX.is_stage(o.title or ""):
                 return False
             return True
         to_read = [(e, o) for e, o in uniq
-                   if (P.title_prefilter(o.title or "") if e.cabinet is not None else in_scope_title(o.title, e.categorie))
+                   if (cabinet_prefilter(o.title) if e.cabinet is not None else in_scope_title(o.title, e.categorie, [e.name, *e.aliases]))
                    and worth_reading(e, o) and not (o.detail_read and len(o.text or "") >= 300)]
         print(f"ÉTAPE lecture : {len(to_read)} page(s) d'offres à ouvrir (le compteur avance par 50)", flush=True)
         done = [0]

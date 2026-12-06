@@ -22,6 +22,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import lexique as LX
+
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "data" / "base_publique" / "data"
 MAX_AGE_DAYS = 3
@@ -36,8 +38,6 @@ IDF = re.compile(
     r"|montrouge|velizy|rueil|clichy|massy|guyancourt|suresnes|pantin|ivry|saint[- ]ouen|charenton|malakoff|arcueil"
     r"|chatillon|meudon|gennevilliers|colombes|bagneux|roissy|les ulis|saclay|versailles|saint[- ]cloud|vincennes"
     r"|montreuil|aubervilliers|cergy|evry|marne[- ]la[- ]vallee|noisy|creteil|antony|sevres|garenne)\b")
-STAGE = re.compile(r"\b(stage|stagiaire|intern|internship|interns|trainee|pfe|fin d.?etudes|end[- ]of[- ]stud\w*|cesure"
-                   r"|gap year|off[- ]cycle|graduate program\w*|long[- ]term internship)\b")
 APPRENTI = re.compile(r"\b(alternan\w*|apprenti\w*|apprentice\w*|work[- ]study)\b")
 
 # identifiants de la base -> nom de notre liste (ou nom lisible pour une entreprise hors liste)
@@ -134,7 +134,7 @@ def load(directory: Path = DIR, today: date | None = None) -> Base:
             title = norm(r.get("title"))
             if not r.get("url") or not IDF.search(norm(r.get("location"))):
                 continue
-            if not STAGE.search(title) or APPRENTI.search(title):
+            if not LX.is_stage(title) or APPRENTI.search(title):
                 continue
             records.append(r)
     return Base(True, f"base publique du {day} : {total} offres, {len(records)} stages en Île-de-France", day, records)

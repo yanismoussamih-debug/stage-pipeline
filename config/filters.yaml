@@ -4,7 +4,11 @@
 
 stage:
   include: [stage, stages, stagiaire, stagiaires, intern, interns, internship, internships, "stage de fin d'études",
-            césure, "gap year"]
+            césure, "gap year",
+            # variantes ajoutées le 06/12/2026 (demande de Yanis : toutes les façons d'écrire un stage)
+            intership, interships, internhip, trainee, trainees, traineeship, PFE, SFE, "projet de fin d'études",
+            "fin d'études", "end of studies", "end-of-studies", "off-cycle", "off cycle", "long-term internship",
+            "visiting associate", "working student"]
   # intitulé qui cite un stage ET un autre contrat (« stages et CDI », « stage ou alternance ») : gardé et signalé
   # (pluriels et règle validés par Yanis le 22/09/2026)
   exclude_si_seul: [alternance, alternant, alternante, apprenti, apprentie, apprentis, apprentissage, CDI, CDD]
