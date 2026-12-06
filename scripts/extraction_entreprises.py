@@ -694,23 +694,30 @@ def collect_employer(e: Employer, fetcher: Fetcher, browser: Browser | None) -> 
 
 
 # --- JobTeaser : offres publiées par les employeurs de la liste (Chanel, Eurazeo, Bouygues… y publient) ----------------
-JT_QUERIES = ["stage stratégie", "strategy internship", "M&A", "fusions acquisitions", "corporate development",
-              "chief of staff", "business analyst", "private equity", "investissement", "transformation", "consultant",
-              "business development", "corporate finance", "projets stratégiques"]
+JT_QUERIES = ["stratégie", "strategy", "conseil en stratégie", "M&A", "fusions acquisitions", "corporate development",
+              "transaction services", "due diligence", "corporate finance", "chief of staff", "bras droit",
+              "founder associate", "business analyst", "private equity", "venture capital", "investissement",
+              "relations investisseurs", "family office", "transformation", "consultant", "conseil", "business development",
+              "projets stratégiques", "chargé de mission"]
 JT_PAGES = 3
 
 
 def jobteaser(fetcher: Fetcher, emps: list[Employer]) -> tuple[list[tuple[Employer, RawOffer]], str]:
     """Recherche JobTeaser (stages, Île-de-France) par mots-clés ; chaque carte est rattachée à un employeur de la liste
-    par son nom (égalité ou proximité forte), les autres sont ignorées. Page refusée (anti-robot) : rien n'est contourné."""
+    par son nom (égalité ou proximité forte), sinon à une entreprise « hors liste ». Page refusée (anti-robot) : rien
+    n'est contourné.
+    Adresse dans la forme que le robots.txt de JobTeaser autorise : « ?locale=fr » en premier, « page » en dernier
+    (« Allow: /*/job-offers?locale=* », « Disallow: /*/job-offers?locale=*&page=*&* ») ; l'ancienne forme (« ?q=… »)
+    tombait sous « Disallow: /*?* » : c'est pour ça que JobTeaser était refusé jusqu'au 06/12/2026."""
     from selectolax.parser import HTMLParser
     from pipeline.dedup import match_cabinet
     firms = [Firm(row=i, name=e.name, aliases=e.aliases) for i, e in enumerate(emps)]
     by_row = {i: e for i, e in enumerate(emps)}
     out, seen, refused, pages = [], set(), 0, 0
+    outside: dict[str, Employer] = {}
     for q in JT_QUERIES:
         for n in range(1, JT_PAGES + 1):
-            url = (f"https://www.jobteaser.com/fr/job-offers?q={quote(q)}&contract=internship"
+            url = (f"https://www.jobteaser.com/fr/job-offers?locale=fr&q={quote(q)}&contract=internship"
                    f"&localized_location={quote('Île-de-France')}" + (f"&page={n}" if n > 1 else ""))
             page = fetcher.get(url)
             pages += 1
@@ -743,8 +750,11 @@ def jobteaser(fetcher: Fetcher, emps: list[Employer]) -> tuple[list[tuple[Employ
                 half = company[: len(company) // 2].strip()
                 company = half if half and company.replace(half, "", 1).strip() == half else company
                 firm = match_cabinet(company, firms) if company else None
-                if firm is None:
-                    continue
+                if firm is None:  # entreprise hors liste : gardée, notée « à classer »
+                    key = company or "?"
+                    e_out = outside.get(key) or outside.setdefault(key, Employer(
+                        name=company or "Entreprise non lue (JobTeaser)", categorie=B.CATEGORIE, signal=B.SIGNAL,
+                        ats="jobteaser", detection="JobTeaser", listes=["jobteaser"]))
                 after = text.split(title, 1)[1] if title and title in text else text
                 ago = re.search(r"il y a (\d+) (heures?|jours?|semaines?|mois)", text)
                 published = None
@@ -754,13 +764,15 @@ def jobteaser(fetcher: Fetcher, emps: list[Employer]) -> tuple[list[tuple[Employ
                                                   k * (7 if unit.startswith("semaine") else 30 if unit == "mois" else 1))
                 loc = re.search(r"mois\s+(.+?)\s+(?:Candidature simplifiée\s+)?il y a", after)
                 dur = re.search(r"Stage\s+([\d à]+mois)", after)
-                out.append((by_row[firm.row], RawOffer(
+                out.append((by_row[firm.row] if firm is not None else e_out, RawOffer(
                     source="JobTeaser", title=title, url=full, company=company, location=loc.group(1) if loc else None,
                     published=published, contract=f"Stage {dur.group(1)}" if dur else "Stage", ats="jobteaser",
                     job_id=full.rsplit("/", 1)[-1][:36], detail_read=False)))
             if not found:
                 break
-    note = f"{pages} page(s) de recherche lues, {len(out)} offre(s) d'employeurs de la liste"
+    mine = sum(1 for e, _ in out if e.categorie != B.CATEGORIE)
+    note = (f"{pages} page(s) de recherche lues : {mine} offre(s) d'employeurs de la liste, {len(out) - mine} "
+            f"chez {len(outside)} entreprise(s) hors liste")
     if refused and refused == len(JT_QUERIES):
         note = "recherche JobTeaser refusée (anti-robot ou robots.txt), non contournée"
     return out, note
@@ -1029,6 +1041,8 @@ def main() -> None:
         print(f"  {jt_note}", flush=True)
         raw.extend(jt)
         for e, _ in jt:
+            if e.categorie == B.CATEGORIE:
+                continue
             c = coverage.setdefault(e.name, {"statut": "non lu", "comment": "", "erreur": "", "annonces": 0})
             c["jobteaser"] = c.get("jobteaser", 0) + 1
         for c in coverage.values():

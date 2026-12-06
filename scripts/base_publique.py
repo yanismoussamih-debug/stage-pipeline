@@ -3,7 +3,7 @@
 
 Ajoutée en complément de notre collecte, jamais à sa place :
 - un employeur de notre liste que notre robot n'a pas pu lire ce jour-là reçoit les offres que la base a pour lui ;
-- les entreprises absentes de notre liste deviennent des employeurs « Base publique (à classer) ».
+- les entreprises absentes de notre liste deviennent des employeurs « Hors liste (à classer) ».
 Notre robot ne visite aucun site de plus : on lit une copie de la base, clonée par le workflow dans data/base_publique.
 Absente ou vieille de plus de 3 jours : on continue sans.
 
@@ -27,7 +27,7 @@ import lexique as LX
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "data" / "base_publique" / "data"
 MAX_AGE_DAYS = 3
-CATEGORIE = "Base publique (à classer)"
+CATEGORIE = "Hors liste (à classer)"  # entreprises absentes de notre liste (base publique, JobTeaser)
 SIGNAL = 50
 SOURCE = "Base publique"
 SITE = "https://github.com/Feashliaa/job-board-data"
