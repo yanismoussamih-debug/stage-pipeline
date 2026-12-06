@@ -1149,7 +1149,15 @@ def main() -> None:
         def read_one(eo):
             if over_budget():
                 return
-            enrich(eo[1], fetcher)
+            # limite du passage aussi pendant la lecture : une page bloquée (domaine lent, 429) ne retient plus le
+            # passage au-delà du budget, et le tableau est écrit avant la limite dure (passage #20 : rien d'écrit)
+            SITE.deadline = T0 + BUDGET_MIN * 60 if BUDGET_MIN > 0 else None
+            try:
+                enrich(eo[1], fetcher)
+            except SiteTimeout:
+                return
+            finally:
+                SITE.deadline = None
             with progress_lock:
                 done[0] += 1
                 if done[0] % 50 == 0 or done[0] == len(to_read):
