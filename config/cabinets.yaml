@@ -87,7 +87,7 @@ cabinets:
   - PwC Strategy&
   site_carriere: https://carrieres.pwc.fr/fr/stage-offres.html
   ats: workday
-  identifiant_ats: pwc.wd3.myworkdayjobs.com/Global_Campus_Careers
+  identifiant_ats: pwc.wd3.myworkdayjobs.com/global_strategyand_careers  # 06/12/2026 : site Workday propre à Strategy&
   mode_recrutement: Offres publiées
   statut: À cibler
   filtre_practice:
@@ -170,8 +170,8 @@ cabinets:
   - Monitor Deloitte
   - Deloitte Strategy
   site_carriere: https://www.deloitte.com/fr/fr/careers/content/job/results.html?icid=top_results
-  ats: generic
-  identifiant_ats: site maison
+  ats: workday  # 06/12/2026 : Workday de Deloitte France (le site maison ne donnait que 10 annonces)
+  identifiant_ats: fina.wd103.myworkdayjobs.com/deloitterecrute
   mode_recrutement: Offres publiées
   statut: À cibler
   filtre_practice:

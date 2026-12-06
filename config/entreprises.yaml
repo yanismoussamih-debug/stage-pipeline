@@ -109,7 +109,7 @@ entreprises:
     - Dassault Systemes
   Eiffage:
     categorie: CAC 40
-    careers: https://www.eiffage.com
+    careers: https://eiffage.wd3.myworkdayjobs.com/eiffage_careers  # 06/12/2026 : logiciel Workday de l'employeur (trouvé via la base publique), lu directement
     signal: 68
     aliases:
     - Groupe Eiffage
@@ -184,7 +184,7 @@ entreprises:
     - Orange Business
   Pernod Ricard:
     categorie: CAC 40
-    careers: https://www.pernod-ricard.com
+    careers: https://pernodricard.wd3.myworkdayjobs.com/pernod-ricard  # 06/12/2026 : logiciel Workday de l'employeur (trouvé via la base publique), lu directement
     signal: 75
     aliases:
     - Pernod Ricard France
@@ -279,6 +279,7 @@ entreprises:
   Chanel:
     categorie: Luxe & grandes marques
     site: https://www.chanel.com/fr/
+    careers: https://cc.wd3.myworkdayjobs.com/chanelcareers  # 06/12/2026 : logiciel Workday de l'employeur (trouvé via la base publique), lu directement
     signal: 80
   Dior:
     categorie: Luxe & grandes marques
@@ -486,12 +487,14 @@ entreprises:
   Novartis:
     categorie: Grand groupe
     site: https://www.novartis.com
+    careers: https://novartis.wd3.myworkdayjobs.com/novartis_careers  # 06/12/2026 : logiciel Workday de l'employeur (trouvé via la base publique), lu directement
   Roche:
     categorie: Grand groupe
     site: https://www.roche.com
   AstraZeneca:
     categorie: Grand groupe
     site: https://www.astrazeneca.com
+    careers: https://astrazeneca.wd3.myworkdayjobs.com/careers  # 06/12/2026 : logiciel Workday de l'employeur (trouvé via la base publique), lu directement
   GSK:
     categorie: Grand groupe
     site: https://www.gsk.com

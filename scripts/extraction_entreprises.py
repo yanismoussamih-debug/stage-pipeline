@@ -554,11 +554,21 @@ def make_ctx(fetcher: Fetcher, browser: Browser | None, e: "Employer") -> Contex
     return Context(fetcher, browser, lambda m: None, prefilter, SELECTORS)
 
 
-def phenom(fetcher: Fetcher, url: str, company: str, search_url: str | None = None) -> list[RawOffer] | None:
+def phenom(fetcher: Fetcher, url: str, company: str, search_url: str | None = None,
+           browser: Browser | None = None) -> list[RawOffer] | None:
     """Sites carrière Phenom (careers.axa.com, jobs.sanofi.com…) : recherche « stage / stagiaire / intern / internship »
-    dans les données de la page (phApp.ddo). None si la page n'est pas un site Phenom."""
+    dans les données de la page (phApp.ddo). None si la page n'est pas un site Phenom.
+    `browser` (2e passage, sites que httpx ne lit pas) : pages rendues par Playwright, recherches parisiennes seulement
+    (AXA : 10 annonces au passage #18, la liste sans recherche)."""
+    def fetch(u: str) -> Page:
+        page = fetcher.get(u)
+        if browser is not None and (not page.ok or "phApp.ddo" not in page.text):
+            rendered = browser.render(u)
+            if rendered.ok and "phApp.ddo" in rendered.text:
+                return rendered
+        return page
     if search_url is None:
-        page = fetcher.get(url)
+        page = fetch(url)
         if not page.ok or "phApp.ddo" not in page.text:
             return None
         parts = urlsplit(page.final_url)
@@ -570,15 +580,18 @@ def phenom(fetcher: Fetcher, url: str, company: str, search_url: str | None = No
     cut = False
     # Paris d'abord : si la limite de temps par site coupe la lecture, les stages parisiens sont déjà là
     # (« intern » / « internship » seuls ramenaient 500 annonces du monde entier : Thales, MSD, P&G à 9 min chacun)
-    for kw in ("stage Paris", "internship Paris", "intern Paris", "stage", "stagiaire", "internship France",
-               "intern France"):
+    keywords = ("stage Paris", "internship Paris", "intern Paris", "stage", "stagiaire", "internship France",
+                "intern France")
+    if browser is not None:  # Playwright : quelques secondes par page, on se limite à Paris
+        keywords = keywords[:3]
+    for kw in keywords:
         if cut:
             break
         start = 0
-        while start < 300:
+        while start < (100 if browser is not None else 300):
             sep = "&" if "?" in search_url else "?"
             try:
-                page = fetcher.get(f"{search_url}{sep}keywords={quote(kw)}&from={start}&s=1")
+                page = fetch(f"{search_url}{sep}keywords={quote(kw)}&from={start}&s=1")
             except SiteTimeout:
                 cut = True  # on garde ce qui est déjà lu
                 SITE.partial = True
@@ -662,7 +675,7 @@ def collect_employer(e: Employer, fetcher: Fetcher, browser: Browser | None) -> 
     for kind, ident, page in tries:
         try:
             if kind == "generic" and ident is None:
-                offers = phenom(fetcher, page, e.name)
+                offers = phenom(fetcher, page, e.name, browser=browser)
                 if offers:
                     return offers, "Phenom"
             firm = firm_of(e).model_copy(update={"site_carriere": page, "ats": kind, "identifiant_ats": ident})

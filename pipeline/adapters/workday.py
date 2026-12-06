@@ -47,20 +47,47 @@ def parse_detail(data: dict, host: str, site: str, path: str = "") -> RawOffer:
     )
 
 
+COUNTRY = re.compile(r"^(?:france|fr|frankreich|francia)$", re.I)
+
+
+def france_facet(data: dict) -> dict[str, list[str]]:
+    """Filtre « pays = France » proposé par le site lui-même (facettes de la réponse), s'il existe : les grands
+    sites Workday (Accenture, Thales, banques) renvoient sinon des centaines d'offres du monde entier par recherche.
+    Facettes imbriquées gérées (locationMainGroup > locationCountry). {} si aucune facette pays « France »."""
+    found: dict[str, list[str]] = {}
+
+    def walk(facets: list, parent: str | None = None) -> None:
+        for f in facets or []:
+            param = f.get("facetParameter") or parent
+            for v in f.get("values") or []:
+                if v.get("values"):  # groupe imbriqué
+                    walk([v], v.get("facetParameter") or param)
+                    continue
+                if param and "country" in param.lower() and COUNTRY.match((v.get("descriptor") or "").strip()) and v.get("id"):
+                    found.setdefault(param, []).append(v["id"])
+    walk(data.get("facets") or [])
+    return found
+
+
 def collect(ctx: Context, ident: str, site_url: str | None = None) -> list[RawOffer]:
     host, tenant, site = split_ident(ident)
     if not ctx.fetcher.allowed(f"https://{host}/{site}/"):
         raise SourceError(f"robots.txt de {host} interdit /{site}/ aux robots : source non collectée")
     api = f"https://{host}/wday/cxs/{tenant}/{site}"
     postings: dict[str, dict] = {}
+    facets: dict[str, list[str]] | None = None  # filtre France, lu dans la première réponse
     for query in SEARCHES:
         offset, total = 0, None
         while total is None or (offset < total and offset < MAX_RESULTS):
-            page = ctx.fetcher.post_json(f"{api}/jobs", {"appliedFacets": {}, "limit": PAGE, "offset": offset,
-                                                          "searchText": query})
+            page = ctx.fetcher.post_json(f"{api}/jobs", {"appliedFacets": facets or {}, "limit": PAGE,
+                                                          "offset": offset, "searchText": query})
             if not page.ok:
                 raise SourceError(f"Workday {ident} : {page.describe()}")
             data = json.loads(page.text)
+            if facets is None:
+                facets = france_facet(data)
+                if facets:  # on recommence cette recherche avec le filtre France
+                    continue
             total = data.get("total", 0) if total is None else total
             for posting in parse_search(data):
                 postings.setdefault(posting.get("externalPath", ""), posting)
