@@ -3,7 +3,7 @@ User-Agent honnête, robots.txt respecté, au plus 1 requête/s par domaine (2 s
 LinkedIn n'est jamais ouvert. Aucun cache : chaque page est relue le jour même.
 
 Entrée : variable LISTE = JSON [{"id":…, "url":…, "titre":…}], compressé gzip puis base64 (bouton du workflow verif).
-Sortie : out/verif.json (artefact du workflow, gardé 1 jour). Le journal n'affiche que des totaux.
+Sortie : out/verif.json (artefact du workflow, gardé 1 jour) et sa copie compressée dans le journal (dépôt privé).
 """
 
 from __future__ import annotations
@@ -193,6 +193,12 @@ def main() -> None:
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
     (out / "verif.json").write_text(json.dumps(results, ensure_ascii=False, indent=0), encoding="utf-8")
+    # dépôt privé : le résultat est aussi recopié dans le journal, compressé (les artefacts ne sont pas lisibles partout)
+    blob = base64.b64encode(gzip.compress(json.dumps(results, ensure_ascii=False).encode())).decode()
+    print("RESULTAT-DEBUT")
+    for i in range(0, len(blob), 4000):
+        print(blob[i:i + 4000])
+    print("RESULTAT-FIN", flush=True)
     c = Counter(r["statut"] for r in results)
     print(f"{len(results)} offres revérifiées en {time.monotonic() - t0:.0f} s : "
           + ", ".join(f"{k} {v}" for k, v in c.most_common()), flush=True)
