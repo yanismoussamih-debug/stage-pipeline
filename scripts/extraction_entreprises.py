@@ -59,6 +59,7 @@ from pipeline.discover import Discoverer, Seed, find_signatures, load_seeds, nor
 from pipeline.fetch import DETAIL_MAX_AGE, Browser, Fetcher, Page, absolute, domain_key, host_of  # noqa: E402
 import base_publique as B  # noqa: E402
 import lexique as LX  # noqa: E402
+import wttj as W  # noqa: E402
 from pipeline.models import Firm  # noqa: E402
 from pipeline.normalize import (cabinet_exclusion, classify_internship, classify_scope, filters, find_term,  # noqa: E402
                                 find_term_cs, stale_vintage)
@@ -643,7 +644,9 @@ def collect_employer(e: Employer, fetcher: Fetcher, browser: Browser | None) -> 
     if e.name in CUSTOM:
         return CUSTOM[e.name](ctx), "connecteur propre au cabinet"
     ats = (e.ats or "").lower()
-    if ats == "consultor" or (ats == "wttj" and "welcometothejungle" in (e.site_carriere or "welcometothejungle")):
+    if ats == "wttj" and "welcometothejungle" in (e.site_carriere or "welcometothejungle"):
+        raise SourceError("Welcome to the Jungle : offres lues par le plan du site WTTJ (étape dédiée)")
+    if ats == "consultor":
         raise SourceError(EXCLUDED_ATS[ats])
     tries: list[tuple[str, str | None, str | None]] = []  # (ats, identifiant, page)
     if ats in BOARD_ADAPTERS and e.ident:
@@ -790,7 +793,8 @@ def enrich(o: RawOffer, fetcher: Fetcher, browser: Browser | None = None) -> Non
         o.extra["page"] = page.describe()
         return
     d = detail_from_page(page)
-    if d["title"] and len(d["title"]) > 3 and (not o.title or len(o.title.split()) <= 2):
+    # WTTJ (plan du site) : l'intitulé provisoire vient de l'adresse, sans accents : celui de la page le remplace
+    if d["title"] and len(d["title"]) > 3 and (not o.title or len(o.title.split()) <= 2 or o.ats == "wttj"):
         o.title = d["title"]
     o.location = o.location or d["location"]
     o.published = o.published or d["published"]
@@ -856,6 +860,47 @@ def verdict(e: Employer, o: RawOffer) -> tuple[dict | None, str]:
     return {"entreprise": e.name, "categorie": e.categorie, "signal": signal, "role": role, "intitule": title,
             "lieu": lieu if lieu != "non indiqué" else "non indiqué (à vérifier)", "publiee": o.published, "lien": o.url,
             "ats": o.ats or e.ats or "", "texte_lu": bool(text.strip()), "note": note or "", **cols}, ""
+
+
+def add_wttj(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverage: dict[str, dict], fetcher) -> None:
+    """Welcome to the Jungle par son plan du site (scripts/wttj.py) : offres rattachées à un employeur de la liste
+    par le nom de l'entreprise, sinon « hors liste »."""
+    print("ÉTAPE Welcome to the Jungle : plan du site publié pour les robots", flush=True)
+    try:
+        found = W.collect(fetcher, TODAY)
+    except Exception as exc:  # noqa: BLE001 — WTTJ en panne n'arrête pas l'extraction
+        found = W.Found(f"erreur {type(exc).__name__} : {exc}")
+    print(f"  {found.note}", flush=True)
+    coverage["Welcome to the Jungle (plan du site)"] = {
+        "statut": "lu" if found.offers else "non lu", "categorie": "Source", "comment": found.note,
+        "erreur": "" if found.offers else found.note, "annonces": len(found.offers), "site": W.INDEX}
+    keys: dict[str, Employer] = {}
+    for e in emps:
+        for n in [e.name, *e.aliases]:
+            keys.setdefault(B.squash(n), e)
+    pseudo: dict[str, Employer] = {}
+    mine: dict[str, int] = {}
+    for f in found.offers:
+        slug = re.sub(r"^(?:groupe|group|le-groupe)-", "", f["company_slug"])
+        sq = re.sub(r"(?:-?\d+|-france|-fr|-group|-groupe)+$", "", slug).replace("-", "")
+        e = keys.get(sq) or next((x for k, x in keys.items() if len(k) >= 5 and len(sq) >= 5
+                                  and (sq.startswith(k) or k.startswith(sq))), None)
+        name = e.name if e else f["company_slug"].replace("-", " ").title()
+        o = RawOffer(source=W.SOURCE, title=f["title"], url=f["url"], company=name, location=f["city"], ats="wttj",
+                     job_id=f["url"].rsplit("/", 1)[-1][:80], detail_read=False)
+        if e is None:
+            e = pseudo.get(name) or pseudo.setdefault(name, Employer(
+                name=name, categorie=B.CATEGORIE, signal=B.SIGNAL, ats="wttj", detection="WTTJ", listes=["wttj"]))
+        else:
+            mine[e.name] = mine.get(e.name, 0) + 1
+        raw.append((e, o))
+    for name, n in mine.items():
+        c = coverage.setdefault(name, {"statut": "non lu", "comment": "", "erreur": "", "annonces": 0})
+        c["comment"] = (c.get("comment") or "") + f" + {n} via WTTJ"
+        if c.get("statut") != "lu":
+            c["statut"] = "WTTJ seul"
+    print(f"  {sum(mine.values())} offre(s) d'employeurs de la liste, "
+          f"{len(found.offers) - sum(mine.values())} chez {len(pseudo)} entreprise(s) hors liste", flush=True)
 
 
 def recent(day: str | None, days: int) -> bool:
@@ -1032,6 +1077,8 @@ def main() -> None:
                         print(f"  [{n}/{len(again)}] {e.name} : toujours non lu ({err[:150]})", flush=True)
 
         add_public_base(emps, raw, coverage)
+        if not over_budget():
+            add_wttj(emps, raw, coverage, fetcher)
 
         print("ÉTAPE JobTeaser : offres publiées par ces employeurs sur JobTeaser", flush=True)
         try:
@@ -1146,7 +1193,7 @@ def main() -> None:
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps({"offres": final, "couverture": coverage}, ensure_ascii=False, default=str, indent=1),
                         encoding="utf-8")
-    lus = sum(c.get("statut") in ("lu", "JobTeaser seul") for c in coverage.values())
+    lus = sum(c.get("statut") in ("lu", "JobTeaser seul", "WTTJ seul", "base publique seule") for c in coverage.values())
     feb_apr = sum(r["depart"] == "Oui" for r in final)
     print(f"TERMINÉ en {(time.monotonic() - started) / 60:.0f} min : {lus}/{len(coverage)} employeurs lus, "
           f"{len(final)} offres ciblées dont {feb_apr} avec un début février–avril -> {OUT_XLSX.relative_to(ROOT)}",

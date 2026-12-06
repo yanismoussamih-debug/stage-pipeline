@@ -1,0 +1,109 @@
+"""Welcome to the Jungle par son plan du site, publié pour les robots.
+
+robots.txt de WTTJ (vérifié le 06/12/2026) : seules les adresses avec « ? » (recherche) sont interdites ; les pages
+/fr/companies/<entreprise>/jobs/<offre> sont autorisées, et le fichier annonce le plan du site
+https://www.welcometothejungle.com/sitemaps/index.xml.gz (job-listings.0 … job-listings.N, avec <lastmod>).
+
+Le robot lit ce plan (une dizaine de fichiers), garde les offres dont l'adresse dit stage + Île-de-France + rôle du
+périmètre (lexique), mises à jour depuis moins de 45 jours, puis ouvre leurs pages comme les autres offres (cache de
+14 jours). Ni moteur de recherche, ni API cachée, ni contournement : si le site refuse le robot, rien n'est forcé.
+"""
+
+from __future__ import annotations
+
+import gzip
+import re
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+
+import lexique as LX
+
+INDEX = "https://www.welcometothejungle.com/sitemaps/index.xml.gz"
+SOURCE = "Welcome to the Jungle"
+MAX_AGE_DAYS = 45
+LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>(?:\s*<lastmod>\s*([^<\s]+)\s*</lastmod>)?")
+JOB = re.compile(r"^https://www\.welcometothejungle\.com/(fr|en)/companies/([^/]+)/jobs/([^/?#]+)$")
+IDF = re.compile(
+    r"\b(paris|ile de france|la defense|puteaux|courbevoie|neuilly|levallois|boulogne|issy|nanterre|saint denis"
+    r"|montrouge|velizy|rueil|clichy|massy|guyancourt|suresnes|pantin|ivry|saint ouen|charenton|malakoff|arcueil"
+    r"|chatillon|meudon|gennevilliers|colombes|bagneux|roissy|saclay|versailles|saint cloud|vincennes|montreuil"
+    r"|aubervilliers|cergy|evry|noisy|creteil|antony|sevres|garenne|maisons alfort|bezons|rungis|orsay|palaiseau"
+    r"|paris \d+\w*|paris \d+e?me|levallois perret|boulogne billancourt|issy les moulineaux|rueil malmaison)\b")
+
+
+@dataclass
+class Found:
+    note: str
+    offers: list[dict] = field(default_factory=list)  # {url, lang, company_slug, title, city, lastmod}
+
+
+def download_gz(fetcher, url: str) -> bytes | None:
+    """Fichier .gz du plan du site : robots.txt et 1 requête/s par domaine respectés (verrou du Fetcher)."""
+    if not fetcher.allowed(url):
+        return None
+    client = fetcher._client_for(url)
+    with fetcher.turn(url):
+        fetcher.network_requests += 1
+        try:
+            resp = client.get(url)
+        except Exception:  # noqa: BLE001 — réseau : on s'arrête sur ce fichier
+            return None
+    if resp.status_code != 200:
+        return None
+    data = resp.content
+    try:
+        return gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+    except OSError:
+        return None
+
+
+def split_slug(slug: str) -> tuple[str, str]:
+    """« stage-analyste-strategie-h-f_paris_AMF_xyz » -> (« stage analyste strategie h f », « paris »)."""
+    parts = slug.split("_")
+    title = parts[0].replace("-", " ")
+    city = parts[1].replace("-", " ") if len(parts) > 1 else ""
+    return title, city
+
+
+def collect(fetcher, today: date | None = None) -> Found:
+    today = today or date.today()
+    raw = download_gz(fetcher, INDEX)
+    if raw is None:
+        return Found("plan du site WTTJ illisible (refusé ou injoignable) : non contourné")
+    text = raw.decode("utf-8", "ignore")
+    maps = [u for u, _ in LOC.findall(text) if "job-listings" in u]
+    if not maps:
+        return Found("plan du site WTTJ sans fichier d'offres")
+    seen, out, total, unread = set(), [], 0, 0
+    oldest = today - timedelta(days=MAX_AGE_DAYS)
+    for m in maps:
+        body = download_gz(fetcher, m)
+        if body is None:
+            unread += 1
+            continue
+        for url, lastmod in LOC.findall(body.decode("utf-8", "ignore")):
+            total += 1
+            j = JOB.match(url)
+            if not j:
+                continue
+            lang, company, slug = j.groups()
+            title, city = split_slug(slug)
+            if not IDF.search(LX.norm(city)):
+                continue
+            try:
+                if lastmod and datetime.fromisoformat(lastmod.replace("Z", "+00:00")).date() < oldest:
+                    continue
+            except ValueError:
+                pass
+            if not (LX.is_stage(title) and LX.role(title, "", [company.replace("-", " ")])[0] in ("Cœur", "Adjacent")):
+                continue
+            key = (company, slug)
+            if key in seen:  # même offre en /fr et /en
+                continue
+            seen.add(key)
+            if lang == "en":
+                url = url.replace("/en/companies/", "/fr/companies/", 1)
+            out.append({"url": url, "company_slug": company, "title": title, "city": city, "lastmod": lastmod})
+    note = (f"plan du site WTTJ : {len(maps) - unread}/{len(maps)} fichiers lus, {total} offres, "
+            f"{len(out)} stages du périmètre en Île-de-France (mis à jour depuis moins de {MAX_AGE_DAYS} jours)")
+    return Found(note, out)
