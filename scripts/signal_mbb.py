@@ -61,7 +61,7 @@ IB_ELITE = _set("Goldman Sachs", "Lazard", "Rothschild & Co", "Morgan Stanley", 
 IB_MIDTOP = {n("Houlihan Lokey"): 86, n("Macquarie"): 84}
 IB = _set("HSBC", "BNP Paribas", "BNP Paribas CIB", "Crédit Agricole CIB", "Natixis CIB", "Natixis", "Stifel Europe", "Stifel", "ING",
           "Kepler Cheuvreux", "Société Générale", "Société Générale CIB", "MUFG", "Citi", "Barclays", "Deutsche Bank", "UBS",
-          "Bryan Garnier", "Oddo BHF", "Raymond James", "Jefferies")
+          "Bryan Garnier", "Oddo BHF", "Raymond James", "Jefferies", "Standard Chartered")
 IB_BOUT = {n(k): v for k, v in {
     "AURIS Finance": 74, "Pax Corporate Finance": 74, "Blanche Capital": 74, "Clipperton": 74, "Cambon Partners": 74,
     "DC Advisory": 76, "Clairfield": 74, "Translink": 72, "Tevali Partners": 66, "ARC CAPITAL": 58}.items()}
@@ -82,7 +82,7 @@ FLAGSHIP = _set(
     "BPCE", "Michelin", "Sanofi", "Vinci", "VINCI Airports", "VINCI Concessions (VINCI Airports)", "Saint-Gobain", "Alstom", "Legrand",
     "Publicis", "Accor", "Amazon", "NVIDIA", "Salesforce", "Adobe", "Visa", "Mastercard", "Google", "Microsoft", "Apple", "Meta",
     "Pfizer", "Novartis", "AstraZeneca", "Johnson & Johnson", "Procter & Gamble", "Nestlé", "Mars", "Unilever", "Air France-KLM",
-    "Coca-Cola Europacific Partners", "BNP Paribas - CIB Consulting & Transformation", "BNP Paribas CIB Consulting")
+    "Coca-Cola Europacific Partners", "EssilorLuxottica", "BNP Paribas - CIB Consulting & Transformation", "BNP Paribas CIB Consulting")
 LARGE = _set(
     "Rexel", "REXEL FRANCE", "Groupe Tf1", "TF1", "MBDA", "Ipsen", "Lacoste", "Franprix", "Monoprix", "Avril", "Forvia (Faurecia)",
     "OVHcloud", "Opella", "Savencia", "Volkswagen Group France", "BNP Paribas Real Estate", "Europ Assistance", "Eviden", "GTT",
@@ -91,7 +91,7 @@ LARGE = _set(
     "HelloFresh", "Hellofresh", "Fédération nationale du Crédit Agricole", "Crédit Mutuel Alliance Fédérale", "Bred Banque Populaire",
     "CNP Assurances", "Canal+", "Deezer", "Media Participations", "Webedia", "Havas", "Ipsos", "Siemens", "Valeo", "JLL",
     "Colliers France", "Atos", "Icade", "Klépierre", "Sodexo", "Elior", "Fnac Darty", "Decathlon", "Lagardère", "Arkema",
-    "Air France", "SNCF", "RATP", "EDF", "Natran", "Doctolib", "Voodoo", "BlaBlaCar", "Qonto", "Alan", "Back Market", "Mirakl", "Pennylane",
+    "Air France", "SNCF", "RATP", "EDF", "Natran", "Doctolib", "La Poste Groupe", "La Poste", "Voodoo", "BlaBlaCar", "Qonto", "Alan", "Back Market", "Mirakl", "Pennylane",
     "Swile", "Ledger", "Contentsquare", "Lacoste", "Ralph Lauren", "The Estée Lauder Companies Inc.", "Philips", "BMW Group",
     "Europcar Mobility Group", "Fives", "Servier France", "Danone", "TikTok", "Hermès", "Amundi")
 ETI = _set(
@@ -292,6 +292,10 @@ def _bank(f, d, t):
         if re.search(r"banque priv|private bank", t, re.I): return 58, "Private equity côté banque privée (sélection pour clients), pas un fonds direct"
         return 84, f"Investissement (private equity) dans une {lab}"
     if INTCONS.search(t): return 72, f"Conseil interne d'une {lab}"
+    if re.search(r"(equity|debt) (and|&) (debt|equity) advisory|debt advisory|equity advisory|financing advisory|capital structure", t, re.I):
+        return 76, f"Conseil en financement (equity & debt advisory) dans une {lab} : proche du M&A"
+    if re.search(r"\bDCM\b|\bECM\b|debt capital markets|equity capital markets", t, re.I) and not re.search(r"M&A", t, re.I):
+        return 56, f"Origination sur les marchés de capitaux (DCM / ECM) dans une {lab}, pas du M&A"
     if LEVFIN.search(t): return 74, "Financement d'acquisitions (LBO) en banque CIB : dette, pas du conseil M&A"
     if re.search(r"consultant sectoriel|[ée]tudes? sectorielles", t, re.I): return 62, "Études sectorielles pour le crédit : analytique, pas du M&A"
     if BACKOFFICE.search(t): return 48, f"Back / middle office ou support dans une {lab}, pas du M&A"
@@ -306,6 +310,8 @@ def _bank(f, d, t):
         if re.search(r"coverage", t, re.I) and f == "IB" and not re.search(r"sector|secteur|industry|healthcare|M&A|FIG", t, re.I):
             return 64, f"Coverage de grands groupes dans une {lab} : relation crédit plus que M&A"
         return base, f"M&A / coverage dans une {lab}"
+    if f in ("IB_ELITE", "IB_MIDTOP") and re.search(r"analyst|analyste|lazardnext", t, re.I) and not STRAT.search(t):
+        return base - 2, f"Analyste dans une {lab} (équipe de conseil, M&A probable)"
     if STRAT.search(t):
         if re.search(r"partnerships?|partenariats?|marketing|communication|client", t, re.I): return 56, f"Partenariats / fonction commerciale dans une {lab}"
         return 70, f"Stratégie interne d'une {lab}"

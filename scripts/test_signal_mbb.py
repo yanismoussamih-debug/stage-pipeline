@@ -35,6 +35,11 @@ CASES = [
     ("ING", "Stagiaire Corporate Lending - Origination & Execution / Credit Analyst", 0, 54),
     ("Crédit Agricole", "stage analyste financement middle office peres h f", 0, 50),
     ("La Banque Postale", "stage gestionnaire middle office financements structures h f", 0, 50),
+    ("Natixis CIB", "Stage - 6 mois - Equity and Debt advisory F/H", 74, 78),
+    ("Standard Chartered", "Intern DCM", 52, 58),
+    ("Lazard", "Junior Analyst LazardNext", 84, 88),
+    ("Tikehau Capital", "Internship - Special Opportunities (H/F)", 82, 86),
+    ("La Poste Groupe", "Stagiaire Stratégie, Études et Développement Sectoriel H/F", 60, 70),
     # M&A en entreprise : un groupe phare au niveau d'une banque CIB
     ("Chanel", "Stage - Analyste Acquisitions et Investissements (H/F/X) – Mode – Mars 2027", 80, 82),
     ("Air Liquide", "Stage - Siège social - Analyste M&A H/F", 80, 82),
