@@ -18,7 +18,7 @@ concurrency:
 jobs:
   cdi:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 
@@ -37,6 +37,17 @@ jobs:
           key: cdi-${{ github.event.inputs.profil }}-${{ github.run_id }}
           restore-keys: cdi-${{ github.event.inputs.profil }}-
 
+      - name: Reprendre les sites carrières détectés par le robot des stages (lecture seule)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/state.sqlite
+            data/entreprises_ats.yaml
+            data/entreprises_offres_vues.json
+            data/navigateur_vides.json
+          key: etat-lecture-cdi-${{ github.run_id }}
+          restore-keys: etat-
+
       - name: Base publique job-board-data (copie du jour, usage non commercial)
         run: |
           git clone --depth 1 --quiet https://github.com/Feashliaa/job-board-data data/base_publique \
@@ -44,11 +55,14 @@ jobs:
 
       - name: Recherche
         env:
-          BUDGET_MIN: "85"
-          MAX_PAGES: "3500"
+          BUDGET_MIN: "95"          # lecture des pages arrêtée à 1 h 35 (le tableau est toujours écrit)
+          BOARDS_MIN: "40"          # sites carrières des employeurs : 40 min au plus
+          MAX_PAGES: "5000"
+          FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}          # API France Travail (facultatif)
+          FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
         run: |
           mkdir -p data out
-          timeout --signal=INT --kill-after=5m 105m python scripts/recherche_cdi.py --profil "config/profils_cdi/${{ github.event.inputs.profil }}.yaml" \
+          timeout --signal=INT --kill-after=5m 125m python scripts/recherche_cdi.py --profil "config/profils_cdi/${{ github.event.inputs.profil }}.yaml" \
             || echo "passage arrêté par la limite de temps"
 
       - name: Garder le cache

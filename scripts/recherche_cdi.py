@@ -3,7 +3,11 @@
 Sources, les mêmes règles que le robot des stages (CLAUDE.md) : robots.txt respecté, au plus 1 requête/s par domaine,
 identifiant honnête, aucun anti-robot contourné, rien sur LinkedIn.
 - Welcome to the Jungle par son plan du site publié pour les robots (scripts/wttj.py) ;
-- la base publique job-board-data (copie du jour clonée par le workflow dans data/base_publique, aucun site visité).
+- les sites carrières (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Teamtailor, Recruitee) des employeurs
+  que le robot des stages a déjà détectés (data/entreprises_ats.yaml, repris du cache du robot des stages) ;
+- la base publique job-board-data (copie du jour clonée par le workflow dans data/base_publique, aucun site visité) ;
+- l'API officielle France Travail « Offres d'emploi v2 », si les identifiants sont dans les secrets GitHub
+  (FT_CLIENT_ID, FT_CLIENT_SECRET : compte gratuit sur francetravail.io).
 
 Pour chaque offre dont l'intitulé correspond au profil (familles de postes du YAML), la page est ouverte pour lire
 le contrat (CDI ou non), l'expérience demandée et le texte ; l'offre reçoit une note sur 100 pour ce profil.
@@ -39,13 +43,65 @@ import base_publique as B  # noqa: E402
 import lexique as LX  # noqa: E402
 import wttj as W  # noqa: E402
 from pipeline.adapters.base import RawOffer, html_to_text, jsonld_jobposting, jsonld_location, parse_day  # noqa: E402
-from pipeline.fetch import DETAIL_MAX_AGE, Fetcher  # noqa: E402
+from pipeline.fetch import DETAIL_MAX_AGE, USER_AGENT, Fetcher, domain_key, host_of  # noqa: E402
 from pipeline.state import State  # noqa: E402
 
 TODAY = date.today()
 BUDGET_MIN = float(os.environ.get("BUDGET_MIN", "80"))  # lecture des pages arrêtée au bout de 80 min
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "3000"))
 START = time.monotonic()
+
+
+# Île-de-France : Paris, petite et grande couronne (communes où siègent la plupart des employeurs), en plus des
+# listes de wttj.py et base_publique.py
+IDF_PLUS = re.compile(
+    r"\b(?:ile de france|idf|paris|75\d{3}|9[1-5]\d{3}|77\d{3}|78\d{3}|la defense|puteaux|courbevoie|neuilly|levallois"
+    r"|boulogne|issy|nanterre|saint denis|la plaine|montrouge|velizy|rueil|clichy|massy|guyancourt|suresnes|pantin|ivry"
+    r"|saint ouen|charenton|malakoff|arcueil|cachan|chatillon|meudon|gennevilliers|colombes|asnieres|bagneux|roissy"
+    r"|saclay|palaiseau|orsay|gif|les ulis|courtaboeuf|versailles|saint cloud|sevres|chaville|clamart|vanves|vincennes"
+    r"|montreuil|bagnolet|romainville|les lilas|aubervilliers|saint mande|fontenay|nogent|joinville|maisons alfort"
+    r"|creteil|vitry|villejuif|kremlin|gentilly|rungis|orly|antony|chatenay|sceaux|bourg la reine|le plessis"
+    r"|cergy|pontoise|argenteuil|bezons|sartrouville|houilles|chatou|le pecq|saint germain en laye|poissy|le chesnay"
+    r"|saint quentin en yvelines|montigny le bretonneux|elancourt|trappes|plaisir|evry|courcouronnes|lisses|corbeil"
+    r"|marne la vallee|noisy|champs sur marne|chessy|serris|bussy|torcy|lognes|noisiel|meaux|melun|tremblay"
+    r"|villepinte|le bourget|bobigny|rosny|bondy|gonesse|garges|sarcelles|garenne|bois colombes|nogent|chelles"
+    r"|wissous|chilly mazarin|morangis|vigneux|savigny|athis|juvisy|draveil|brunoy|yerres|bussy saint georges"
+    r"|saint maur|champigny|villiers|le perreux|fresnes|thiais|choisy|alfortville|l hay|cormeilles|eaubonne"
+    r"|ermont|franconville|herblay|conflans|mantes|les mureaux|rambouillet|fontainebleau|provins|coulommiers)\b")
+
+
+def is_idf(*texts: str | None) -> bool:
+    t = LX.norm(" ".join(x or "" for x in texts))
+    return bool(IDF_PLUS.search(t) or W.IDF.search(t) or B.IDF.search(t))
+
+
+class CdiFetcher(Fetcher):
+    """Fetcher du profil : Workday (domaine partagé par des centaines d'employeurs) espacé de 2 s, comme le robot
+    des stages ; les autres domaines à 1 requête/s au plus."""
+
+    SLOW = {"myworkdayjobs.com": 2.0, "myworkdaysite.com": 2.0}
+
+    def turn(self, url: str):
+        key = domain_key(url)
+        if key in self.SLOW:
+            return self._slow_turn(url, self.SLOW[key])
+        return super().turn(url)
+
+    from contextlib import contextmanager as _cm
+
+    @_cm
+    def _slow_turn(self, url: str, gap: float):
+        key = domain_key(url)
+        with self._guard:
+            lock = self._domain_locks[key]
+        with lock:
+            wait = self._last_hit.get(key, 0.0) + gap - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                yield
+            finally:
+                self._last_hit[key] = time.monotonic()
 
 
 def over_budget() -> bool:
@@ -81,6 +137,9 @@ class Profile:
     days: int
     public: re.Pattern | None = None
     exclude_company: re.Pattern | None = None
+    searches: tuple[str, ...] = ()
+    ft_keywords: tuple[str, ...] = ()
+    ft_romes: tuple[str, ...] = ()
 
 
 def load_profile(path: Path) -> Profile:
@@ -94,7 +153,10 @@ def load_profile(path: Path) -> Profile:
                    int(p.get("bonus_competences_max", 15)), sectors, re.compile(p["junior"]["motif"]),
                    int(p["junior"]["bonus"]), int(p.get("experience_max_ans", 3)), int(p.get("publiee_depuis_jours", 60)),
                    re.compile(p["public"]) if p.get("public") else None,
-                   re.compile(p["exclure_entreprise"]) if p.get("exclure_entreprise") else None)
+                   re.compile(p["exclure_entreprise"]) if p.get("exclure_entreprise") else None,
+                   tuple(p.get("recherches_sites_carrieres") or ("data", "analyst", "analyste")),
+                   tuple((p.get("france_travail") or {}).get("mots_cles") or ()),
+                   tuple((p.get("france_travail") or {}).get("codes_rome") or ()))
 
 
 def family_of(prof: Profile, title: str) -> Family | None:
@@ -154,7 +216,7 @@ def wttj_candidates(prof: Profile, fetcher: Fetcher, stats: Counter) -> tuple[li
     if raw is None:
         return [], "plan du site WTTJ illisible (refusé ou injoignable) : non contourné"
     maps = [u for u, _ in W.LOC.findall(raw.decode("utf-8", "ignore")) if "job-listings" in u]
-    oldest = TODAY - timedelta(days=W.MAX_AGE_DAYS)
+    oldest = TODAY - timedelta(days=prof.days)
     seen, out, total, unread = set(), [], 0, 0
     for m in maps:
         body = W.download_gz(fetcher, m)
@@ -170,7 +232,7 @@ def wttj_candidates(prof: Profile, fetcher: Fetcher, stats: Counter) -> tuple[li
             parts = slug.split("_")
             title = parts[0]
             city = parts[1].replace("-", " ") if len(parts) > 1 else ""
-            if not W.IDF.search(LX.norm(city)):
+            if not is_idf(city):
                 continue
             try:
                 if lastmod and datetime.fromisoformat(lastmod.replace("Z", "+00:00")).date() < oldest:
@@ -195,7 +257,7 @@ def wttj_candidates(prof: Profile, fetcher: Fetcher, stats: Counter) -> tuple[li
             name = re.sub(r"(?: \d+)+$", "", company.replace("-", " ")).title()
             out.append(Cand(W.SOURCE, url, shown, name, city.title(), fam, extra={"lastmod": lastmod}))
     note = (f"plan du site WTTJ : {len(maps) - unread}/{len(maps)} fichiers lus, {total} offres, "
-            f"{len(out)} intitulés du profil en Île-de-France (mis à jour depuis moins de {W.MAX_AGE_DAYS} jours)")
+            f"{len(out)} intitulés du profil en Île-de-France (mis à jour depuis moins de {prof.days} jours)")
     return out, note
 
 
@@ -220,7 +282,7 @@ def base_candidates(prof: Profile, stats: Counter) -> tuple[list[Cand], str]:
             continue
         for r in batch:
             total += 1
-            if not r.get("url") or not B.IDF.search(B.norm(r.get("location"))):
+            if not r.get("url") or not is_idf(r.get("location")):
                 continue
             idf += 1
             title = r.get("title") or ""
@@ -240,6 +302,176 @@ def base_candidates(prof: Profile, stats: Counter) -> tuple[list[Cand], str]:
                             skill_level=r.get("skill_level") or ""))
     return out, (f"base publique du {stamp.date()} : {total} offres, {idf} en Île-de-France, "
                  f"{len(out)} intitulés du profil")
+
+
+def keep_title(prof: Profile, title: str, company: str, stats: Counter) -> Family | None:
+    fam = family_of(prof, title)
+    if fam is None:
+        return None
+    why = excluded(prof, title) or condition_fails(prof, fam, title, company)
+    if why:
+        stats[why if " sans " in why else f"intitulé exclu ({why})"] += 1
+        return None
+    return fam
+
+
+def employer_boards(prof: Profile, fetcher: Fetcher, stats: Counter, minutes: float) -> tuple[list[Cand], str]:
+    """Sites carrières des employeurs déjà détectés par le robot des stages : la liste complète de leurs offres
+    (Greenhouse, Lever, Ashby, Teamtailor, Recruitee : une requête) ou leurs recherches (Workday, SmartRecruiters)."""
+    from pipeline.adapters import BOARD_ADAPTERS, smartrecruiters, workday
+    from pipeline.adapters.base import Context, SourceError
+    emps: dict[str, tuple[str, str]] = {}
+    cache = ROOT / "data" / "entreprises_ats.yaml"
+    if cache.exists():
+        for name, c in (yaml.safe_load(cache.read_text(encoding="utf-8")) or {}).items():
+            ats = ((c or {}).get("ats") or "").lower()
+            if ats in BOARD_ADAPTERS and c.get("identifiant"):
+                emps[name] = (ats, str(c["identifiant"]))
+    for d in (yaml.safe_load((ROOT / "config" / "cabinets.yaml").read_text(encoding="utf-8")) or {}).get("cabinets") or []:
+        ats = (d.get("ats") or "").lower()
+        if ats in BOARD_ADAPTERS and d.get("identifiant_ats") and d.get("statut") != "Écarté":
+            emps.setdefault(d["name"], (ats, str(d["identifiant_ats"])))
+    if not emps:
+        return [], "aucun site carrière connu (cache du robot des stages absent) : étape sautée"
+    workday.SEARCHES = prof.searches
+    workday.MAX_RESULTS = 60
+    smartrecruiters.SEARCHES = ("", *prof.searches)
+    smartrecruiters.MAX_PAGES = 3
+    deadline = time.monotonic() + minutes * 60
+    prefilter = lambda t: family_of(prof, t) is not None and excluded(prof, t) is None  # noqa: E731
+    out: list[Cand] = []
+    done, failed, skipped = Counter(), Counter(), 0
+    lock = threading.Lock()
+
+    def one(name: str, ats: str, ident: str) -> None:
+        nonlocal skipped
+        if time.monotonic() > deadline:
+            with lock:
+                skipped += 1
+            return
+        ctx = Context(fetcher, None, lambda m: None, prefilter, {})
+        try:
+            offers = BOARD_ADAPTERS[ats](ctx, ident, None)
+        except (SourceError, ValueError, KeyError, AttributeError, TypeError) as exc:
+            with lock:
+                failed[ats] += 1
+            return
+        found = []
+        for o in offers:
+            title = (o.title or "").strip()
+            if not title or not is_idf(o.location, title):
+                continue
+            fam = keep_title(prof, title, name, stats)
+            if fam is None:
+                continue
+            c = Cand("Site carrière", o.url, title, name, o.location or "", fam, published=o.published, ats=ats,
+                     text=o.text or "")
+            c.extra["contract_hint"] = o.contract or ""
+            found.append(c)
+        with lock:
+            done[ats] += 1
+            out.extend(found)
+
+    order = sorted(emps.items(), key=lambda kv: kv[1][0] == "workday")  # Workday (lent, domaine partagé) en dernier
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        list(pool.map(lambda kv: one(kv[0], *kv[1]), order))
+    note = (f"{len(emps)} sites carrières connus : {sum(done.values())} lus {dict(done)}, {sum(failed.values())} en échec "
+            f"{dict(failed)}" + (f", {skipped} laissés faute de temps" if skipped else "") +
+            f" ; {len(out)} offres du profil en Île-de-France")
+    return out, note
+
+
+FT_TOKEN = "https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=%2Fpartenaire"
+FT_SEARCH = "https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search"
+
+
+def ft_experience(label: str | None) -> int | None:
+    t = plain(label)
+    if not t:
+        return None
+    if "debutant" in t or "mois" in t:
+        return 0
+    m = re.search(r"(\d+)\s*an", t)
+    return int(m.group(1)) if m else None
+
+
+def france_travail(prof: Profile, stats: Counter) -> tuple[list[Cand], str]:
+    """API officielle France Travail (Offres d'emploi v2) : CDI, région Île-de-France (11), moins de 31 jours."""
+    cid, secret = os.environ.get("FT_CLIENT_ID"), os.environ.get("FT_CLIENT_SECRET")
+    if not (cid and secret):
+        return [], ("France Travail : identifiants absents (secrets GitHub FT_CLIENT_ID et FT_CLIENT_SECRET) : "
+                    "source non utilisée")
+    import httpx
+    found: dict[str, dict] = {}
+    errors: Counter = Counter()
+    with httpx.Client(timeout=30, headers={"User-Agent": USER_AGENT}) as cl:
+        r = cl.post(FT_TOKEN, data={"grant_type": "client_credentials", "client_id": cid, "client_secret": secret,
+                                    "scope": "api_offresdemploiv2 o2dsoffre"})
+        if r.status_code != 200:
+            return [], f"France Travail : jeton refusé (HTTP {r.status_code}) : vérifier les identifiants et l'abonnement à l'API"
+        head = {"Authorization": f"Bearer {r.json().get('access_token')}", "Accept": "application/json"}
+        queries = [("motsCles", k) for k in prof.ft_keywords] + [("codeROME", c) for c in prof.ft_romes]
+        for key, val in queries:
+            for start in range(0, 1050, 150):
+                time.sleep(1.0)  # au plus 1 requête/s (l'API en permet davantage)
+                params = {key: val, "region": "11", "typeContrat": "CDI", "publieeDepuis": "31",
+                          "range": f"{start}-{start + 149}", "sort": "1"}
+                try:
+                    r = cl.get(FT_SEARCH, params=params, headers=head)
+                except httpx.HTTPError as exc:
+                    errors[type(exc).__name__] += 1
+                    break
+                if r.status_code == 204:
+                    break
+                if r.status_code not in (200, 206):
+                    errors[f"{val} HTTP {r.status_code}"] += 1
+                    break
+                res = r.json().get("resultats") or []
+                for o in res:
+                    found.setdefault(str(o.get("id")), o)
+                if len(res) < 150:
+                    break
+    out = []
+    for oid, o in found.items():
+        title = (o.get("intitule") or "").strip()
+        company = ((o.get("entreprise") or {}).get("nom") or "Entreprise non communiquée").strip()
+        fam = keep_title(prof, title, company, stats)
+        if fam is None:
+            continue
+        place = (o.get("lieuTravail") or {}).get("libelle") or ""
+        url = (o.get("origineOffre") or {}).get("urlOrigine") or f"https://candidat.francetravail.fr/offres/recherche/detail/{oid}"
+        c = Cand("France Travail", url, title, company, place, fam, published=parse_day(o.get("dateCreation")),
+                 ats="francetravail", text=o.get("description") or "")
+        c.read, c.contract, c.contract_how = "lue", "CDI", "France Travail (type de contrat)"
+        c.exp_years = ft_experience(o.get("experienceLibelle"))
+        c.exp_phrase = o.get("experienceLibelle") or ""
+        if c.exp_years is None:
+            c.exp_years, c.exp_phrase = experience_of(c.text)
+        out.append(c)
+    note = f"France Travail : {len(found)} offres CDI en Île-de-France lues, {len(out)} du profil"
+    if errors:
+        note += f" (erreurs : {dict(errors.most_common(5))})"
+    return out, note
+
+
+PROBE_HOSTS = ("www.apec.fr", "www.hellowork.com", "www.cadremploi.fr", "choisirleservicepublic.gouv.fr",
+               "www.meteojob.com", "www.monster.fr", "www.indeed.fr")
+
+
+def probe_boards(fetcher: Fetcher) -> None:
+    """Relevé, pour plus tard, de ce que d'autres sites d'offres permettent aux robots (robots.txt) : rien n'est collecté."""
+    print("ÉTAPE autres sites d'offres : robots.txt relevé (rien n'est collecté)", flush=True)
+    for host in PROBE_HOSTS:
+        page = fetcher.get(f"https://{host}/robots.txt", check_robots=False)
+        if not page.ok:
+            print(f"  {host} : robots.txt {page.describe()}", flush=True)
+            continue
+        lines = [l.strip() for l in page.text.splitlines()]
+        maps = [l.split(":", 1)[1].strip() for l in lines if l.lower().startswith("sitemap:")]
+        dis = [l for l in lines if l.lower().startswith("disallow:") and re.search(r"offre|emploi|job|annonce|recherche", l, re.I)]
+        star = any(l.lower().startswith("user-agent: *") for l in lines)
+        print(f"  {host} : {len(lines)} lignes, user-agent * {'présent' if star else 'absent'}, plans du site "
+              f"{maps[:4]}, interdits liés aux offres {dis[:6]}", flush=True)
 
 
 # --- lecture d'une offre ---------------------------------------------------------------------------------------------
@@ -346,6 +578,12 @@ def read_offer(c: Cand, fetcher: Fetcher) -> None:
         c.read = "non lue (site qui refuse les robots)"
         return
     html, posting = "", {}
+    if len(c.text or "") >= 300:  # texte déjà donné par le site carrière : pas de page à ouvrir
+        c.read = "lue"
+        hint = str(c.extra.get("contract_hint") or "")
+        c.contract, c.contract_how = classify_contract(c, "", {"employmentType": hint}, c.text)
+        c.exp_years, c.exp_phrase = experience_of(c.text)
+        return
     if c.ats == "workday" and "/wday/cxs/" not in c.url:
         o = RawOffer(source=c.source, title=c.title, url=c.url, location=c.location, ats="workday", detail_read=False)
         try:
@@ -484,7 +722,7 @@ def main() -> None:
           f"{prof.exp_max} ans d'expérience au plus", flush=True)
     stats: Counter = Counter()
     (ROOT / "data").mkdir(exist_ok=True)
-    fetcher = Fetcher(State(ROOT / "data" / "cdi_state.sqlite"), max_age=timedelta(hours=10))
+    fetcher = CdiFetcher(State(ROOT / "data" / "cdi_state.sqlite"), max_age=timedelta(hours=10))
 
     print("ÉTAPE base publique : copie du jour de job-board-data (aucun site visité en plus)", flush=True)
     base, note = base_candidates(prof, stats)
@@ -495,16 +733,34 @@ def main() -> None:
     except Exception as exc:  # noqa: BLE001
         wttj, note = [], f"erreur {type(exc).__name__} : {exc}"
     print(f"  {note}", flush=True)
+    print("ÉTAPE sites carrières des employeurs connus du robot des stages", flush=True)
+    try:
+        boards, note = employer_boards(prof, fetcher, stats, float(os.environ.get("BOARDS_MIN", "40")))
+    except Exception as exc:  # noqa: BLE001
+        boards, note = [], f"erreur {type(exc).__name__} : {exc}"
+    print(f"  {note}", flush=True)
+    print("ÉTAPE France Travail : API officielle Offres d'emploi v2", flush=True)
+    try:
+        ft, note = france_travail(prof, stats)
+    except Exception as exc:  # noqa: BLE001
+        ft, note = [], f"France Travail : erreur {type(exc).__name__} : {exc}"
+    print(f"  {note}", flush=True)
+    try:
+        probe_boards(fetcher)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  relevé interrompu ({type(exc).__name__})", flush=True)
 
-    cands = base + wttj
+    cands = base + wttj + boards + ft
     cands.sort(key=lambda c: str(c.extra.get("lastmod") or (c.published.isoformat() if c.published else "")), reverse=True)
-    cands.sort(key=lambda c: (-c.family.base, c.source != B.SOURCE))  # tri stable : familles proches d'abord
+    cands.sort(key=lambda c: (-c.family.base, c.source == W.SOURCE))  # tri stable : familles proches d'abord
     cands = cands[:MAX_PAGES]
     print(f"ÉTAPE lecture : {len(cands)} page(s) d'offres à ouvrir (contrat, expérience, texte)", flush=True)
     done = [0]
     lock = threading.Lock()
 
     def work(c: Cand) -> None:
+        if c.read == "lue":  # France Travail : contrat et expérience déjà donnés par l'API
+            return
         try:
             read_offer(c, fetcher)
         except Exception as exc:  # noqa: BLE001
