@@ -489,6 +489,35 @@ def _locs(fetcher: Fetcher, url: str) -> tuple[str, list[tuple[str, str]]]:
     return kind, W.LOC.findall(text)
 
 
+def probe_sitemaps2(fetcher: Fetcher) -> None:
+    """Deuxième relevé : robots.txt respecté pour chaque adresse (une adresse interdite n'est pas demandée)."""
+    print("ÉTAPE relevé 2", flush=True)
+    for url in ("https://www.apec.fr/sitemap_offres_search_engine.xml.gz", "https://www.apec.fr/sitemap_seo4ajax.xml"):
+        ok = fetcher.allowed(url)
+        print(f"  {url} : autorisé par robots.txt : {ok}", flush=True)
+        if not ok:
+            continue
+        page = fetcher.get(url)
+        print(f"    {page.describe()}, type {page.content_type}, {len(page.text or '')} caractères, début "
+              f"{(page.text or '')[:300]!r}", flush=True)
+    for url in ("https://choisirleservicepublic.gouv.fr/sitemap-pages-html-V1.xml",
+                "https://choisirleservicepublic.gouv.fr/sitemap-pages-html-V2.xml"):
+        kind, locs = _locs(fetcher, url)
+        segs = Counter(l.split("/")[3] if l.count("/") > 3 else "" for l, _ in locs)
+        print(f"  {url} : {len(locs)} adresses, segments {segs.most_common(8)}", flush=True)
+        for seg, _ in segs.most_common(4):
+            ex = [l for l, _ in locs if l.count("/") > 3 and l.split("/")[3] == seg][:4]
+            print(f"    {seg} : {ex}", flush=True)
+        offers = [l for l, m in locs if re.search(r"/offre-emploi/|/nos-offres/[^f]", l)]
+        print(f"    offres repérées : {len(offers)} ; exemples {offers[:5]}", flush=True)
+        if offers:
+            page = fetcher.get(offers[0], max_age=DETAIL_MAX_AGE)
+            posting = jsonld_jobposting(page.text) if page.ok else None
+            info = {k: posting.get(k) for k in ("title", "employmentType", "datePosted")} if posting else {}
+            print(f"    page {offers[0]} : {page.describe()}, JobPosting {'oui' if posting else 'non'} {info} ; "
+                  f"texte : {html_to_text(page.text)[:600]!r}", flush=True)
+
+
 def probe_sitemaps(fetcher: Fetcher) -> None:
     """Relevé de la forme des plans du site de l'APEC et de Choisir le service public (pour les brancher ensuite)."""
     print("ÉTAPE relevé des plans du site APEC / Choisir le service public (rien n'est collecté)", flush=True)
@@ -764,7 +793,7 @@ def main() -> None:
     (ROOT / "data").mkdir(exist_ok=True)
     fetcher = CdiFetcher(State(ROOT / "data" / "cdi_state.sqlite"), max_age=timedelta(hours=10))
     if os.environ.get("SONDE_SEULE"):  # relevé seul (bouton « sonde » du workflow)
-        probe_sitemaps(fetcher)
+        probe_sitemaps2(fetcher)
         return
 
     print("ÉTAPE base publique : copie du jour de job-board-data (aucun site visité en plus)", flush=True)
