@@ -474,6 +474,46 @@ def probe_boards(fetcher: Fetcher) -> None:
               f"{maps[:4]}, interdits liés aux offres {dis[:6]}", flush=True)
 
 
+SITEMAP_PROBES = ("https://www.apec.fr/sitemap_offres_search_engine.xml.gz", "https://choisirleservicepublic.gouv.fr/sitemapindex.xml")
+
+
+def _locs(fetcher: Fetcher, url: str) -> tuple[str, list[tuple[str, str]]]:
+    body = W.download_gz(fetcher, url) if url.endswith(".gz") else None
+    if body is None and not url.endswith(".gz"):
+        page = fetcher.get(url)
+        body = page.text.encode() if page.ok else None
+    if body is None:
+        return "illisible", []
+    text = body.decode("utf-8", "ignore")
+    kind = "index" if "<sitemapindex" in text[:2000] else "liste"
+    return kind, W.LOC.findall(text)
+
+
+def probe_sitemaps(fetcher: Fetcher) -> None:
+    """Relevé de la forme des plans du site de l'APEC et de Choisir le service public (pour les brancher ensuite)."""
+    print("ÉTAPE relevé des plans du site APEC / Choisir le service public (rien n'est collecté)", flush=True)
+    for url in SITEMAP_PROBES:
+        kind, locs = _locs(fetcher, url)
+        print(f"  {url} : {kind}, {len(locs)} adresses ; premières : {[l for l, _ in locs[:6]]}", flush=True)
+        if kind == "index":
+            kids = [l for l, _ in locs if re.search(r"offre|emploi|job|annonce", l, re.I)] or [l for l, _ in locs]
+            for kid in kids[:3]:
+                k2, l2 = _locs(fetcher, kid)
+                print(f"    {kid} : {k2}, {len(l2)} adresses ; exemples : {[l for l, _ in l2[:5]]} ; lastmod {[m for _, m in l2[:2]]}",
+                      flush=True)
+                if l2 and k2 == "liste":
+                    locs = l2
+                    break
+        sample = [l for l, _ in locs if re.search(r"offre|emploi|detail", l, re.I)][:1]
+        for u in sample:
+            page = fetcher.get(u, max_age=DETAIL_MAX_AGE)
+            posting = jsonld_jobposting(page.text) if page.ok else None
+            t = re.search(r"<title>(.*?)</title>", page.text or "", re.S)
+            print(f"    page exemple {u} : {page.describe()}, {len(page.text or '')} caractères, JobPosting "
+                  f"{'oui' if posting else 'non'}, titre « {(t.group(1).strip()[:120] if t else '')} », "
+                  f"contrat {posting.get('employmentType') if posting else None}", flush=True)
+
+
 # --- lecture d'une offre ---------------------------------------------------------------------------------------------
 TOKENS = re.compile(r"\b(CDI|CDD|VIE|V\.I\.E)\b|\b(Stage|Alternance|Freelance|Temps partiel|Intérim|Interim)\b")
 WTTJ_CONTRACT = re.compile(r'contract_type\\?"\s*:\s*\\?"([a-z_]+)')
@@ -723,6 +763,9 @@ def main() -> None:
     stats: Counter = Counter()
     (ROOT / "data").mkdir(exist_ok=True)
     fetcher = CdiFetcher(State(ROOT / "data" / "cdi_state.sqlite"), max_age=timedelta(hours=10))
+    if os.environ.get("SONDE_SEULE"):  # relevé seul (bouton « sonde » du workflow)
+        probe_sitemaps(fetcher)
+        return
 
     print("ÉTAPE base publique : copie du jour de job-board-data (aucun site visité en plus)", flush=True)
     base, note = base_candidates(prof, stats)
@@ -745,10 +788,7 @@ def main() -> None:
     except Exception as exc:  # noqa: BLE001
         ft, note = [], f"France Travail : erreur {type(exc).__name__} : {exc}"
     print(f"  {note}", flush=True)
-    try:
-        probe_boards(fetcher)
-    except Exception as exc:  # noqa: BLE001
-        print(f"  relevé interrompu ({type(exc).__name__})", flush=True)
+
 
     cands = base + wttj + boards + ft
     cands.sort(key=lambda c: str(c.extra.get("lastmod") or (c.published.isoformat() if c.published else "")), reverse=True)

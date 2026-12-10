@@ -10,6 +10,10 @@ on:
         description: "Profil (fichier config/profils_cdi/<profil>.yaml)"
         required: true
         default: "data_junior"
+      sonde:
+        description: "oui : seulement relever la forme des plans du site (APEC, service public), sans liste"
+        required: false
+        default: "non"
 
 concurrency:
   group: cdi-${{ github.event.inputs.profil }}
@@ -60,6 +64,7 @@ jobs:
           MAX_PAGES: "5000"
           FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}          # API France Travail (facultatif)
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
+          SONDE_SEULE: ${{ github.event.inputs.sonde == 'oui' && '1' || '' }}
         run: |
           mkdir -p data out
           timeout --signal=INT --kill-after=5m 125m python scripts/recherche_cdi.py --profil "config/profils_cdi/${{ github.event.inputs.profil }}.yaml" \
