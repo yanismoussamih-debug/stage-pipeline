@@ -116,6 +116,8 @@ exclure_intitule:
   - '\b(?:de prix|techniques?|genie civil|htb|hta|ssi|cfo|cfa|thermique\w*|installation\w*|travaux|tp|vrd|methodes|preventionniste|psi|postes? (?:electrique|source)\w*|structures? (?:metallique|beton|bois)\w*|chantier|btp|batiment|hydraul\w*|acoustique|beton|metre|electrotechni\w*|fluides|cvc|plomberie|reseaux? (?:electri|gaz|eau)\w*|geotechni\w*|topograph\w*|urbanis\w*|amenagement)\b'
   # business analyst informatique de finance de marché / paiements (ESN) : il faut le métier
   - '\b(?:it business|business analyst it|front office|middle office|back office|cash management|monetique|calypso|mifid|collateral|post trade|trade finance|interest rate|fixed income|equity|derivati\w*|progiciel|tagetik|oms|bdoc|rag|telecom|deal processing|leasing|moyens de paiement|octroi|developer|implementation|assurance collective|tenue de position|pnl|asset management|anaplan|kyriba|sage|cegid|workday)\b'
+  # chargés de mission / d'études hors de son domaine (RH, pédagogie, social, mécanique…) et faux amis
+  - '\b(?:rh|ressources humaines|pedagogi\w*|formation|logement|social(?:e|es)?|handicap|insertion|relations internationales|communication|mecaniques?|aeronautique|naval|nucleaire|essais|qualite|hse|volunteer|benevol\w*|transfer pricing|prix de transfert|paiements?|developpeu\w*(?! (?:bi|power ?bi|business intelligence|decisionnel))|d etudes? et (?:de )?developpement|appels? d offres|immobilier d entreprise)\b'
   # un mois + une année dans l'intitulé (« Mars 2027 ») : presque toujours un stage
   - '\b(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|january|february|march|april|june|july|august|september|october|november|december) 20\d\d\b'
   # hors Île-de-France écrit dans l'intitulé
