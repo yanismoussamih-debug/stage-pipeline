@@ -1,0 +1,70 @@
+name: Recherche CDI (profil)
+
+# Lancé à la main (bouton « Run workflow » ou API) avec le nom d'un profil de config/profils_cdi/.
+# Mêmes règles que le robot des stages : robots.txt respecté, 1 requête/s par domaine, identifiant honnête,
+# aucun anti-robot contourné, rien sur LinkedIn. Liste lisible dans le journal, tableau en artefact.
+on:
+  workflow_dispatch:
+    inputs:
+      profil:
+        description: "Profil (fichier config/profils_cdi/<profil>.yaml)"
+        required: true
+        default: "data_junior"
+
+concurrency:
+  group: cdi-${{ github.event.inputs.profil }}
+  cancel-in-progress: false
+
+jobs:
+  cdi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Dépendances
+        run: pip install -r requirements.txt
+
+      - name: Reprendre le cache HTTP du profil
+        uses: actions/cache/restore@v4
+        with:
+          path: data/cdi_state.sqlite
+          key: cdi-${{ github.event.inputs.profil }}-${{ github.run_id }}
+          restore-keys: cdi-${{ github.event.inputs.profil }}-
+
+      - name: Base publique job-board-data (copie du jour, usage non commercial)
+        run: |
+          git clone --depth 1 --quiet https://github.com/Feashliaa/job-board-data data/base_publique \
+            || echo "base publique indisponible : le passage continue sans elle"
+
+      - name: Recherche
+        env:
+          BUDGET_MIN: "85"
+          MAX_PAGES: "3500"
+        run: |
+          mkdir -p data out
+          timeout --signal=INT --kill-after=5m 105m python scripts/recherche_cdi.py --profil "config/profils_cdi/${{ github.event.inputs.profil }}.yaml" \
+            || echo "passage arrêté par la limite de temps"
+
+      - name: Garder le cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/cdi_state.sqlite
+          key: cdi-${{ github.event.inputs.profil }}-${{ github.run_id }}
+
+      - name: Tableau
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cdi-${{ github.event.inputs.profil }}-${{ github.run_number }}
+          path: |
+            data/cdi_*.xlsx
+            out/cdi_*.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,136 @@
+# Profil de recherche CDI : profil junior data / économie (anonymisé).
+# Lu par scripts/recherche_cdi.py. Les motifs sont des expressions régulières sur l'intitulé normalisé
+# (minuscules, sans accents, ponctuation -> espace : « Chargé(e) d'études » -> « charge e d etudes »).
+
+nom: Candidat A
+lieu: Île-de-France
+contrat: CDI
+experience_max_ans: 3        # 4 ans ou plus demandés : écarté ; 3 ans : gardé avec une pénalité
+publiee_depuis_jours: 60     # offres de la base publique vues depuis moins de 60 jours (WTTJ : mises à jour < 45 j)
+
+# Familles de postes, de la plus proche de son profil à la plus lointaine : note de départ sur 100.
+familles:
+  - nom: Data analyst
+    note: 72
+    motifs:
+      - '\bdata ?analy(?:st|ste|tics?)\w*'
+      - '\banalystes? (?:de |des )?(?:donnees|data)\b'
+      - '\banalystes? (?:bi|decisionnel\w*)\b'
+      - '\b(?:bi|business intelligence) analyst\w*'
+      - '\banalytics? analyst\w*'
+      - '\banalyste (?:data|statisti\w*)\b'
+      - '\b(?:insights?|reporting|performance|crm|marketing|growth|product|web|trafic|traffic|digital|commercial|sales|business|operations?|supply|finance|financial|risk|risques?|pricing|hr|rh|people) data analyst\w*'
+      - '\bstatistical analyst\b'
+  - nom: Chargé d'études statistiques / économiques
+    note: 70
+    motifs:
+      - '\bcharge\w*(?: e)? (?:d |de |des )?etudes? (?:statisti\w*|economi\w*|quanti\w*|data|actuari\w*|socio\w*|et (?:statisti\w*|analyses?))'
+      - '\bstatisticien\w*'
+      - '\beconom(?:iste|etre|etricien\w*|ist)\b'
+      - '\banalystes? economi\w*'
+      - '\beconomic (?:analyst|research)\w*'
+      - '\bcharge\w*(?: e)? de missions? (?:data|statisti\w*|economi\w*|observatoire|etudes?)\b'
+      - '\bcharge\w*(?: e)? d (?:analyses?|evaluation) (?:statisti\w*|economi\w*|des politiques)'
+      - '\bevaluation des politiques publiques\b'
+  - nom: Consultant BI / Power BI / reporting
+    note: 66
+    motifs:
+      - '\bconsultan\w* (?:junior )?(?:bi|business intelligence|power ?bi|decisionnel\w*|reporting|data ?viz\w*|dataviz)\b'
+      - '\b(?:developpeu\w*|developer|concepteur\w*) (?:bi|power ?bi|business intelligence|decisionnel\w*)\b'
+      - '\b(?:bi|power ?bi) (?:developer|consultant)\b'
+      - '\banalystes? (?:de )?(?:reporting|pilotage|kpi)\b'
+      - '\breporting analyst\w*'
+      - '\bcharge\w*(?: e)? (?:de |du )?(?:reporting|pilotage)\b'
+      - '\bcharge\w*(?: e)? d etudes? (?:et |& )?reporting\b'
+      - '\banalystes? (?:de la )?performance\b'
+      - '\bperformance analyst\w*'
+  - nom: Consultant data junior
+    note: 62
+    motifs:
+      - '\bconsultan\w* (?:junior )?(?:en )?(?:data|analytics?)\b'
+      - '\bdata consultant\w*'
+      - '\bconsultan\w* (?:junior )?(?:data|analytics?) (?:analyst|&|et)\b'
+  - nom: Chargé d'études / analyste études
+    note: 60
+    motifs:
+      - '\bcharge\w*(?: e)? d etudes?\b'
+      - '\banalystes? (?:d )?etudes?\b'
+      - '\bmarket(?:ing)? research analyst\w*'
+      - '\binsights? analyst\w*'
+      - '\bconsumer insights?\b'
+  - nom: Business analyst
+    note: 60
+    motifs:
+      - '\bbusiness analy(?:st|ste)\w*'
+      - '\banalystes? business\b'
+  - nom: Pricing / revenue management / prévisions
+    note: 60
+    motifs:
+      - '\b(?:analystes? )?pricing(?: analyst\w*)?\b'
+      - '\brevenue manag\w*'
+      - '\byield manag\w*'
+      - '\bdemand planner\w*'
+      - '\b(?:analystes? )?(?:previsions?|forecast\w*)(?: analyst\w*)?\b'
+      - '\banalystes? (?:des )?ventes\b'
+      - '\bsales analyst\w*'
+  - nom: Analyste (opérations, marketing, CRM, finance)
+    note: 55
+    motifs:
+      - '\b(?:operations?|ops|marketing|crm|web|trafic|traffic|acquisition|growth|digital|commercial|supply chain|logisti\w*|planning|workforce|staffing|hr|rh|people) analyst\w*'
+      - '\banalystes? (?:operations?|operationnel\w*|marketing|crm|web|trafic|acquisition|digital|commercial\w*|supply chain|planning|rh|ressources humaines|sirh|achats?)\b'
+      - '\bcontrol\w* de gestion\b'
+      - '\bcontroleu\w* de gestion\b'
+      - '\bbusiness controller\b'
+  - nom: Data scientist / analytics engineer junior
+    note: 54
+    motifs:
+      - '\bdata scien\w*'
+      - '\banalytics engineer\w*'
+      - '\bdecision scien\w*'
+
+# Écarté quoi qu'il arrive (intitulé).
+exclure_intitule:
+  - '\bstages?\b|\bstagiaires?\b|\binterns?\b|\binternships?\b|\balternan\w*|\bapprenti\w*|\bapprentice\w*|\bwork ?study\b'
+  - '\bcdd\b|\bfreelance\b|\bfree lance\b|\bindependant\w*|\binterim\w*|\bv ?i ?e\b|\btemps partiel\b|\bpart time\b|\bmission courte\b|\bvacataire\b|\bconsultant externe\b|\bportage\b'
+  - '\bsenior\b|\bsr\b|\blead\b|\btech lead\b|\bmanagers?\b|\bhead\b|\bdirect(?:eur|rice|or)\w*|\bresponsables?\b|\bprincipal\b|\bstaff\b|\bexpert\w*|\bconfirme\w*|\bexperimente\w*|\barchitect\w*|\bchief\b|\bvp\b|\bpartner\b|\bassocie\b|\b[3-9] ?ans\b|\b[3-9]\+? ?years\b'
+  - '\bdata engineer\w*|\bml\b|\bmachine learning\b|\bdeep learning\b|\bcomputer vision\b|\bnlp\b|\bllm\w*|\bgen ?ai\b|\bmlops\b|\bdevops\b|\bdataops\b|\bsoftware\b|\bfull ?stack\b|\bback ?end\b|\bfront ?end\b|\bcloud\b'
+  - '\bsoc\b|\bcyber\w*|\bsecurite\b|\bsecurity\b|\bpentest\w*|\bsap\b|\bsalesforce\b|\bservicenow\b|\boracle\b|\bdynamics\b|\bd365\b|\berp\b|\bguidewire\b|\bmurex\b'
+  - '\bkyc\b|\baml\b|\blcb\b|\bconformite\b|\bcompliance\b|\bcredit analyst\w*|\banalystes? (?:de )?credit\b|\bactua(?:ir|ri)\w*|\btrad(?:er|ing)\b|\bquant\w*|\bequity research\b|\bm ?& ?a\b|\btransaction services\b|\bfund\b|\bfonds\b|\bportfolio\b|\binvestment\b'
+  - '\bfonctionnel\w*|\btesteu\w*|\bqa\b|\brecette\b|\bmoa\b|\bamoa\b|\bproduct owner\b|\bproduct manager\b|\bpo\b|\bscrum\b|\bchef de projet\b|\bproject manager\b'
+  - '\bsales (?:executive|manager|representative)\b|\baccount (?:executive|manager)\b|\bbusiness developer\b|\bbdr\b|\bsdr\b|\bvendeu\w*|\bconseill\w* (?:de vente|commercial)\b'
+  - '\bsoc analyst\b|\bfinancial analyst\b|\banalystes? financi\w*|\bfp ?& ?a\b|\bcomptab\w*|\baccount(?:ant|ing)\b|\baudit\w*|\bjuriste\b|\blegal\b|\btax\b|\bfiscal\w*'
+  - '\btemporary\b|\bmaternity\b|\bcongee? materni\w*|\bremplacement\b|\bworking student\b|\bwerkstudent\b|\bsummer\b|\bpart ?time\b'
+  - '\b(?:madrid|london|londres|casablanca|barcelon\w*|milan|berlin|munich|amsterdam|dublin|lisbo\w*|bruxelles|brussels|geneve|zurich|singapore|dubai|new york|lyon|lille|nantes|bordeaux|toulouse|marseille)\b'
+  - '\bclinical\b|\bclinique\b|\bbiostat\w*|\bpharmacovigilance\b|\bmedical\b|\bmedecin\b|\binfirmi\w*|\bsante publique\b'
+
+# « Contrôle de gestion » ou « chargé d'études » seuls attirent beaucoup d'offres hors profil :
+# gardés seulement si l'intitulé ne dit rien d'exclu ci-dessus.
+
+# Compétences de son CV : bonus quand l'offre les cite (texte de l'offre).
+competences:
+  power bi: 5
+  power query: 2
+  sql: 3
+  python: 3
+  '\br\b|rstudio': 2
+  stata: 3
+  excel: 2
+  econometr: 4
+  statisti: 3
+  'data ?viz|visualisation|tableaux? de bord|dashboard': 3
+  'reporting': 1
+bonus_competences_max: 15
+
+# Secteurs liés à son parcours (sport, Jeux olympiques, événementiel) ou à son master (économie, politiques publiques).
+secteurs:
+  - motif: '\b(?:sport\w*|football|foot|ligue|federation|club|stade|olymp\w*|jeux|paris 2024|evenement\w*|event\w*|billetterie|ticketing|spectacle|tourisme|hotel\w*|hospitality|media\w*|televis\w*|tv|divertissement|entertainment)\b'
+    bonus: 5
+    nom: sport / événementiel / médias
+  - motif: '\b(?:economie|economique|macro\w*|politiques? publiques?|observatoire|institut|insee|banque de france|ministere|collectivit\w*|union europeenne|ocde|oecd|think tank|recherche economique)\b'
+    bonus: 4
+    nom: économie / secteur public
+
+# Signes qu'un débutant est accepté : bonus.
+junior:
+  motif: '\b(?:junior|jr|debutant\w*|jeune diplome\w*|jeunes diplomes|graduate|entry level|sortie? d ecole|premiere experience|0 ?(?:a|-) ?[12] ans?|1 ?(?:a|-) ?[23] ans?|moins de 2 ans|less than 2 years|0 ?- ?2 years|1\+ years?|1 an d experience|stage (?:de fin d etudes )?(?:accepte|inclus|compris))\b'
+  bonus: 8
