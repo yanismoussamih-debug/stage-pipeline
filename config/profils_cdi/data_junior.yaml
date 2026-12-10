@@ -81,11 +81,12 @@ familles:
       - '\bcontrol\w* de gestion\b'
       - '\bcontroleu\w* de gestion\b'
       - '\bbusiness controller\b'
-  - nom: Data scientist / analytics engineer junior
-    note: 54
+  - nom: Data scientist junior
+    note: 56
+    # gardé seulement si l'intitulé dit junior / jeune diplômé, ou si l'employeur est public (statistique publique)
+    condition: junior_ou_public
     motifs:
       - '\bdata scien\w*'
-      - '\banalytics engineer\w*'
       - '\bdecision scien\w*'
 
 # Écarté quoi qu'il arrive (intitulé).
@@ -102,9 +103,20 @@ exclure_intitule:
   - '\btemporary\b|\bmaternity\b|\bcongee? materni\w*|\bremplacement\b|\bworking student\b|\bwerkstudent\b|\bsummer\b|\bpart ?time\b'
   - '\b(?:madrid|london|londres|casablanca|barcelon\w*|milan|berlin|munich|amsterdam|dublin|lisbo\w*|bruxelles|brussels|geneve|zurich|singapore|dubai|new york|lyon|lille|nantes|bordeaux|toulouse|marseille)\b'
   - '\bclinical\b|\bclinique\b|\bbiostat\w*|\bpharmacovigilance\b|\bmedical\b|\bmedecin\b|\binfirmi\w*|\bsante publique\b'
+  # fautes de frappe et variantes vues dans les intitulés (« intership », « intenrship », « en laternance »)
+  - '\bint[a-z]{0,4}sh?ips?\b|\w+ternance\b|\bingenieu\w*|\bux\b|\bui\b|\bdesigner\b|\brpa\b|\bjuridique\w*|\bchef\b|\bcheffe\b'
+  # « chargé d'études » du BTP et de l'ingénierie (prix, génie civil, HTB, CFO/CFA…) : rien à voir avec la data
+  - '\b(?:de prix|techniques?|genie civil|htb|ssi|cfo|cfa|thermique\w*|installation\w*|travaux|tp|vrd|methodes|preventionniste|psi|planification|postes|structures?|chantier|btp|batiment|electri\w*|hydraul\w*|acoustique|beton|metre)\b'
+  # business analyst informatique en finance de marché / paiements (ESN) : il faut le métier, pas pour un débutant data
+  - '\b(?:it business|business analyst it|front office|middle|back office|cash management|monetique|calypso|mifid|collateral|post trade|trade finance|interest rate|fixed income|equity|derivati\w*|tresorerie|progiciel|tagetik|oms|bdoc|rag|telecom|counterparty|market risk|credit risk|risques? de credit|capital markets?|finance de marche|deal processing|leasing|liquidites|moyens de paiement|paiements?|octroi|developer|d etudes? et (?:de )?developpement|relogement|developpeu\w*(?! (?:bi|power ?bi|business intelligence|decisionnel))|implementation|assurance collective|tenue de position|pnl|asset management)\b'
+  # un mois + une année dans l'intitulé (« Mars 2027 ») : presque toujours un stage
+  - '\b(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|january|february|march|april|june|july|august|september|october|november|december) 20\d\d\b'
 
-# « Contrôle de gestion » ou « chargé d'études » seuls attirent beaucoup d'offres hors profil :
-# gardés seulement si l'intitulé ne dit rien d'exclu ci-dessus.
+# Employeurs du BTP / de l'ingénierie : leurs « chargés d'études » sont des postes techniques.
+exclure_entreprise: '\b(?:vinci construction|eiffage|bouygues (?:batiment|construction|travaux)|spie|metiga|b hive|smef|colas|egis|setec|artelia|systra)\b'
+
+# Secteur public : souvent des postes de contractuel (CDD de 3 ans renouvelable, puis CDI) : signalé, pas écarté.
+public: '\b(?:ministere|commission de regulation|autorite|agence (?:nationale|francaise)|insee|banque de france|caisse des depots|cdc|sciences po|universite|cnrs|inserm|ademe|prefecture|ville de|region|departement|conseil (?:regional|departemental)|assemblee|senat|cour des comptes|plateforme des donnees de sante|haute autorite|france travail|urssaf|cnam|cpam|caf|hopital|ap hp|aphp)\b'
 
 # Compétences de son CV : bonus quand l'offre les cite (texte de l'offre).
 competences:

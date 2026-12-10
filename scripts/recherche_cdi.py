@@ -64,6 +64,7 @@ class Family:
     name: str
     base: int
     rx: re.Pattern
+    condition: str = ""
 
 
 @dataclass
@@ -78,23 +79,41 @@ class Profile:
     junior_bonus: int
     exp_max: int
     days: int
+    public: re.Pattern | None = None
+    exclude_company: re.Pattern | None = None
 
 
 def load_profile(path: Path) -> Profile:
     p = yaml.safe_load(path.read_text(encoding="utf-8"))
-    fams = [Family(f["nom"], int(f["note"]), re.compile("|".join(f"(?:{m})" for m in f["motifs"])))
-            for f in p["familles"]]
+    fams = [Family(f["nom"], int(f["note"]), re.compile("|".join(f"(?:{m})" for m in f["motifs"])),
+                   f.get("condition", "")) for f in p["familles"]]
     skills = [(k, re.compile(k if k.startswith("\\") or "|" in k else rf"\b{re.escape(k)}", re.I), int(v))
               for k, v in p.get("competences", {}).items()]
     sectors = [(s["nom"], re.compile(s["motif"]), int(s["bonus"])) for s in p.get("secteurs", [])]
     return Profile(p["nom"], fams, [re.compile(x) for x in p.get("exclure_intitule", [])], skills,
                    int(p.get("bonus_competences_max", 15)), sectors, re.compile(p["junior"]["motif"]),
-                   int(p["junior"]["bonus"]), int(p.get("experience_max_ans", 3)), int(p.get("publiee_depuis_jours", 60)))
+                   int(p["junior"]["bonus"]), int(p.get("experience_max_ans", 3)), int(p.get("publiee_depuis_jours", 60)),
+                   re.compile(p["public"]) if p.get("public") else None,
+                   re.compile(p["exclure_entreprise"]) if p.get("exclure_entreprise") else None)
 
 
 def family_of(prof: Profile, title: str) -> Family | None:
     t = LX.norm(title)
     return next((f for f in prof.families if f.rx.search(t)), None)
+
+
+def is_public(prof: Profile, company: str, title: str = "") -> bool:
+    return bool(prof.public and prof.public.search(LX.norm(f"{company} {title}")))
+
+
+def condition_fails(prof: Profile, fam: Family, title: str, company: str) -> str | None:
+    if prof.exclude_company and prof.exclude_company.search(LX.norm(company)):
+        return "employeur exclu par le profil (BTP / ingénierie) : sans « junior »"
+    if fam.condition == "junior_ou_public":
+        if prof.junior.search(LX.norm(title)) or is_public(prof, company, title):
+            return None
+        return f"{fam.name} sans « junior » dans l'intitulé"
+    return None
 
 
 def excluded(prof: Profile, title: str) -> str | None:
@@ -161,9 +180,9 @@ def wttj_candidates(prof: Profile, fetcher: Fetcher, stats: Counter) -> tuple[li
             fam = family_of(prof, title)
             if fam is None:
                 continue
-            why = excluded(prof, title)
+            why = excluded(prof, title) or condition_fails(prof, fam, title, company.replace("-", " "))
             if why:
-                stats[f"intitulé exclu ({why})"] += 1
+                stats[why if " sans " in why else f"intitulé exclu ({why})"] += 1
                 continue
             key = (company, slug)
             if key in seen:
@@ -171,8 +190,10 @@ def wttj_candidates(prof: Profile, fetcher: Fetcher, stats: Counter) -> tuple[li
             seen.add(key)
             if lang == "en":
                 url = url.replace("/en/companies/", "/fr/companies/", 1)
-            out.append(Cand(W.SOURCE, url, title.replace("-", " "), company.replace("-", " ").title(), city.title(),
-                            fam, extra={"lastmod": lastmod}))
+            shown = LX.norm(title)
+            shown = shown[:1].upper() + shown[1:]
+            name = re.sub(r"(?: \d+)+$", "", company.replace("-", " ")).title()
+            out.append(Cand(W.SOURCE, url, shown, name, city.title(), fam, extra={"lastmod": lastmod}))
     note = (f"plan du site WTTJ : {len(maps) - unread}/{len(maps)} fichiers lus, {total} offres, "
             f"{len(out)} intitulés du profil en Île-de-France (mis à jour depuis moins de {W.MAX_AGE_DAYS} jours)")
     return out, note
@@ -206,9 +227,9 @@ def base_candidates(prof: Profile, stats: Counter) -> tuple[list[Cand], str]:
             fam = family_of(prof, title)
             if fam is None:
                 continue
-            why = excluded(prof, title)
+            why = excluded(prof, title) or condition_fails(prof, fam, title, B.display_name(r))
             if why:
-                stats[f"intitulé exclu ({why})"] += 1
+                stats[why if " sans " in why else f"intitulé exclu ({why})"] += 1
                 continue
             seen = B.day_of(r.get("updated_at")) or B.day_of(r.get("first_seen"))
             if seen and seen < oldest:
@@ -320,6 +341,10 @@ def read_offer(c: Cand, fetcher: Fetcher) -> None:
     if over_budget():
         c.read = "non lue (temps de lecture écoulé)"
         return
+    from pipeline.fetch import host_of
+    if host_of(c.url) in fetcher.refused_hosts:  # site qui a refusé le robot : on n'insiste pas (non contourné)
+        c.read = "non lue (site qui refuse les robots)"
+        return
     html, posting = "", {}
     if c.ats == "workday" and "/wday/cxs/" not in c.url:
         o = RawOffer(source=c.source, title=c.title, url=c.url, location=c.location, ats="workday", detail_read=False)
@@ -383,7 +408,7 @@ def score(c: Cand, prof: Profile) -> None:
     if c.contract == "CDI":
         n += 3
         parts.append("CDI écrit +3")
-    elif c.contract in ("Non précisé", ""):
+    elif c.contract in ("Non précisé", "") and c.read == "lue":
         n -= 5
         parts.append("contrat non précisé -5")
     elif c.contract == "CDI ou CDD (à vérifier)":
@@ -391,6 +416,12 @@ def score(c: Cand, prof: Profile) -> None:
         parts.append("CDI ou CDD -3")
     c.note = max(0, min(100, n))
     c.why = " ; ".join(parts) + f" = {c.note}"
+    notes = []
+    if c.read != "lue":
+        notes.append("contrat et expérience à vérifier sur l'annonce (page non lisible par le robot)")
+    if is_public(prof, c.company, c.title):
+        notes.append("employeur public : souvent un poste de contractuel (CDD de 3 ans, puis CDI)")
+    c.extra["remarque"] = " ; ".join(notes)
 
 
 def reject_reason(c: Cand, prof: Profile) -> str:
@@ -493,7 +524,7 @@ def main() -> None:
             refused[why.split(" (")[0] if why.startswith("intitulé") else why] += 1
             continue
         if c.read != "lue":
-            c.contract = c.contract or "Non précisé (page non lue)"
+            c.contract = c.contract or "À vérifier"
         score(c, prof)
         kept.append(c)
     kept = dedupe(kept)
@@ -517,17 +548,17 @@ def main() -> None:
         "note": c.note, "pourquoi": c.why, "famille": c.family.name, "entreprise": c.company, "intitule": c.title,
         "contrat": c.contract, "experience_ans": c.exp_years, "experience_phrase": c.exp_phrase, "lieu": c.location,
         "publiee": c.published.isoformat() if c.published else None, "source": c.source, "lien": c.url,
-        "lue": c.read} for c in kept], ensure_ascii=False, indent=1), encoding="utf-8")
+        "lue": c.read, "remarque": c.extra.get("remarque", "")} for c in kept], ensure_ascii=False, indent=1), encoding="utf-8")
     write_xlsx(kept, ROOT / "data" / f"cdi_{slug}_{TODAY.isoformat()}.xlsx")
     minutes = (time.monotonic() - START) / 60
     print(f"TERMINÉ en {minutes:.0f} min : {len(kept)} offre(s) CDI retenue(s) pour {prof.name}", flush=True)
     print(f"=== OFFRES CDI POUR {prof.name.upper()} : {len(kept)} ===", flush=True)
-    print("NOTE | FAMILLE | CONTRAT | EXPÉRIENCE | ENTREPRISE | INTITULÉ | LIEU | PUBLIÉE | SOURCE | LIEN | POURQUOI")
+    print("NOTE | FAMILLE | CONTRAT | EXPÉRIENCE | ENTREPRISE | INTITULÉ | LIEU | PUBLIÉE | SOURCE | LIEN | POURQUOI | REMARQUE")
     for c in kept:
         exp = "" if c.exp_years is None else f"{c.exp_years} an(s)"
         print(" | ".join([str(c.note), clean(c.family.name), clean(c.contract), exp, clean(c.company), clean(c.title),
                           clean(c.location)[:60], c.published.isoformat() if c.published else "", c.source, c.url,
-                          clean(c.why)]), flush=True)
+                          clean(c.why), clean(c.extra.get("remarque"))]), flush=True)
     fetcher.close()
 
 
