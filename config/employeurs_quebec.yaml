@@ -1,0 +1,175 @@
+# Employeurs balayés pour la recherche de stage de Candidat B (Québec, été/automne 2027).
+# Même format que config/entreprises.yaml :
+#   site      page d'accueil officielle : discover y cherche la page carrière et le logiciel de recrutement
+#   careers   (optionnel) page carrière ou liste d'offres connue, testée en premier
+#   categorie l'une des catégories ci-dessous ; elle donne la note de base
+#   signal    (optionnel) note propre à l'employeur, prime sur la catégorie
+#   aliases   (optionnel) autres noms
+#   note      (optionnel) remarque reprise dans le rapport
+# Les lignes « # à vérifier » ont un domaine que je n'ai pas pu confirmer : discover tranchera.
+# Liste établie le 13/12/2026 à partir des stages publiés au Québec en 2026 (preuves dans l'onglet Cibles du tableau).
+
+categories:
+  Groupe français ou européen: 78
+  Aéro & défense: 74
+  Énergie & électrotechnique: 74
+  Ferroviaire & transport: 72
+  Fabrication industrielle: 70
+  Métallurgie & matériaux: 70
+  Agroalimentaire: 68
+  Papier & emballage: 68
+  Conseil & ingénierie: 66
+  Supply chain & distribution: 62
+
+entreprises:
+  # --- priorité 1 -------------------------------------------------------------------------------------------
+  Seqens:
+    categorie: Groupe français ou européen
+    site: https://www.seqens.com
+    careers: https://jobs.seqens.com/job/list-of-jobs.aspx
+    signal: 90
+    aliases: [Seqens Advanced Specialties, PCAS Canada]
+    note: "Employeur déjà connu du candidat ; site de Saint-Jean-sur-Richelieu. Mobilité interne à demander au tuteur."
+  Hitachi Energy:
+    categorie: Énergie & électrotechnique
+    site: https://www.hitachienergy.com
+    careers: https://www.hitachienergy.com/ca/fr/careers/open-jobs/details/JID3-213699
+    signal: 85
+    aliases: [Hitachi Énergie, ABB Power Grids]
+    note: "Programme été 2027 (Varennes, Saint-Laurent), 16 semaines. Une seule candidature par personne."
+  GE Vernova:
+    categorie: Énergie & électrotechnique
+    site: https://www.gevernova.com
+    careers: https://www.jobillico.com/fr/offre-d-emploi/ge-vernova/stagiaire-ingenierie-methodes-et-outillages/17307410
+    signal: 80
+    aliases: [GE Renewable Energy, GE Hydro, GE Vernova Hydro]
+  Alstom:
+    categorie: Groupe français ou européen
+    site: https://www.alstom.com
+    careers: https://jobsearch.alstom.com/
+    aliases: [Alstom Transport Canada]
+  Safran Landing Systems:
+    categorie: Groupe français ou européen
+    site: https://www.safran-group.com
+    careers: https://www.safran-group.com/fr/offres
+    aliases: [Safran Systèmes d'Atterrissage, Safran]
+  Mecachrome Canada:
+    categorie: Groupe français ou européen
+    site: https://www.mecachrome.com/en/site/canada/
+    aliases: [Mecachrome, Groupe Mecachrome]
+  Bombardier:
+    categorie: Aéro & défense
+    site: https://www.bombardier.com
+    careers: https://jobs.bombardier.com/
+    signal: 78
+
+  # --- priorité 2 -------------------------------------------------------------------------------------------
+  Airbus Canada:
+    categorie: Groupe français ou européen
+    site: https://www.airbus.com
+    aliases: [Airbus Atlantic Canada, Airbus Canada Limited Partnership, A220]
+  CAE:
+    categorie: Aéro & défense
+    site: https://www.cae.com
+    note: "Vérification de sécurité de 12 à 16 semaines minimum pour un titulaire de permis."
+  Héroux-Devtek:
+    categorie: Aéro & défense
+    site: https://www.herouxdevtek.com          # à vérifier
+    aliases: [Heroux Devtek, Héroux Devtek]
+  Chantier Davie:
+    categorie: Fabrication industrielle
+    site: https://www.davie.ca                  # à vérifier
+    careers: https://www.jobillico.com/en/job-offer/chantier-davie-canada-inc-mmxwau/candidature-spontanee/17221687
+    aliases: [Davie, Chantier Davie Canada]
+  MDA Space:
+    categorie: Aéro & défense
+    site: https://mda.space
+    aliases: [MDA]
+  Hitachi Rail:
+    categorie: Ferroviaire & transport
+    site: https://www.hitachirail.com           # à vérifier
+  Prevost:
+    categorie: Fabrication industrielle
+    site: https://www.prevostcar.com            # à vérifier
+    careers: https://prevostjob.com             # à vérifier
+    aliases: [Prevost Car, Groupe Volvo Canada]
+  Metaltech-Omega:
+    categorie: Fabrication industrielle
+    careers: https://www.workopolis.com/jobsearch/viewjob/Q-SFk506hK98eGrs8iQWhv9EclFzZ5VNNReykiJnJihdSycbmlWTA4b508VLr5RW
+    note: "Site officiel à trouver."
+  Groupe Canam:
+    categorie: Métallurgie & matériaux
+    careers: https://www.jobillico.com/fr/employeurs/groupe-canam-/voir-liste-emplois
+    aliases: [Canam]
+  Cascades:
+    categorie: Papier & emballage
+    site: https://www.cascades.com              # à vérifier
+  Kruger:
+    categorie: Papier & emballage
+    site: https://www.kruger.com
+    careers: https://www.workopolis.com/jobsearch/viewjob/Wzv3kPLd6u9POSEfjPFlrrJOeov5RbBzwi3IKYjGxa0LqTK6RHS5DFnsMAwWOaAV
+    aliases: [Kruger Emballages, Kruger Packaging, Produits Kruger]
+  Emballages Mitchel-Lincoln:
+    categorie: Papier & emballage
+    careers: https://www.jobillico.com/fr/offre-d-emploi/emballages-mitchel-lincoln-ltee/stagiaire-en-maintenance-fiabilite-et-maintenance-preventive/17406321
+    signal: 80
+    aliases: [Mitchel-Lincoln, Mitchel Lincoln]
+  Agropur:
+    categorie: Agroalimentaire
+    site: https://www.agropur.com               # à vérifier
+  Saputo:
+    categorie: Agroalimentaire
+    site: https://www.saputo.com                # à vérifier
+    note: "Programme été 2027 du 10 mai au 13 août 2027."
+  Vegpro International:
+    categorie: Agroalimentaire
+    note: "Site officiel à trouver ; offres vues sur SimplyHired (fiabilité/maintenance, amélioration continue)."
+  Alcoa:
+    categorie: Métallurgie & matériaux
+    site: https://www.alcoa.com                 # à vérifier
+    aliases: [Aluminerie de Deschambault, Aluminerie de Bécancour, ABI]
+  Rio Tinto:
+    categorie: Métallurgie & matériaux
+    site: https://www.riotinto.com
+  ArcelorMittal:
+    categorie: Métallurgie & matériaux
+    site: https://corporate.arcelormittal.com   # à vérifier
+    aliases: [ArcelorMittal Produits longs Canada, ArcelorMittal Montréal]
+  L'Oréal Canada:
+    categorie: Groupe français ou européen
+    site: https://www.loreal.com                # à vérifier
+    aliases: [L'Oreal Canada]
+  Expleo Canada:
+    categorie: Conseil & ingénierie
+    site: https://expleo.com                    # à vérifier
+    careers: https://external-northamerica-expleo.icims.com/jobs/search?pr=0
+    aliases: [Expleo Group Canada, Expleo]
+  Laporte:
+    categorie: Conseil & ingénierie
+    careers: https://job-boards.greenhouse.io/laportefr
+    aliases: [Laporte L.E.C., LAPORTE]
+  Proaction International:
+    categorie: Conseil & ingénierie
+    site: https://proactioninternational.com
+    careers: https://proactioninternational.com/en/careers/
+
+  # --- priorité 3 -------------------------------------------------------------------------------------------
+  Sia Partners:
+    categorie: Conseil & ingénierie
+    site: https://www.sia-partners.com
+    aliases: [Sia, Sia Partenaires]
+  SYSTRA Canada:
+    categorie: Conseil & ingénierie
+    site: https://www.systra.com
+    careers: https://careers-systra.icims.com/jobs/search
+    aliases: [SYSTRA]
+  McKesson Canada:
+    categorie: Supply chain & distribution
+    site: https://www.mckesson.ca               # à vérifier
+  Nestlé Canada:
+    categorie: Supply chain & distribution
+    site: https://www.nestle.ca                 # à vérifier
+    aliases: [Nespresso, Nestlé]
+  ABB:
+    categorie: Énergie & électrotechnique
+    site: https://www.abb.com

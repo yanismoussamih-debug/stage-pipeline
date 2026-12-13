@@ -1,0 +1,121 @@
+# Profil de recherche STAGE : élève ingénieur (anonymisé).
+#
+# Lu par scripts/recherche_stage_quebec.py (à créer : voir BRIEF_CLAUDE_CODE.md).
+# Les motifs sont des expressions régulières sur l'intitulé normalisé, comme dans data_junior.yaml
+# (minuscules, sans accents, ponctuation -> espace : « Stagiaire – Méthodes & outillages » -> « stagiaire methodes outillages »).
+
+nom: Candidat B
+type_contrat: stage
+debut_souhaite: "2027-07-01"
+duree_semaines: [12, 16]          # 1er juillet -> fin sept. / fin oct. 2027
+publiee_depuis_jours: 120         # les stages d'été sont publiés de septembre à mars
+
+# ---------------------------------------------------------------------------------------------------------------
+# 1. C'est bien un stage (intitulé OU texte de l'offre)
+# ---------------------------------------------------------------------------------------------------------------
+stage:
+  inclure: '\bstag(?:e|es|iaire|iaires)\b|\bintern(?:s|ship|ships)?\b|\bco ?op\b|\betudiant\w* (?:en )?(?:genie|ingenierie)\b|\bengineering student\b|\bstudent (?:engineer|intern)\b'
+  # dans le texte de l'annonce, « stage » seul est souvent l'anglais (« at the design stage ») : il faut un contexte
+  inclure_texte: '\bstagiaires?\b|\b(?:ce|le|du|un|votre|ton|notre|au|de|cet|offre de|duree du) stages?\b|\bstages? (?:d ete|d automne|remunere|de \d+|en (?:entreprise|genie|ingenierie))\b|\bintern(?:s|ship|ships)?\b|\bco ?op\b|\bwork term\b|\betudiant\w* (?:en )?(?:genie|ingenierie)\b|\bengineering student\b|\bstudent (?:engineer|intern)\b'
+  # emplois et contrats qui ne sont pas des stages
+  exclure_intitule: '\bpermanent\b|\bcdi\b|\bv ?i ?e\b|\bnouveau(?:x)? (?:diplome|gradue)\w*\b|\bnew grad\w*\b|\bgraduate program\w*\b|\bsenior\b|\bmanager\b|\bdirect(?:eur|rice|or)\b|\bresponsable\b|\bmanoeuvres?\b'   # manœuvre : « coop » y est la coopérative, pas un stage
+
+# ---------------------------------------------------------------------------------------------------------------
+# 2. Lieu : Québec d'abord ; ailleurs au Canada seulement si le français est exigé
+# ---------------------------------------------------------------------------------------------------------------
+lieu:
+  quebec: '\b(?:qc|quebec|montreal|laval|longueuil|brossard|saint laurent|st laurent|dorval|mirabel|varennes|saint bruno|st bruno|boucherville|levis|sherbrooke|drummondville|trois rivieres|becancour|deschambault|saguenay|jonquiere|alma|sorel tracy|la pocatiere|sainte claire|saint jean sur richelieu|granby|bromont|valcourt|saint hyacinthe|lasalle|sainte anne de bellevue|pointe claire|saint georges|saint gedeon de beauce|baie comeau|sept iles|rimouski|gatineau|terrebonne|blainville|saint eustache|saint jerome|contrecoeur|joliette|victoriaville|rouyn noranda|val d or)\b'
+  # hors Québec : gardé seulement si le texte exige le français (signalé « hors Québec, FR requis »)
+  canada_hors_quebec: '\b(?:on|ontario|toronto|ottawa|mississauga|markham|kingston|nb|new brunswick|nouveau brunswick|moncton|dieppe|edmundston|bc|vancouver|ab|alberta|calgary|edmonton|mb|manitoba|winnipeg|ns|halifax|sk|saskatoon)\b'
+  francais_exige: '\b(?:francais (?:requis|exige|obligatoire|courant)|maitrise du francais|bilingue|bilingual|fluent in french|french (?:is )?(?:required|mandatory)|excellent(?:e)? (?:maitrise|communication)\w* (?:en|in) (?:francais|french))\b'
+
+# ---------------------------------------------------------------------------------------------------------------
+# 3. Session (titre puis texte). Le créneau de Candidat B chevauche l'été et l'automne québécois : tout est à négocier.
+# ---------------------------------------------------------------------------------------------------------------
+session:
+  ete_2027: '\b(?:ete|summer) 2027\b|\b2027 summer\b|\bmai (?:a|au) aout 2027\b|\bmay (?:to|-) aug\w* 2027\b'
+  automne_2027: '\b(?:automne|fall|autumn) 2027\b|\bseptembre (?:a|au) decembre 2027\b'
+  hiver_2027: '\b(?:hiver|winter) 2027\b|\bjanvier (?:a|au) avril 2027\b|\b(?:a partir de|debut(?:ant)?(?: en| le)?|des|starting(?: in)?|start(?:ing)? date(?: of)?)\s*(?:\d{1,2} )?(?:janvier|january) 2027\b|\b(?:janvier|january) 2027$|\b(?:janvier|january)(?: a| au| to)? (?:avril|april) 2027\b|\b(?:hiver|winter) (?:semester|term|session)(?: 2027)?\b|\bsession d hiver\b'      # janv.-avril (aussi en anglais, ou « Winter term » sans année), ou début écrit en janvier 2027 : exclu
+  perime: '\b(?:ete|summer|automne|fall|hiver|winter) 202[0-6]\b|\b(?:ete|summer|automne|fall|hiver|winter)(?: \w+){0,3} 2028\b'   # sessions passées, ou 2028 (après le créneau) : exclu
+  # aucune session écrite : gardé, statut « session à confirmer »
+
+# ---------------------------------------------------------------------------------------------------------------
+# 4. Éligibilité d'un étudiant français (permis Stage coop international, EIC)
+# ---------------------------------------------------------------------------------------------------------------
+eligibilite:
+  # exclu : réservé aux étudiants d'établissements canadiens / québécois, ou aux citoyens
+  exclure_texte: '\buniversite canadienne\b|\bcanadian (?:university|post secondary|institution)\b|\benrolled (?:at|in) a canadian\b|\betablissement (?:d enseignement )?(?:quebecois|du quebec|canadien)\b|\bcitoyen\w* canadien\w*\b|\bcanadian citizen\w*\b|\bresident\w* permanent\w*\b|\bpermanent resident\w*\b'
+  # gardé mais signalé : vérification de sécurité longue (12 à 16 semaines chez CAE)
+  signaler_securite: '\bmarchandises controlees\b|\bcontrolled goods\b|\bcote de securite\b|\bsecurity clearance\b|\bverification de securite\b'
+  # gardé, signalé « permis Stage coop nécessaire »
+  signaler_permis: '\bautorise\w* a travailler au canada\b|\beligible to work in canada\b|\blegally (?:entitled|authorized) to work in canada\b|\bpermis de travail\b|\bwork permit\b'
+
+# Employeurs connus pour exiger une université canadienne : exclus d'office.
+exclure_entreprise: '\b(?:pratt (?:and |& )?whitney canada|p ?& ?wc)\b'
+
+# ---------------------------------------------------------------------------------------------------------------
+# 5. Familles de stages : note de départ sur 100 (adéquation au CV)
+# ---------------------------------------------------------------------------------------------------------------
+familles:
+  - nom: Maintenance & fiabilité
+    note: 88
+    motifs:
+      - '\bmaintenance\b|\bfiabilit\w*|\breliability\b|\bgmao\b|\bcmms\b|\beam\b|\bplant engineering\b|\bingenierie d usine\b|\bentretien\b'
+  - nom: Méthodes & industrialisation
+    note: 85
+    motifs:
+      - '\bmethodes?\b|\bmethods\b|\bindustriali\w*|\bmanufacturing engineer\w*|\bgenie de la fabrication\b|\bingenierie (?:de )?(?:fabrication|manufacturiere|de production)\b|\bgenie manufacturier\b|\bprocess planner\b|\boutillage\w*|\btooling\b|\businage\b|\bmachining\b|\bcnc\b|\bcn\b'
+  - nom: Amélioration continue & process
+    note: 80
+    motifs:
+      - '\bamelioration continue\b|\bcontinuous improvement\b|\blean\b|\bexcellence operationnelle\b|\boperational excellence\b|\bopex\b|\bgenie industriel\b|\bindustrial engineer\w*|\bprocedes?\b|\bprocess(?:es)? engineer\w*|\bproduction\b|\bsupervision de production\b|\bcapacite\b|\bqualite\b|\bquality\b'
+  - nom: Bureau d'études
+    note: 74
+    motifs:
+      - '\bconception\b|\bconcepteur\w*|\bdesign\w* (?:engineer|intern)\b|\bmechanical design\b|\bgenie mecanique\b|\bmechanical engineer\w*|\bdessin\w*|\bcatia\b|\bexpert\w* produit\b|\bproduct (?:development|engineering)\b'
+  - nom: Supply chain & logistique
+    note: 68
+    motifs:
+      - '\bsupply chain\b|\bchaine d approvisionnement\b|\bapprovisionnement\w*|\bprocurement\b|\bachats?\b|\blogisti\w*|\binventaire\b|\binventory\b|\bplanification\b|\bplanning\b|\bmateriel\b|\bmaterial\w*'
+  - nom: Data / IA & SI industriels
+    note: 66
+    motifs:
+      - '\bdata\b|\bdonnees\b|\banalyst\w*|\banalyste\w*|\bbi\b|\bpower ?bi\b|\btableaux? de bord\b|\bdashboard\w*|\berp\b|\bsap\b|\bplm\b|\bmes\b|\bti ?/? ?to\b|\bit ?/? ?ot\b|\bindustrie 4 0\b|\bdigital\w*|\bnumerique\b|\b(?:ia|ai)\b'
+  - nom: Conseil
+    note: 62
+    motifs:
+      - '\bconsultant\w*|\bconseil\b|\bconsulting\b|\bgenie conseil\b'
+
+# Exclu quoi qu'il arrive (intitulé) : métiers hors cible
+exclure_intitule:
+  - '\b(?:software|logiciel|developpeu\w*|developer|full ?stack|front ?end|back ?end|devops|firmware|embarque\w*|embedded|cyber\w*|securite informatique|reseau\w*|network\w*)\b'
+  - '\b(?:comptab\w*|accounting|finance|financ\w*|audit\w*|tax|fiscal\w*|actuar\w*|tresorerie|paie|payroll|bank\w*|banque|bancaire|invest\w*)\b'
+  - '\b(?:ressources humaines|rh|human resources|talent\w*|recrutement|marketing|communication\w*|ventes|sales|juridique|legal|droit)\b'
+  - '\b(?:genie civil|civil engineer\w*|structure\w*|geotechni\w*|batiment|architect\w*|electrique|electrical|electroni\w*|hvdc|rf|chimiste|chemist|biolog\w*|pharmaci\w*|laboratoire|lab technician)\b'
+  - '\b(?:machiniste|soudeu\w*|assembleu\w*|operateu\w*|journalier\w*|cariste|electromecanicien\w*|mecanicien\w*|technicien\w*)\b'   # postes d'exécution, pas des stages ingénieur
+
+# Compétences du CV : bonus quand l'offre les cite (texte)
+competences:
+  'sap|sap pm': 5
+  'gmao|cmms|maximo': 5
+  '\b5s\b|kaizen|smed|kanban|lean': 4
+  'catia|3dexperience|3d experience': 4
+  'commande numerique|\bcnc\b|\bcn\b|usinage|machining|gamme': 4
+  'amdec|pfmea|fmea|analyse de defaillance|root cause|causes? racines?': 3
+  'vibratoire|vibration': 3
+  'pieces de rechange|spare parts|inventaire de pieces': 3
+  'power ?bi|tableaux? de bord|dashboard|excel|vba': 2
+  'rdm|resistance des materiaux|ansys': 2
+bonus_competences_max: 15
+
+# Bonus de contexte
+bonus:
+  - motif: '\b(?:alstom|safran|airbus|mecachrome|expleo|l oreal|seqens|sia partners|systra|danone|lactalis|air liquide|thales)\b'
+    points: 5
+    nom: groupe français ou européen (habitué aux stagiaires de France)
+  - motif: '\b(?:dates? flexibles?|flexible dates?|date de debut flexible|a discuter|to be discussed|des que possible)\b'
+    points: 5
+    nom: dates négociables
+  - motif: '\b(?:stagiaires? internationa\w*|international (?:students?|interns?)|stage coop international|eic|experience internationale canada)\b'
+    points: 8
+    nom: ouvert aux étudiants internationaux
