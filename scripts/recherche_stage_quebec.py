@@ -456,6 +456,17 @@ SITES_OFFRES = {
     "Workopolis": {"hosts": ("www.workopolis.com", "workopolis.com"), "conditions": None,
                    "releve": "page d'accueil, robots.txt et conditions d'utilisation derrière un défi anti-robot "
                              "Cloudflare (« Just a moment... », HTTP 403) : non contourné"},
+    "LinkedIn": {"hosts": ("www.linkedin.com", "linkedin.com", "ca.linkedin.com", "fr.linkedin.com"),
+                 "conditions": None, "sans_requete": True,
+                 "releve": "robots.txt : « User-agent: * / Disallow: / » (« If you would like to crawl LinkedIn, please "
+                           "email whitelist-crawl@linkedin.com to apply for white listing ») ; le brief l'exclut aussi : "
+                           "jamais lu par le robot, recherches LinkedIn à ouvrir toi-même plus bas"},
+    "HelloWork": {"hosts": ("www.hellowork.com", "hellowork.com"), "conditions": None, "sans_requete": True,
+                  "releve": "conditions d'utilisation (hellowork-group.com/fr/legal/cgu-hellowork, version du "
+                            "27/03/2025), art. 9.2 : « l'utilisation de systèmes automatisés ou de logiciels pour "
+                            "extraire des données du Site […] à quelques fins que ce soit, commerciales ou non, est "
+                            "strictement interdite » ; robots.txt interdit aussi ses pages de recherche ; site surtout "
+                            "tourné vers la France : à consulter toi-même"},
 }
 JAMAIS = ("linkedin.", "indeed.")  # jamais lus, même si une adresse y mène
 ANNONCE = re.compile(r"/details?/|/job/|/jobs/\d|offre-d-emploi/|/job-offer/|viewjob|/jobposting/|/posting/", re.I)
@@ -1164,6 +1175,18 @@ def clean(s) -> str:
     return re.sub(r"\s+", " ", str(s if s is not None else "")).strip()
 
 
+LINKEDIN_RECHERCHE = "https://www.linkedin.com/jobs/search/?keywords={q}&location={ou}"
+
+
+def liens_linkedin(prof: Profil) -> list[tuple[str, str]]:
+    """Recherches LinkedIn à ouvrir soi-même, connecté à son compte : « stagiaire » + chaque famille du profil, puis
+    les mots de stage du profil seuls, au Québec. Le script ne les ouvre jamais."""
+    tetes = [re.split(r"\s+[&/]\s+", f.nom)[0] for f in prof.familles]  # « Maintenance & fiabilité » -> « Maintenance »
+    mots = [f"stagiaire {t}" for t in tetes]
+    mots += [m for m in prof.recherches if m not in mots]
+    return [(m, LINKEDIN_RECHERCHE.format(q=quote(m), ou=quote("Québec, Canada"))) for m in mots]
+
+
 def write_outputs(rows: list[dict], exclues: list[Offre], bilans: list[Bilan], doublons, stem: Path, prof: Profil,
                   examinees: int, minutes: float, refus: list[tuple[str, str]]) -> None:
     from openpyxl import Workbook
@@ -1198,6 +1221,12 @@ def write_outputs(rows: list[dict], exclues: list[Offre], bilans: list[Bilan], d
     for o in exclues:
         ex.append([ILLEGAL_CHARACTERS_RE.sub("", clean(v)) for v in
                    (o.entreprise, o.titre, o.lieu, o.verdict.categorie, o.verdict.raison, o.source, o.url)])
+    li = wb.create_sheet("À chercher toi-même")
+    li.append(["Site", "Recherche", "Lien", "Pourquoi le robot n'y va pas"])
+    for q, url in liens_linkedin(prof):
+        li.append(["LinkedIn", q, url, "robots.txt l'interdit à tout robot ; à ouvrir connecté à ton compte"])
+    li.append(["HelloWork", "stage + Québec", "https://www.hellowork.com/fr-fr/",
+               "conditions d'utilisation : extraction automatisée interdite, liens profonds soumis à autorisation"])
     so = wb.create_sheet("Sources")
     so.append(["Source", "Statut", "Annonces collectées", "Examinées", "Gardées", "Exclues", "Comment"])
     for b in bilans:
@@ -1216,6 +1245,12 @@ def write_outputs(rows: list[dict], exclues: list[Offre], bilans: list[Bilan], d
     failed = [b for b in bilans if b.statut not in ("lu",)]
     md += ["", "## Sources en échec ou non utilisées", ""]
     md += [f"- **{b.source}** ({b.statut}) : {clean(b.comment)}" for b in failed] or ["Aucune."]
+    md += ["", "## LinkedIn et HelloWork : à consulter toi-même", "",
+           "Le robot n'y va pas (raisons ci-dessus). Recherches LinkedIn prêtes, à ouvrir connecté à ton compte :", ""]
+    md += [f"- [{q}]({url})" for q, url in liens_linkedin(prof)]
+    md += ["", "HelloWork : ses conditions n'autorisent un lien que vers sa page d'accueil "
+               "(https://www.hellowork.com/fr-fr/) ; y chercher « stage » avec le lieu « Québec ». La plupart des "
+               "offres publiées sur LinkedIn le sont aussi sur le site carrière de l'employeur, déjà lu ci-dessus."]
     total = Counter()
     for b in bilans:
         total.update(b.exclues)
