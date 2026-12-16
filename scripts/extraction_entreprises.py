@@ -29,6 +29,7 @@ Usage (depuis le dossier stage-pipeline) :
 from __future__ import annotations
 
 import json
+import queue
 import signal
 import threading
 import re
@@ -1062,11 +1063,53 @@ def main() -> None:
                   "non rouverts (revus chaque semaine)", flush=True)
         if retry:
             print(f"ÉTAPE navigateur : {len(retry)} site(s) maison relus avec Playwright", flush=True)
-            for n, e in enumerate(retry, 1):
-                if over_budget():
-                    print("  temps du passage écoulé : relecture navigateur arrêtée", flush=True)
+            # relecture dans un fil à part, avec son propre Chromium (Playwright est lié au fil qui l'a lancé) : un
+            # appel Playwright bloqué ne retient plus le passage (passage du 16/12 : bloqué 4 h 30 sur un site, puis
+            # tué sans tableau). Au-delà de la limite par site + 2 min, l'étape est abandonnée et le passage continue.
+            results: queue.Queue = queue.Queue()
+            quit_nav = threading.Event()
+
+            def nav_worker() -> None:
+                br = Browser(fetcher)
+                try:
+                    for e in retry:
+                        if quit_nav.is_set() or over_budget():
+                            break
+                        results.put(("début", e, None))
+                        try:
+                            res = one(e, br)
+                        except BaseException as exc:  # noqa: BLE001
+                            res = (e, [], "", f"{type(exc).__name__} : {exc}")
+                        results.put(("fin", e, res))
+                finally:
+                    results.put(("fini", None, None))
+                    try:
+                        br.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+
+            nav_wait = (SITE_CAP_S or 600) + 120
+            threading.Thread(target=nav_worker, name="navigateur", daemon=True).start()
+            current, n = None, 0
+            while True:
+                try:
+                    kind, e, res = results.get(timeout=nav_wait)
+                except queue.Empty:
+                    quit_nav.set()
+                    print(f"  navigateur bloqué plus de {nav_wait / 60:.0f} min sur {current.name if current else '?'} : "
+                          "relecture navigateur abandonnée pour ce passage", flush=True)
                     break
-                e2, offers, how, err = one(e, browser)
+                if kind == "fini":
+                    if n < len(retry) and over_budget():
+                        print("  temps du passage écoulé : relecture navigateur arrêtée", flush=True)
+                    break
+                if kind == "début":
+                    current = e
+                    if STOP.is_set():
+                        quit_nav.set()
+                    continue
+                n += 1
+                e2, offers, how, err = res
                 if offers:
                     nav_empty.pop(e.name, None)
                 elif not (err and "anti-robot" in err):
