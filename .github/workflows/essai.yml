@@ -1,0 +1,14 @@
+name: Essai de lecture
+on:
+  push:
+    branches: [essai-fiches]
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: python scripts/essai.py
