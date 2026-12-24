@@ -890,6 +890,18 @@ def start_columns(title: str, text: str) -> dict:
     return cols
 
 
+MISSIONS = re.compile(r"(?:vos|tes|les|nos)?\s*(?:principales\s+)?missions?\b|votre r[ôo]le|ton r[ôo]le|au quotidien|"
+                      r"what you.ll do|what you will do|your role|responsibilities|vous serez amen|vous participerez", re.I)
+
+
+def extrait(text: str, taille: int = 600) -> str:
+    """Le passage de l'annonce qui dit ce qu'on fait (missions), pour trier sans rouvrir chaque page."""
+    t = re.sub(r"\s+", " ", text or "").strip()
+    m = MISSIONS.search(t, min(200, len(t) // 4)) or MISSIONS.search(t)
+    start = m.start() if m else 0
+    return t[start:start + taille]
+
+
 def verdict(e: Employer, o: RawOffer) -> tuple[dict | None, str]:
     """(ligne de l'onglet Offres ciblées, ou None + motif)."""
     o.title = re.sub(r"^\s*(?:ajouter aux|supprimer des) favoris\s*:\s*", "", o.title or "", flags=re.I)
@@ -927,7 +939,8 @@ def verdict(e: Employer, o: RawOffer) -> tuple[dict | None, str]:
     signal = max(0, min(100, e.signal - (ADJACENT_MALUS if role == "Adjacent" else 0)))
     return {"entreprise": e.name, "categorie": e.categorie, "signal": signal, "role": role, "intitule": title,
             "lieu": lieu if lieu != "non indiqué" else "non indiqué (à vérifier)", "publiee": o.published, "lien": o.url,
-            "ats": o.ats or e.ats or "", "texte_lu": bool(text.strip()), "note": note or "", **cols}, ""
+            "ats": o.ats or e.ats or "", "texte_lu": bool(text.strip()), "note": note or "", "duree": dur,
+            "extrait": extrait(text), **cols}, ""
 
 
 def add_wttj(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverage: dict[str, dict], fetcher) -> None:
@@ -960,7 +973,8 @@ def add_wttj(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverag
         slug = re.sub(r"^(?:groupe|group|le-groupe)-", "", f["company_slug"])
         sq = re.sub(r"(?:-?\d+|-france|-fr|-group|-groupe)+$", "", slug).replace("-", "")
         e = keys.get(sq) or next((x for k, x in keys.items() if len(k) >= 5 and len(sq) >= 5
-                                  and (sq.startswith(k) or k.startswith(sq))), None)
+                                  # « rocher » n'est pas Roche : au moins 3 lettres d'écart (« sncfconnecttech »)
+                                  and abs(len(k) - len(sq)) >= 3 and (sq.startswith(k) or k.startswith(sq))), None)
         name = e.name if e else f["company_slug"].replace("-", " ").title()
         o = RawOffer(source=W.SOURCE, title=f["title"], url=f["url"], company=name, location=f["city"], ats="wttj",
                      job_id=f["url"].rsplit("/", 1)[-1][:80], detail_read=False)
@@ -1319,6 +1333,20 @@ def main() -> None:
                     enrich(o, fetcher, browser)
                 except Exception:  # noqa: BLE001 — page illisible : l'offre reste avec ce qu'on sait
                     pass
+
+        # pages d'offres non lues, par site et par raison : sans ça, 600 fiches Welcome to the Jungle sont restées sans
+        # texte ni date de début du 06/12 au 24/12 sans que rien ne le dise
+        missed: dict[tuple[str, str], int] = {}
+        for _, o in to_read:
+            if len(o.text or "") < 300:
+                why = o.extra.get("page") or ("texte trop court" if o.detail_read else "pas ouverte (temps écoulé)")
+                missed[(host_of(o.url), str(why)[:90])] = missed.get((host_of(o.url), str(why)[:90]), 0) + 1
+        if missed:
+            print(f"ÉTAPE fiches non lues : {sum(missed.values())}/{len(to_read)}", flush=True)
+            for (host, why), n in sorted(missed.items(), key=lambda kv: -kv[1])[:15]:
+                print(f"  {n} sur {host} : {why}", flush=True)
+        coverage["Fiches ouvertes"] = {"statut": "lu", "categorie": "Source", "annonces": len(to_read) - sum(missed.values()),
+                                       "comment": f"{sum(missed.values())} fiche(s) non lue(s) sur {len(to_read)}"}
 
         rows, everything, reasons = [], [], {}
         for e, o in uniq:

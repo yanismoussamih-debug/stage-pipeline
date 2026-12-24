@@ -130,6 +130,7 @@ MONTH = (r"janv\w*|f[ée]vr\w*|mars|avr\w*|mai|juin|juil\w*|ao[uû]t|sept\w*|oct
          r"|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec")
 START_KW = re.compile(
     rf"((?:date de )?d[ée]but|d[ée]marr\w*|commenc\w*|à partir d|a partir d|à compter d|d[èée]s (?:que possible|{MONTH}|le)"
+    rf"|p[ée]riode (?:souhait[ée]e|du stage|de stage)|dates? (?:souhait[ée]es?|du stage)|(?:à|a) pourvoir (?:en|d[èe]s|au|le)"
     rf"|start(?:ing|s)? (?:date|in|from|on|as)|start date|from (?:{MONTH})|beginning|prise de poste|disponibilit[ée]|asap"
     rf"|as soon as possible)", re.I)
 FLEX = re.compile(
