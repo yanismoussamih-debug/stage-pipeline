@@ -176,6 +176,9 @@ def role(title: str, categorie: str = "", names: list[str] | tuple = ()) -> tupl
     if categorie in FUND_CATS and re.search(r"\b(?:sustainab\w*|durab\w*|esg|impact|value creation|portfolio)\b", t):
         return "Adjacent", ""
     soft = SOFT_OFF.search(t)
+    # « Consultant AI Advisory – Data & AI » : du conseil dans une équipe data, pas un poste de data analyst
+    if soft and soft.group(0) in ("data", "it", "si", "informatique") and re.search(r"\b(?:advisory|consulting)\b", t):
+        return "Adjacent", ""
     if ADJ.search(t):
         return (None, f"hors cible ({soft.group(0)})") if soft else ("Adjacent", "")
     if soft:

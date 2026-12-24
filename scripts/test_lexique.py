@@ -36,6 +36,17 @@ CASES = [
     ("Intern | Competition Practice | Paris", "Cœur"),
     ("BALENCIAGA - Stagiaire Business Analysis – Mars 2027 (F/H)", "Cœur"),
     ("Intern Technology & Management Consulting (Value Engineering)", "Cœur"),
+    # mots cités par Yanis le 24/12
+    ("Strategy Intern", "Cœur"),
+    ("Stage Strategic Planning", "Cœur"),
+    ("Chargé de plan stratégique - Stage", "Cœur"),
+    ("Stage Business Analyst", "Cœur"),
+    ("Consultant stagiaire", "Adjacent"),
+    ("Consulting Intern", "Adjacent"),
+    ("Stage Conseil", "Adjacent"),
+    ("Stage Consultant en management", "Adjacent"),
+    ("STAGE - Project Management Officer H/F", "Adjacent"),
+    ("Consultant AI Advisory - Stage de fin d'études Paris - Theodo Data & AI", "Adjacent"),
     # rôles voisins, y compris stratégie appliquée à un thème
     ("Stage - Consultant Transformation Digitale", "Adjacent"),
     ("Chargé de projets RSE (F/H) en stage", "Adjacent"),

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import gzip
 import re
+import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
@@ -37,18 +38,32 @@ class Found:
     offers: list[dict] = field(default_factory=list)  # {url, lang, company_slug, title, city, lastmod}
 
 
-def download_gz(fetcher, url: str) -> bytes | None:
-    """Fichier .gz du plan du site : robots.txt et 1 requête/s par domaine respectés (verrou du Fetcher)."""
+WHY = {"motif": ""}  # raison du dernier échec, écrite dans le journal
+
+
+def download_gz(fetcher, url: str, pauses: tuple[int, ...] = (20, 60)) -> bytes | None:
+    """Fichier .gz du plan du site : robots.txt et 1 requête/s par domaine respectés (verrou du Fetcher). Panne ou
+    « ralentissez » : deux nouveaux essais espacés. Un refus net (401, 403, 404) n'est pas réessayé."""
     if not fetcher.allowed(url):
+        origin = "/".join(url.split("/")[:3])
+        WHY["motif"] = ("robots.txt injoignable, aucune copie récente" if origin in fetcher.robots_unreachable
+                        else "interdit par robots.txt")
         return None
     client = fetcher._client_for(url)
-    with fetcher.turn(url):
-        fetcher.network_requests += 1
-        try:
-            resp = client.get(url)
-        except Exception:  # noqa: BLE001 — réseau : on s'arrête sur ce fichier
-            return None
-    if resp.status_code != 200:
+    resp = None
+    for pause in (*pauses, None):
+        with fetcher.turn(url):
+            fetcher.network_requests += 1
+            try:
+                resp = client.get(url)
+                WHY["motif"] = f"HTTP {resp.status_code}"
+            except Exception as exc:  # noqa: BLE001 — réseau : nouvel essai, puis on s'arrête sur ce fichier
+                resp = None
+                WHY["motif"] = f"erreur réseau ({type(exc).__name__})"
+        if (resp is not None and resp.status_code not in (429, 500, 502, 503, 504)) or pause is None:
+            break
+        time.sleep(pause)
+    if resp is None or resp.status_code != 200:
         return None
     data = resp.content
     try:
@@ -69,7 +84,7 @@ def collect(fetcher, today: date | None = None) -> Found:
     today = today or date.today()
     raw = download_gz(fetcher, INDEX)
     if raw is None:
-        return Found("plan du site WTTJ illisible (refusé ou injoignable) : non contourné")
+        return Found(f"plan du site WTTJ illisible ({WHY['motif'] or 'refusé ou injoignable'}) : non contourné")
     text = raw.decode("utf-8", "ignore")
     maps = [u for u, _ in LOC.findall(text) if "job-listings" in u]
     if not maps:

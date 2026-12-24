@@ -47,6 +47,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import ref_lib as L  # noqa: E402
+import httpx  # noqa: E402
 import yaml  # noqa: E402
 from openpyxl import Workbook  # noqa: E402
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE  # noqa: E402
@@ -358,7 +359,12 @@ def save_cache(emps: list[Employer], cache: dict, now: set[str], skip: set[str])
 
 
 # --- politesse réseau : Workday espacé à 2 s, et un « 429 trop de requêtes » fait attendre tout le domaine ----------
-SLOW_DOMAINS = {"myworkdayjobs.com": 2.0, "myworkdaysite.com": 2.0}
+SLOW_DOMAINS = {"myworkdayjobs.com": 3.0, "myworkdaysite.com": 3.0}
+# Pauses après un 429, de plus en plus longues ; l'espacement double aussi. On ne laisse le domaine de côté que s'il
+# refuse encore après la dernière. Avant le 24/12, un seul 2e refus faisait perdre tous les employeurs Workday du
+# passage (3 lus sur une trentaine, contre 21 fin novembre).
+PAUSES_429 = (60, 120, 240, 420)
+SPACING_MAX = 12.0
 
 
 class PoliteFetcher(Fetcher):
@@ -390,30 +396,63 @@ class PoliteFetcher(Fetcher):
 
     throttled: set[str] = set()  # domaines qui répondent encore 429 après une pause : laissés pour ce passage
 
+    def _load_robots(self, origin: str):
+        """robots.txt injoignable aujourd'hui : dernière copie lue (30 jours au plus), comme le prévoit la RFC 9309
+        (§2.4) ; jamais de copie : l'hôte reste interdit pour ce passage."""
+        parser = super()._load_robots(origin)
+        if origin not in self.robots_unreachable:
+            return parser
+        old = self.state.cache_get(f"GET {origin}/robots.txt", timedelta(days=30))
+        if old is None:
+            return parser
+        self.robots_unreachable.discard(origin)
+        return _fetch.parse_robots(old.status, old.content_type, old.body)
+
     def _download(self, url: str, payload: dict | None = None) -> Page:
         key = domain_key(url)
-        if key in self.throttled:
-            return Page(url, url, 0, error="trop de requêtes (429) : domaine mis de côté pour ce passage")
-        page = super()._download(url, payload)
-        if page.status == 429 and key not in self.throttled:
+        slow = key in SLOW_DOMAINS
+        for pause in (*(PAUSES_429 if slow else (30,)), None):
+            if key in self.throttled:
+                return Page(url, url, 0, error="trop de requêtes (429) : domaine mis de côté pour ce passage")
+            page = self._once(url, payload)
+            if page.status != 429:
+                return page
+            if pause is None or STOP.is_set() or over_budget():
+                break
+            if slow:  # le site demande de ralentir : tout le domaine attend, puis repart plus lentement
+                SLOW_DOMAINS[key] = min(SPACING_MAX, SLOW_DOMAINS[key] * 1.5)
+                print(f"  {key} demande de ralentir (429) : pause de {pause} s, puis une requête toutes les "
+                      f"{SLOW_DOMAINS[key]:.0f} s", flush=True)
             with self._guard:
-                self._last_hit[key] = time.monotonic() + 30  # tout le domaine attend une fois
-            time.sleep(30)
-            page = super()._download(url, payload)
-            if page.status == 429:
-                # le site demande de ralentir et insiste : on arrête de le solliciter pour ce passage, au lieu
-                # d'attendre 90 s par requête en bloquant tous les employeurs du même domaine (Workday, passage #20)
-                with self._guard:
-                    if key not in self.throttled:
-                        self.throttled.add(key)
-                        print(f"  {key} répond « trop de requêtes » (429) même après une pause : domaine laissé de côté "
-                              "pour ce passage", flush=True)
+                self._last_hit[key] = time.monotonic() + pause
+            if getattr(SITE, "deadline", None) is not None:
+                SITE.deadline += pause + 5  # l'attente demandée par le site n'est pas comptée à l'employeur
+            STOP.wait(pause)
+        with self._guard:
+            if key not in self.throttled:
+                self.throttled.add(key)
+                print(f"  {key} refuse encore après toutes les pauses : domaine laissé de côté pour ce passage", flush=True)
         return page
+
+    def _once(self, url: str, payload: dict | None) -> Page:
+        """Une seule requête pour les domaines partagés (un 429 se règle par une vraie pause, pas par 3 essais serrés)."""
+        if domain_key(url) not in SLOW_DOMAINS:
+            return super()._download(url, payload)
+        with self.turn(url):
+            self.network_requests += 1
+            try:
+                client = self._client_for(url)
+                resp = client.get(url) if payload is None else client.post(url, json=payload, headers={"Accept": "application/json"})
+            except httpx.HTTPError as exc:
+                return Page(url, url, 0, error=f"erreur réseau ({type(exc).__name__})")
+        ctype = resp.headers.get("content-type", "").lower()
+        text = resp.text if any(t in ctype for t in _fetch.TEXT_TYPES) else ""
+        return Page(url, str(resp.url), resp.status_code, text, ctype)
 
 
 # --- collecte --------------------------------------------------------------------------------------------------------
 SELECTORS = load_selectors()
-workday.SEARCHES = ("stage", "stagiaire", "intern", "internship", "PFE", "trainee")
+workday.SEARCHES = ("stage", "stagiaire", "internship", "intern")  # moins de requêtes : Workday limite le débit
 workday.MAX_RESULTS = 400
 workday.idf_place = lambda _text: None  # Workday : n'ouvrir que les offres dont l'intitulé est dans le périmètre
 generic.MAX_DETAILS = 80  # plusieurs pages de liste : plus d'offres du périmètre à ouvrir
@@ -1026,7 +1065,8 @@ def main() -> None:
                 return e, [], "", "temps du passage écoulé (repris au prochain passage)"
             if (e.detection or "").startswith("détection pas encore faite"):
                 return e, [], "", "site carrière pas encore détecté (prochain passage)"
-            SITE.deadline = t0 + SITE_CAP_S if SITE_CAP_S else None
+            cap = SITE_CAP_S * (3 if (e.ats or "").lower() == "workday" else 1)  # Workday va moins vite
+            SITE.deadline = t0 + cap if cap else None
             SITE.partial = False
             try:
                 offers, how = collect_employer(e, fetcher, br)
@@ -1048,7 +1088,11 @@ def main() -> None:
                   flush=True)
 
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:  # 1 requête/s par domaine quel que soit le nombre de fils
-            futures = [pool.submit(one, e, None) for e in emps]
+            shared = [e for e in emps if (e.ats or "").lower() == "workday"]
+            futures = [pool.submit(one, e, None) for e in emps if e not in shared]
+            line = ThreadPoolExecutor(max_workers=1)  # Workday : une seule file pour tous ses employeurs
+            futures += [line.submit(one, e, None) for e in shared]
+            print(f"  {len(shared)} employeur(s) Workday lus l'un après l'autre, à part", flush=True)
             for n, fut in enumerate(as_completed(futures), 1):
                 e, offers, how, err = fut.result()
                 generic_like = (e.ats or "generic") in ("generic", "none") and e.name not in CUSTOM

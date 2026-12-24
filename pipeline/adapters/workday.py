@@ -72,6 +72,8 @@ def france_facet(data: dict) -> dict[str, list[str]]:
 def collect(ctx: Context, ident: str, site_url: str | None = None) -> list[RawOffer]:
     host, tenant, site = split_ident(ident)
     if not ctx.fetcher.allowed(f"https://{host}/{site}/"):
+        if f"https://{host}" in ctx.fetcher.robots_unreachable:  # pas une interdiction : le site n'a pas répondu
+            raise SourceError(f"robots.txt injoignable sur {host} (débit limité ou panne) : source non lue ce jour-là")
         raise SourceError(f"robots.txt de {host} interdit /{site}/ aux robots : source non collectée")
     api = f"https://{host}/wday/cxs/{tenant}/{site}"
     postings: dict[str, dict] = {}
