@@ -20,6 +20,9 @@ concurrency:
   group: extraction
   cancel-in-progress: false
 
+permissions:
+  contents: write  # pour écrire la branche « memoire »
+
 jobs:
   extraction:
     runs-on: ubuntu-latest
@@ -44,19 +47,15 @@ jobs:
           python scripts/test_signal_mbb.py
           python scripts/test_robustesse.py
 
-      - name: Reprendre le cache HTTP et la détection des sites carrières
+      - name: Reprendre le cache des pages
         uses: actions/cache/restore@v4
         with:
-          path: |
-            data/state.sqlite
-            data/entreprises_ats.yaml
-            data/entreprises_offres_vues.json
-            data/navigateur_vides.json
-            data/derniere_lecture.json.gz
-            data/wttj_dernier.json.gz
-            data/sante.json
+          path: data/state.sqlite
           key: etat-${{ github.run_id }}
           restore-keys: etat-
+
+      - name: Reprendre la mémoire (sites carrières connus, offres déjà vues, dernières bonnes lectures)
+        run: python scripts/memoire.py lire
 
       - name: Base publique job-board-data (copie du jour, usage non commercial)
         run: |
@@ -78,18 +77,16 @@ jobs:
         if: always()
         run: python scripts/sante.py || true
 
-      - name: Garder le cache pour le prochain passage (même si le passage a échoué)
-        if: always()
+      - name: Garder la mémoire (seulement si le passage est complet)
+        id: memoire
+        if: success()
+        run: python scripts/memoire.py garder
+
+      - name: Garder le cache des pages (seulement si le passage est complet)
+        if: steps.memoire.outputs.bon == 'oui'
         uses: actions/cache/save@v4
         with:
-          path: |
-            data/state.sqlite
-            data/entreprises_ats.yaml
-            data/entreprises_offres_vues.json
-            data/navigateur_vides.json
-            data/derniere_lecture.json.gz
-            data/wttj_dernier.json.gz
-            data/sante.json
+          path: data/state.sqlite
           key: etat-${{ github.run_id }}
 
       - name: Liste des offres retenues (lisible dans le journal)

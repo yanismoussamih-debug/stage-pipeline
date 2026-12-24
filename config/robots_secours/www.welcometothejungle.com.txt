@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /me/
+Disallow: /settings/
+Disallow: /users/
+Disallow: /*?*

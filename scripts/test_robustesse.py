@@ -76,5 +76,20 @@ for o in fiches:
     X.enrich(o, f)
 verifie("site qui refuse ses fiches : 5 demandes, pas 12, et la raison est écrite",
         vus["n"] == X.REFUS_MAX and "refuse le robot" in fiches[-1].extra["page"])
+
+import memoire as M  # noqa: E402
+verifie("passage annulé ou coupé : la mémoire n'est pas remplacée",
+        not M.assez_bon(None)[0] and not M.assez_bon({"etat": "PROBLÈME", "alertes": []})[0])
+verifie("91 entreprises lues au lieu de 259 : la mémoire n'est pas remplacée", not M.assez_bon({"employeurs_lus": 50})[0])
+verifie("passage normal : la mémoire est mise à jour", M.assez_bon({"employeurs_lus": 240})[0])
+verifie("historique perdu : une lecture trop basse est quand même vue",
+        any("entreprises lues" in a for a in S.juger({**base, "employeurs_lus": 50, "lus": []}, [])))
+
+W = "https://www.welcometothejungle.com"
+f.client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(301, headers={"location": str(r.url)})),
+                        follow_redirects=True)
+verifie("robots.txt en panne chez Welcome to the Jungle : ses règles connues restent appliquées",
+        f.allowed(W + "/sitemaps/index.xml.gz") and f.allowed(W + "/fr/companies/a/jobs/b")
+        and not f.allowed(W + "/fr/jobs?query=stage") and not f.allowed(W + "/me/profil"))
 print(f"{len(faux)} erreur(s)")
 raise SystemExit(bool(faux))

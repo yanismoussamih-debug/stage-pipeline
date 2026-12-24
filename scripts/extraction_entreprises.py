@@ -408,10 +408,14 @@ class PoliteFetcher(Fetcher):
         if origin not in self.robots_unreachable:
             return parser
         old = self.state.cache_get(f"GET {origin}/robots.txt", timedelta(days=30))
-        if old is None:
-            return parser
-        self.robots_unreachable.discard(origin)
-        return _fetch.parse_robots(old.status, old.content_type, old.body)
+        if old is not None:
+            self.robots_unreachable.discard(origin)
+            return _fetch.parse_robots(old.status, old.content_type, old.body)
+        copie = ROOT / "config" / "robots_secours" / f"{host_of(origin)}.txt"
+        if copie.exists():  # règles du site recopiées à la main (adresse robots.txt en panne chez lui) : appliquées telles quelles
+            self.robots_unreachable.discard(origin)
+            return _fetch.parse_robots(200, "text/plain", copie.read_text(encoding="utf-8"))
+        return parser
 
     def _download(self, url: str, payload: dict | None = None) -> Page:
         key = domain_key(url)

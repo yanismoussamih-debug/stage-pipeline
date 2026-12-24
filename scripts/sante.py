@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HIST = ROOT / "data" / "sante.json"
 SORTIE = ROOT / "out" / "sante.json"
+REFERENCE = json.loads((ROOT / "config" / "sante_reference.json").read_text(encoding="utf-8"))
 GARDE = 30  # passages gardés
 SEUILS = {"employeurs_lus": 0.9, "annonces": 0.8, "offres_retenues": 0.75, "wttj": 0.7, "base_publique": 0.7}
 NOMS = {"employeurs_lus": "entreprises lues", "annonces": "annonces lues", "offres_retenues": "offres retenues",
@@ -44,9 +45,11 @@ def juger(m: dict, hist: list[dict]) -> list[str]:
     alertes = []
     for cle, seuil in SEUILS.items():
         avant = [h[cle] for h in hist[-7:] if h.get(cle)]
+        if len(avant) < 3:  # historique perdu ou trop court : chiffres d'un jour normal, gardés dans config/
+            avant = [REFERENCE[cle]] * 3
         if m[cle] == 0:
             alertes.append(f"{NOMS[cle]} : 0 aujourd'hui")
-        elif len(avant) >= 3 and m[cle] < seuil * statistics.median(avant):
+        elif m[cle] < seuil * statistics.median(avant):
             alertes.append(f"{NOMS[cle]} : {m[cle]} aujourd'hui, {statistics.median(avant):.0f} d'habitude")
     if len(hist) >= 3:
         compte: dict[str, int] = {}
