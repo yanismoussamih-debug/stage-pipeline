@@ -38,7 +38,7 @@ import time
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -69,6 +69,7 @@ from pipeline.normalize import (cabinet_exclusion, classify_internship, classify
 from pipeline.state import State  # noqa: E402
 
 TODAY = date.today()
+NOW = datetime.now(timezone.utc).isoformat(timespec="minutes")
 ARGS = sys.argv[1:]
 TEST = "--test" in ARGS
 ONLY = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--only=")), None)
@@ -1377,9 +1378,12 @@ def main() -> None:
         FIRST_RUN = not seen
         for r in final:
             k = P.url_key(r["lien"])
-            r["vue_le"] = seen.get(k) or TODAY.isoformat()
+            # heure de la première vue (UTC) : le message du matin prend les 24 dernières heures, sans trou ni doublon
+            # quand il y a deux passages par jour ; les anciennes entrées n'ont que le jour
+            r["vue_a"] = seen.get(k) or NOW
+            r["vue_le"] = r["vue_a"][:10]
             if not (TEST or ONLY):
-                seen.setdefault(k, TODAY.isoformat())
+                seen.setdefault(k, NOW)
         if not (TEST or ONLY):
             SEEN.write_text(json.dumps(seen, ensure_ascii=False, indent=0), encoding="utf-8")
 

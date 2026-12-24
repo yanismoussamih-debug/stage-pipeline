@@ -2,10 +2,10 @@ name: Extraction des offres
 
 on:
   schedule:
-    # deux passages de nuit : GitHub démarre souvent avec 5 à 8 h de retard ; le second ne relit que ce qui a échoué
-    # au premier (les listes déjà lues sont gardées 10 h)
-    - cron: "17 22 * * *"
-    - cron: "47 2 * * *"
+    # deux passages par jour, à 12 h d'écart : GitHub les démarre souvent avec plusieurs heures de retard, donc le
+    # message du matin vérifie qu'un passage récent existe et le lance lui-même sinon
+    - cron: "17 0 * * *"
+    - cron: "47 12 * * *"
   workflow_dispatch: {}    # bouton « Run workflow » pour lancer à la main
   push:                    # et à chaque modification de la config ou du code
     branches: [main]

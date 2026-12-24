@@ -17,9 +17,10 @@ for r in offres:
         r.get("entreprise", ""), (r.get("intitule") or "")[:110], (r.get("lieu") or "")[:40], r.get("lien", ""))))
 
 # Fiches à trier : ce que dit l'annonce (missions, début, durée), pour les offres dont le début n'exclut pas février-avril
+print("FICHE | PREMIÈRE VUE (UTC) | DÉBUT FÉV–AVR | DÉBUT ÉCRIT | DURÉE | PUBLIÉE | ENTREPRISE | INTITULÉ | LIEN | EXTRAIT")
 fiches = [r for r in offres if r.get("depart") != "Non" and r.get("extrait")]
 print(f"=== FICHES : {len(fiches)} ===")
 for r in fiches:
     print("FICHE | " + " | ".join(str(x) for x in (
-        "oui" if r.get("vue_le") == today else "", r.get("depart", ""), r.get("debut_tel_quel") or "", r.get("duree") or "",
+        r.get("vue_a") or r.get("vue_le") or "", r.get("depart", ""), r.get("debut_tel_quel") or "", r.get("duree") or "",
         r.get("publiee") or "", r.get("entreprise", ""), (r.get("intitule") or "")[:110], r.get("lien", ""), r["extrait"])))
