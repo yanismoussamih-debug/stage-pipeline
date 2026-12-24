@@ -61,6 +61,7 @@ from pipeline.discover import Discoverer, Seed, find_signatures, load_seeds, nor
 from pipeline.fetch import DETAIL_MAX_AGE, Browser, Fetcher, Page, absolute, domain_key, host_of  # noqa: E402
 import base_publique as B  # noqa: E402
 import lexique as LX  # noqa: E402
+import reprise as R  # noqa: E402
 import wttj as W  # noqa: E402
 from pipeline.models import Firm  # noqa: E402
 from pipeline.normalize import (cabinet_exclusion, classify_internship, classify_scope, filters, find_term,  # noqa: E402
@@ -110,6 +111,9 @@ CACHE = ROOT / "data" / "entreprises_ats.yaml"
 SEEN = ROOT / "data" / "entreprises_offres_vues.json"
 NAV_EMPTY = ROOT / "data" / "navigateur_vides.json"  # sites maison restés vides au navigateur, et quand
 NAV_EMPTY_DAYS = 7
+NAV_STUCK_MAX = 6  # sites qui bloquent le navigateur : on les saute et on continue avec les autres
+LAST_GOOD = ROOT / "data" / "derniere_lecture.json.gz"
+WTTJ_LAST = ROOT / "data" / "wttj_dernier.json.gz"
 WORKERS = int(_os.environ.get("WORKERS") or 16)
 SUFFIX = "_test" if TEST or ONLY else ""
 OUT_XLSX = ROOT / "data" / f"offres_entreprises_{TODAY:%Y-%m-%d}{SUFFIX}.xlsx"
@@ -363,7 +367,7 @@ SLOW_DOMAINS = {"myworkdayjobs.com": 3.0, "myworkdaysite.com": 3.0}
 # Pauses après un 429, de plus en plus longues ; l'espacement double aussi. On ne laisse le domaine de côté que s'il
 # refuse encore après la dernière. Avant le 24/12, un seul 2e refus faisait perdre tous les employeurs Workday du
 # passage (3 lus sur une trentaine, contre 21 fin novembre).
-PAUSES_429 = (60, 120, 240, 420)
+PAUSES_429 = (60, 120, 240)
 SPACING_MAX = 12.0
 
 
@@ -935,8 +939,16 @@ def add_wttj(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverag
     except Exception as exc:  # noqa: BLE001 — WTTJ en panne n'arrête pas l'extraction
         found = W.Found(f"erreur {type(exc).__name__} : {exc}")
     print(f"  {found.note}", flush=True)
+    status = "lu" if found.offers else "non lu"
+    old = R.charger(WTTJ_LAST)
+    if found.offers and not (TEST or ONLY):
+        R.ecrire(WTTJ_LAST, {"jour": TODAY.isoformat(), "offres": found.offers})
+    elif not found.offers and R.recente(old, TODAY):
+        found.offers = old["offres"]
+        status = f"repris du {old['jour'][8:]}/{old['jour'][5:7]}"
+        print(f"  {len(found.offers)} offre(s) reprises de la dernière bonne lecture ({old['jour']})", flush=True)
     coverage["Welcome to the Jungle (plan du site)"] = {
-        "statut": "lu" if found.offers else "non lu", "categorie": "Source", "comment": found.note,
+        "statut": status, "categorie": "Source", "comment": found.note,
         "erreur": "" if found.offers else found.note, "annonces": len(found.offers), "site": W.INDEX}
     keys: dict[str, Employer] = {}
     for e in emps:
@@ -961,10 +973,42 @@ def add_wttj(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverag
     for name, n in mine.items():
         c = coverage.setdefault(name, {"statut": "non lu", "comment": "", "erreur": "", "annonces": 0})
         c["comment"] = (c.get("comment") or "") + f" + {n} via WTTJ"
-        if c.get("statut") != "lu":
+        if not have(c):
             c["statut"] = "WTTJ seul"
     print(f"  {sum(mine.values())} offre(s) d'employeurs de la liste, "
           f"{len(found.offers) - sum(mine.values())} chez {len(pseudo)} entreprise(s) hors liste", flush=True)
+
+
+def have(c: dict) -> bool:
+    """Employeur lu aujourd'hui, ou repris de sa dernière bonne lecture."""
+    return c.get("statut") == "lu" or str(c.get("statut")).startswith("repris")
+
+
+def carry_over(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverage: dict[str, dict]) -> None:
+    """Employeur non lu aujourd'hui : ses offres de la dernière bonne lecture (7 jours au plus) ; employeur lu : sa
+    lecture du jour devient la dernière bonne."""
+    last = R.charger(LAST_GOOD)
+    today = {}
+    for e, o in raw:
+        today.setdefault(e.name, []).append(o)
+    kept = []
+    for e in emps:
+        c = coverage.get(e.name) or {}
+        if c.get("statut") == "lu" and today.get(e.name):
+            last[e.name] = {"jour": TODAY.isoformat(), "offres": [R.vers_dict(o) for o in today[e.name]]}
+        elif (R.recente(last.get(e.name), TODAY) and not today.get(e.name)
+              # non lu, ou lu mais vide alors qu'il avait encore plusieurs annonces ces derniers jours (site en panne)
+              and (c.get("statut") == "non lu" or len(last[e.name]["offres"]) >= 5)):
+            day = last[e.name]["jour"]
+            back = [R.vers_offre(d, day) for d in last[e.name]["offres"]]
+            raw.extend((e, o) for o in back)
+            c.update({"statut": f"repris du {day[8:]}/{day[5:7]}", "annonces": len(back)})
+            kept.append(f"{e.name} ({day[8:]}/{day[5:7]})")
+    if not (TEST or ONLY):
+        R.ecrire(LAST_GOOD, {k: v for k, v in last.items() if R.recente(v, TODAY)})
+    if kept:
+        print(f"ÉTAPE reprise : {len(kept)} employeur(s) non lus aujourd'hui, repris de leur dernière bonne lecture : "
+              + ", ".join(kept[:30]), flush=True)
 
 
 def recent(day: str | None, days: int) -> bool:
@@ -1019,7 +1063,7 @@ def add_public_base(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], 
     for name, n in fallback.items():
         c = coverage.setdefault(name, {"statut": "non lu", "comment": "", "erreur": "", "annonces": 0})
         c["comment"] = (c.get("comment") or "") + f" + {n} via la base publique"
-        if c.get("statut") != "lu":
+        if not have(c):
             c["statut"] = "base publique seule"
     print(f"  {sum(fallback.values())} offre(s) pour {len(fallback)} employeur(s) de la liste non lus aujourd'hui, "
           f"{sum(1 for _ in raw if _[0].categorie == B.CATEGORIE)} chez {len(pseudo)} entreprise(s) hors liste ; "
@@ -1110,13 +1154,13 @@ def main() -> None:
             # relecture dans un fil à part, avec son propre Chromium (Playwright est lié au fil qui l'a lancé) : un
             # appel Playwright bloqué ne retient plus le passage (passage du 16/12 : bloqué 4 h 30 sur un site, puis
             # tué sans tableau). Au-delà de la limite par site + 2 min, l'étape est abandonnée et le passage continue.
-            results: queue.Queue = queue.Queue()
-            quit_nav = threading.Event()
+            nav_wait = (SITE_CAP_S or 600) + 120
+            todo_nav, n, stuck = list(retry), 0, 0
 
-            def nav_worker() -> None:
+            def nav_worker(sites: list[Employer], results: queue.Queue, quit_nav: threading.Event) -> None:
                 br = Browser(fetcher)
                 try:
-                    for e in retry:
+                    for e in sites:
                         if quit_nav.is_set() or over_budget():
                             break
                         results.put(("début", e, None))
@@ -1132,37 +1176,50 @@ def main() -> None:
                     except Exception:  # noqa: BLE001
                         pass
 
-            nav_wait = (SITE_CAP_S or 600) + 120
-            threading.Thread(target=nav_worker, name="navigateur", daemon=True).start()
-            current, n = None, 0
-            while True:
-                try:
-                    kind, e, res = results.get(timeout=nav_wait)
-                except queue.Empty:
-                    quit_nav.set()
-                    print(f"  navigateur bloqué plus de {nav_wait / 60:.0f} min sur {current.name if current else '?'} : "
-                          "relecture navigateur abandonnée pour ce passage", flush=True)
-                    break
-                if kind == "fini":
-                    if n < len(retry) and over_budget():
-                        print("  temps du passage écoulé : relecture navigateur arrêtée", flush=True)
-                    break
-                if kind == "début":
-                    current = e
-                    if STOP.is_set():
+            while todo_nav and not over_budget():
+                # un fil et un Chromium neufs après chaque blocage : du 20/12 au 24/12, Hermès bloqué faisait perdre
+                # chaque jour la relecture des 56 sites suivants
+                results: queue.Queue = queue.Queue()
+                quit_nav = threading.Event()
+                threading.Thread(target=nav_worker, args=(list(todo_nav), results, quit_nav), name="navigateur",
+                                 daemon=True).start()
+                current, blocked = None, False
+                while True:
+                    try:
+                        kind, e, res = results.get(timeout=nav_wait)
+                    except queue.Empty:
                         quit_nav.set()
-                    continue
-                n += 1
-                e2, offers, how, err = res
-                if offers:
-                    nav_empty.pop(e.name, None)
-                elif not (err and "anti-robot" in err):
-                    nav_empty[e.name] = TODAY.isoformat()
-                if offers or err is None:
-                    raw[:] = [(x, o) for x, o in raw if x is not e]
-                    record(e2, offers, how + " (navigateur)", err, n, len(retry))
-                else:
-                    print(f"  [{n}/{len(retry)}] {e.name} : toujours rien ({err})", flush=True)
+                        blocked = True
+                        break
+                    if kind == "fini":
+                        break
+                    if kind == "début":
+                        current = e
+                        if STOP.is_set():
+                            quit_nav.set()
+                        continue
+                    n += 1
+                    todo_nav = [x for x in todo_nav if x is not e]
+                    e2, offers, how, err = res
+                    if offers:
+                        nav_empty.pop(e.name, None)
+                    elif not (err and "anti-robot" in err):
+                        nav_empty[e.name] = TODAY.isoformat()
+                    if offers or err is None:
+                        raw[:] = [(x, o) for x, o in raw if x is not e]
+                        record(e2, offers, how + " (navigateur)", err, n, len(retry))
+                    else:
+                        print(f"  [{n}/{len(retry)}] {e.name} : toujours rien ({err})", flush=True)
+                if not blocked or current is None:
+                    break
+                stuck += 1
+                nav_empty[current.name] = TODAY.isoformat()  # revu dans une semaine
+                todo_nav = [x for x in todo_nav if x is not current]
+                print(f"  navigateur bloqué plus de {nav_wait / 60:.0f} min sur {current.name} : site sauté, "
+                      f"{len(todo_nav)} site(s) encore à relire", flush=True)
+                if stuck >= NAV_STUCK_MAX:
+                    print(f"  {stuck} blocages : relecture navigateur arrêtée pour ce passage", flush=True)
+                    break
         if not (TEST or ONLY):
             NAV_EMPTY.write_text(json.dumps(nav_empty, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
 
@@ -1187,6 +1244,7 @@ def main() -> None:
                     else:
                         print(f"  [{n}/{len(again)}] {e.name} : toujours non lu ({err[:150]})", flush=True)
 
+        carry_over(emps, raw, coverage)
         add_public_base(emps, raw, coverage)
         if not over_budget():
             add_wttj(emps, raw, coverage, fetcher)
@@ -1206,7 +1264,7 @@ def main() -> None:
         for c in coverage.values():
             if c.get("jobteaser"):
                 c["comment"] = (c.get("comment") or "") + f" + {c['jobteaser']} via JobTeaser"
-                if c.get("statut") != "lu":
+                if not have(c):
                     c["statut"] = "JobTeaser seul"
 
         print(f"ÉTAPE tri : {len(raw)} annonce(s)", flush=True)
@@ -1312,7 +1370,8 @@ def main() -> None:
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps({"offres": final, "couverture": coverage}, ensure_ascii=False, default=str, indent=1),
                         encoding="utf-8")
-    lus = sum(c.get("statut") in ("lu", "JobTeaser seul", "WTTJ seul", "base publique seule") for c in coverage.values())
+    lus = sum(c.get("statut") in ("lu", "JobTeaser seul", "WTTJ seul", "base publique seule")
+              or str(c.get("statut")).startswith("repris") for c in coverage.values())
     feb_apr = sum(r["depart"] == "Oui" for r in final)
     print(f"TERMINÉ en {(time.monotonic() - started) / 60:.0f} min : {lus}/{len(coverage)} employeurs lus, "
           f"{len(final)} offres ciblées dont {feb_apr} avec un début février–avril -> {OUT_XLSX.relative_to(ROOT)}",

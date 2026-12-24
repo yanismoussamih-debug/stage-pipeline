@@ -36,7 +36,7 @@ CASES = [
     ("Intern | Competition Practice | Paris", "Cœur"),
     ("BALENCIAGA - Stagiaire Business Analysis – Mars 2027 (F/H)", "Cœur"),
     ("Intern Technology & Management Consulting (Value Engineering)", "Cœur"),
-    # mots cités par Yanis le 24/12
+    # mots-clés demandés le 24/12
     ("Strategy Intern", "Cœur"),
     ("Stage Strategic Planning", "Cœur"),
     ("Chargé de plan stratégique - Stage", "Cœur"),

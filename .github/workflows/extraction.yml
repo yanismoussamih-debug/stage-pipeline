@@ -2,7 +2,10 @@ name: Extraction des offres
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # chaque jour vers 6 h 17 (heure de Paris en hiver)
+    # deux passages de nuit : GitHub démarre souvent avec 5 à 8 h de retard ; le second ne relit que ce qui a échoué
+    # au premier (les listes déjà lues sont gardées 10 h)
+    - cron: "17 22 * * *"
+    - cron: "47 2 * * *"
   workflow_dispatch: {}    # bouton « Run workflow » pour lancer à la main
   push:                    # et à chaque modification de la config ou du code
     branches: [main]
@@ -34,6 +37,13 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
+      - name: Tests (à chaque modification du code, avant de lancer le passage)
+        if: github.event_name == 'push'
+        run: |
+          python scripts/test_lexique.py
+          python scripts/test_signal_mbb.py
+          python scripts/test_robustesse.py
+
       - name: Reprendre le cache HTTP et la détection des sites carrières
         uses: actions/cache/restore@v4
         with:
@@ -42,6 +52,9 @@ jobs:
             data/entreprises_ats.yaml
             data/entreprises_offres_vues.json
             data/navigateur_vides.json
+            data/derniere_lecture.json.gz
+            data/wttj_dernier.json.gz
+            data/sante.json
           key: etat-${{ github.run_id }}
           restore-keys: etat-
 
@@ -61,6 +74,10 @@ jobs:
           mkdir -p data out logs
           timeout --signal=INT --kill-after=10m 290m python scripts/extraction_entreprises.py || echo "passage arrêté par la limite de temps"
 
+      - name: Contrôle de santé (compare à d'habitude, alerte dans le journal)
+        if: always()
+        run: python scripts/sante.py || true
+
       - name: Garder le cache pour le prochain passage (même si le passage a échoué)
         if: always()
         uses: actions/cache/save@v4
@@ -70,6 +87,9 @@ jobs:
             data/entreprises_ats.yaml
             data/entreprises_offres_vues.json
             data/navigateur_vides.json
+            data/derniere_lecture.json.gz
+            data/wttj_dernier.json.gz
+            data/sante.json
           key: etat-${{ github.run_id }}
 
       - name: Liste des offres retenues (lisible dans le journal)
