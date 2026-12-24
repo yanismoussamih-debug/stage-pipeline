@@ -67,5 +67,14 @@ f.client, f.min_interval = httpx.Client(transport=httpx.MockTransport(serveur)),
 f._robots["https://a.wd3.myworkdayjobs.com"] = None
 rep = [f.post_json("https://a.wd3.myworkdayjobs.com/jobs", {"i": i}).status for i in range(3)]
 verifie("« ralentissez » une fois : on attend et on continue", rep == [200, 200, 200] and not f.throttled)
+
+vus["n"] = 0
+f.client = httpx.Client(transport=httpx.MockTransport(lambda r: (vus.__setitem__("n", vus["n"] + 1), httpx.Response(403))[1]))
+f._robots["https://www.refus.fr"] = None
+fiches = [X.RawOffer(source="essai", title="Stage stratégie", url=f"https://www.refus.fr/o/{i}") for i in range(12)]
+for o in fiches:
+    X.enrich(o, f)
+verifie("site qui refuse ses fiches : 5 demandes, pas 12, et la raison est écrite",
+        vus["n"] == X.REFUS_MAX and "refuse le robot" in fiches[-1].extra["page"])
 print(f"{len(faux)} erreur(s)")
 raise SystemExit(bool(faux))

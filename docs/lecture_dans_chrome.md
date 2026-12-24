@@ -52,6 +52,11 @@ toutes les offres en une seule page.
 | Unibail-Rodamco-Westfield | urw.wd3.myworkdayjobs.com/urw_career_site |
 | Valeo | valeo.wd3.myworkdayjobs.com/valeo_jobs |
 
+## Welcome to the Jungle
+
+Le robot lit le plan du site (toutes les offres, avec titre, ville et date), mais le site lui refuse les fiches (403). Les
+offres arrivent donc sans texte ni date de début : la fiche se lit dans un navigateur ou avec un outil de lecture de page.
+
 ## Autres sites
 
 - JobTeaser, du plus récent au plus ancien : `https://www.jobteaser.com/fr/job-offers?contract=internship&q=<mots>&sort=recency`

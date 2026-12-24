@@ -851,13 +851,30 @@ def jobteaser(fetcher: Fetcher, emps: list[Employer]) -> tuple[list[tuple[Employ
 
 
 # --- lecture d'une offre ---------------------------------------------------------------------------------------------
+REFUS_MAX = 5  # après 5 refus nets (401, 403) d'affilée, on n'ouvre plus les fiches de ce site pendant ce passage
+REFUS: dict[str, int] = {}
+
+
+def site_refuse(url: str) -> bool:
+    """Welcome to the Jungle sert son plan du site au robot, mais refuse ses fiches (403, vérifié le 24/12/2026) : on ne
+    redemande pas 600 fois. L'offre reste dans la liste avec son titre et son lien, la fiche se lit dans un navigateur."""
+    return REFUS.get(host_of(url), 0) >= REFUS_MAX
+
+
 def enrich(o: RawOffer, fetcher: Fetcher, browser: Browser | None = None) -> None:
     """Texte, lieu et date de publication depuis la page de l'offre (JSON-LD, sinon HTML)."""
     if o.detail_read and len(o.text or "") >= 300:
         return
     if o.ats == "workday" and "/wday/cxs/" not in o.url and B.workday_detail(o, fetcher):
         return  # page Workday publique = coquille JavaScript : l'API du même site donne le texte
+    if site_refuse(o.url):
+        o.extra["page"] = "le site refuse le robot (403) : fiche à lire dans un navigateur"
+        return
     page = browser.render(o.url, max_age=DETAIL_MAX_AGE) if browser is not None else fetcher.get(o.url, max_age=DETAIL_MAX_AGE)
+    if page.status in (401, 403):
+        REFUS[host_of(o.url)] = REFUS.get(host_of(o.url), 0) + 1
+    elif page.ok:
+        REFUS.pop(host_of(o.url), None)
     if not page.ok:
         o.extra["page"] = page.describe()
         return
@@ -1326,7 +1343,8 @@ def main() -> None:
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
             list(pool.map(read_one, to_read))
         if browser is not None:
-            empty = [o for _, o in to_read if len(o.text or "") < 300 and "anti-robot" not in o.extra.get("page", "")][:80]
+            empty = [o for _, o in to_read if len(o.text or "") < 300 and "anti-robot" not in o.extra.get("page", "")
+                     and not site_refuse(o.url)][:80]
             for o in empty:
                 if over_budget():
                     break
