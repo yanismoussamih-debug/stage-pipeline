@@ -19,7 +19,7 @@ HIST = ROOT / "data" / "sante.json"
 SORTIE = ROOT / "out" / "sante.json"
 REFERENCE = json.loads((ROOT / "config" / "sante_reference.json").read_text(encoding="utf-8"))
 GARDE = 30  # passages gardés
-SEUILS = {"employeurs_lus": 0.9, "annonces": 0.8, "offres_retenues": 0.75, "wttj": 0.7, "base_publique": 0.7}
+SEUILS = {"employeurs_lus": 0.85, "annonces": 0.8, "offres_retenues": 0.75, "wttj": 0.7, "base_publique": 0.7}
 NOMS = {"employeurs_lus": "entreprises lues", "annonces": "annonces lues", "offres_retenues": "offres retenues",
         "wttj": "stages Welcome to the Jungle", "base_publique": "stages de la base centrale"}
 

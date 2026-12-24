@@ -1,8 +1,9 @@
 {
  "releve_du": "2026-12-24",
- "employeurs_lus": 259,
- "annonces": 10700,
- "offres_retenues": 850,
+ "note": "mêmes calculs que scripts/sante.py : entreprises lues avec au moins une annonce, annonces de ces entreprises",
+ "employeurs_lus": 172,
+ "annonces": 8882,
+ "offres_retenues": 857,
  "wttj": 697,
  "base_publique": 633
 }

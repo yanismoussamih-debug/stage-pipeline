@@ -80,8 +80,11 @@ verifie("site qui refuse ses fiches : 5 demandes, pas 12, et la raison est écri
 import memoire as M  # noqa: E402
 verifie("passage annulé ou coupé : la mémoire n'est pas remplacée",
         not M.assez_bon(None)[0] and not M.assez_bon({"etat": "PROBLÈME", "alertes": []})[0])
-verifie("91 entreprises lues au lieu de 259 : la mémoire n'est pas remplacée", not M.assez_bon({"employeurs_lus": 50})[0])
-verifie("passage normal : la mémoire est mise à jour", M.assez_bon({"employeurs_lus": 240})[0])
+verifie("50 entreprises lues au lieu de 172 : la mémoire n'est pas remplacée", not M.assez_bon({"employeurs_lus": 50})[0])
+verifie("passage normal : la mémoire est mise à jour", M.assez_bon({"employeurs_lus": 172})[0])
+verifie("le passage complet du 24/12 est jugé bon",
+        S.juger({"employeurs_lus": 172, "annonces": 8882, "offres_retenues": 857, "wttj": 697, "base_publique": 633,
+                 "lus": [], "repris": []}, []) == [])
 verifie("historique perdu : une lecture trop basse est quand même vue",
         any("entreprises lues" in a for a in S.juger({**base, "employeurs_lus": 50, "lus": []}, [])))
 
