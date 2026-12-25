@@ -132,6 +132,8 @@ CABINET_SIGNAL = {"Roland Berger": 85, "Oliver Wyman": 85, "Kearney": 85, "Strat
                   "Deloitte (Monitor / Strategy)": 78, "OC&C Strategy Consultants": 78, "Arthur D. Little": 75,
                   "Advancy": 75, "CVA (Corporate Value Associates)": 75, "Simon-Kucher": 75, "Emerton": 72, "Indefi": 70}
 ADJACENT_MALUS = 5
+ETUDES_LOCALES = re.compile(r"(?:local|saudi|emirati) universit(?:y|ies)|universit(?:y|ies) (?:based )?in (?:the )?(?:kingdom of )?"
+                            r"(?:saudi|ksa|uae|united arab emirates)|(?:must be|only|open to) (?:a )?(?:saudi|uae|emirati) national", re.I)
 STRAT_TIERS = {"MBB", "Tier 2", "Boutique strat"}
 # « 2 months at least », « minimum 2 mois » : une durée minimale, pas un stage court
 DUREE_MINI = re.compile(r"(?:at least|minimum(?: of)?|min\.?|au moins|as of|from)\s+\d+\s*(?:mois|months?)"
@@ -968,6 +970,8 @@ def verdict(e: Employer, o: RawOffer) -> tuple[dict | None, str]:
         return None, how
     if Z.reserve_aux_nationaux(title):
         return None, "réservé aux ressortissants du pays (Saudi / UAE nationals)"
+    if ETUDES_LOCALES.search(text):
+        return None, "réservé aux étudiants d'une université locale (Golfe)"
     if how == ZONE_SUR:  # hors Île-de-France : conseil, stratégie, business analyst… mais pas la finance (Yanis, 25/12)
         if LX.finance_seule(title):
             return None, "finance hors Île-de-France (pas demandé)"
@@ -1064,6 +1068,9 @@ def add_iagora(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], cover
     pseudo: dict[str, Employer] = {}
     for f in lu.offres:
         name = f["company"] or "Entreprise non montrée (iAgora)"
+        if "oliver wyman" in f["title"].lower():  # publié par sa maison mère (Marsh McLennan, MMC)
+            name = "Oliver Wyman"
+        name = {"Ernst and Young": "EY Consulting", "Lombardodier": "Lombard Odier"}.get(name, name)
         e = keys.get(B.squash(name)) or pseudo.setdefault(name, Employer(
             name=name, categorie=B.CATEGORIE, signal=B.SIGNAL, ats="iagora", detection="iAgora", listes=["iagora"]))
         raw.append((e, RawOffer(source=I.SOURCE, title=f["title"], url=f["url"], company=name, location=f["location"],

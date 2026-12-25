@@ -63,6 +63,10 @@ CASES = [
     ("Consultant stagiaire Transformation RH", "Adjacent"),
     ("Stage Project Office", "Adjacent"),
     ("Stage Chargé d'analyse et de pilotage", "Adjacent"),
+    ("stage charge e de mission amo pantin 6 mois f h", "Adjacent"),    # adresse WTTJ de « chargé·e de mission »
+    ("stage chef fe de projet transformation", "Adjacent"),
+    ("stage charge e d etudes strategiques", "Cœur"),
+    ("stage evaluation de gitlab strategic student program", None),
     ("Stagiaire RH généraliste", None),
     ("Stage Acheteur Supply Chain", None),
     ("Management Trainee Food & Beverage", None),
@@ -101,7 +105,7 @@ STAGE_CASES = ["Intership - Global Business Controller", "Founder's Associate - 
 
 
 FINANCE_SEULE = [("Private Equity Analyst Intern - Luxembourg", True), ("Fund Accounting Intern", True),
-                 ("SaT - Intern - Transaction Services", True), ("IR Advisory Intern", True), ("Credit Analyst Internship Geneva", True),
+                 ("SaT - Intern - Transaction Services", True), ("IR Advisory Intern", True), ("stage conseil marche des particuliers", True), ("Credit Analyst Internship Geneva", True),
                  ("Strategy Consultant Internship - Private Equity - Lyon", False), ("Strategy& Trainee", False),
                  ("Asset Management Consulting - Strategy and Organisation Intern", False),
                  ("Group Strategy and Development Intern", False), ("Business Analyst Intern", False),

@@ -29,7 +29,14 @@ def norm(text: str | None) -> str:
     t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode("ascii").lower()
     t = INCLUSIVE.sub("", t)
     t = re.sub(r"\s*&\s*", " & ", t)
-    return re.sub(r"[^a-z0-9&]+", " ", t).strip()
+    t = re.sub(r"[^a-z0-9&]+", " ", t).strip()
+    # adresses Welcome to the Jungle : « chargé·e de mission » -> « charge e de mission », « chef·fe » -> « chef fe »
+    t = INCLUSIVE_SLUG.sub(r"\1", t)
+    return t.replace("strategic student program", "").strip()  # programme de stages techniques de Siemens
+
+
+INCLUSIVE_SLUG = re.compile(r"\b(charge|chef|consultant|assistant|analyste|associe|adjoint|attache|delegue|etudiant|coordinateur"
+                            r"|coordonnateur|directeur|responsable|stagiaire|ingenieur|developpeur) (?:e s|es|e|fe|ne|rice|trice|euse)\b")
 
 
 def _rx(*parts: str) -> re.Pattern:
@@ -148,7 +155,10 @@ HARD_OFF = _rx(
     r"\bclinical\b", r"\bclinique\b", r"\bpharmacovigilance\b", r"\bregulatory\b", r"\breglementaire\b",
     r"\bmedical\b", r"\br ?& ?d\b", r"\brelations? presse\b", r"\bpress\b", r"\bsponsoring\b", r"\bqvct\b",
     r"\bsante au travail\b", r"\bdoctrine\b", r"\bequity research\b", r"\banalyste actions\b", r"\btrading\b",
-    r"\btrader\b", r"\bsales trading\b", r"\bstructuration\b", r"\bquant\w*")
+    r"\btrader\b", r"\bsales trading\b", r"\bstructuration\b", r"\bquant\w*",
+    # bruit vu au premier passage élargi (25/12/2026)
+    r"\btesteu\w*", r"\btests? (?:fonctionnels|de systemes|automatis\w*)\b", r"\bautomatisation de tests\b", r"\bsplunk\b",
+    r"\bgitlab\b", r"\btoxicolog\w*", r"\bqh?se\b", r"\bfood (?:and|&) beverage\b", r"\binternal audit\b")
 SOFT_OFF = _rx(
     r"\bmarketing\b", r"\bmerchandis\w*", r"\bcommunication\w*", r"\bbrand\w*", r"\bmarques?\b", r"\bcrm\b",
     r"\be ?commerce\b", r"\btrade\b", r"\bcategory manag\w*", r"\bdata\b", r"\bit\b", r"\bsi\b", r"\binformatique\b",
@@ -177,7 +187,8 @@ RH_MOTS = ("rh", "ressources humaines", "human resources", "hr", "talent", "tale
 FIN_SEULE = _rx(r"\bfinanc\w*", r"\bfonds?\b", r"\bfunds?\b", r"\basset manag\w*", r"\bcapital management\b",
                 r"\bportfolio\b", r"\bbank\w*", r"\bcredit\b", r"\bequity\b", r"\bwealth\b", r"\bmarkets? analyst\b",
                 r"\bmarches financiers\b", r"\binvestment\w*", r"\bcontrol\w*", r"\btransactions?\b", r"\bfp ?& ?a\b",
-                r"\bir\b", r"\bprivate (?:debt|markets?)\b")
+                r"\bir\b", r"\bprivate (?:debt|markets?)\b", r"\bcharges? d affaires (?:entreprises?|professionnels|entrepreneurs|pme)\b",
+                r"\bmarche des (?:particuliers|professionnels|entreprises)\b")
 SENIOR = _rx(r"\bmanagers?\b", r"\bsenior\b", r"\bdirect(?:eur|rice|or)\b", r"\bprincipal\b", r"\bpartner\b",
              r"\bexperience\w*\b", r"\bexperimente\w*\b", r"\bconfirme\w*\b", r"\blead\b", r"\bhead of\b", r"\bvp\b")
 GENERIC = _rx(r"\banalyst\w*", r"\banalyste\w*", r"\bassociates?\b", r"\bassistant\w*", r"\bjunior\b",
@@ -205,6 +216,8 @@ def finance_seule(title: str) -> bool:
     """L'intitulé ne parle que de finance (M&A, deals, investissement, fonds, crédit…), sans stratégie ni conseil."""
     t = norm(title)
     # « IR Advisory », « Debt Advisory » : de la finance ; « Consulting – Financial Services » : du conseil
+    if re.search(r"\bconseil marche des (?:particuliers|professionnels|entreprises)\b", t):  # guichet de banque
+        return True
     if (STRAT.search(t) or CONSEIL_FORT.search(t) or DG.search(t)
             or re.search(r"\bconsult\w*|\bconseil\b(?! financier)", t)):
         return False
