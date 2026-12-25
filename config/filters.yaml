@@ -8,7 +8,10 @@ stage:
             # variantes ajoutées le 06/12/2026 (demande de Yanis : toutes les façons d'écrire un stage)
             intership, interships, internhip, trainee, trainees, traineeship, PFE, SFE, "projet de fin d'études",
             "fin d'études", "end of studies", "end-of-studies", "off-cycle", "off cycle", "long-term internship",
-            "visiting associate", "working student"]
+            "visiting associate", "working student",
+            # ajoutés le 25/12/2026 : Benelux, Suisse, Golfe, Maroc
+            stagiair, stagiaire, "visiting consultant", "visiting analyst", PFA, "industrial placement", "co-op",
+            "coop program", "seasonal analyst", praktikum, praktikant, praktikantin]
   # intitulé qui cite un stage ET un autre contrat (« stages et CDI », « stage ou alternance ») : gardé et signalé
   # (pluriels et règle validés par Yanis le 22/09/2026)
   exclude_si_seul: [alternance, alternant, alternante, apprenti, apprentie, apprentis, apprentissage, CDI, CDD]
@@ -34,9 +37,14 @@ lieu:
              "New York", Boston, Chicago, Montréal, Montreal, Toronto, Sydney]
 
 perimetre:
-  strong: [consultant, consultante, consulting, "conseil en stratégie", "conseil en management", stratégie, strategy]
+  strong: [consultant, consultante, consulting, "conseil en stratégie", "conseil en management", stratégie, strategy,
+           # ajoutés le 25/12/2026 (Yanis : plus de mots)
+           consultants, conseil, stratégique, stratégiques, strategic, stratégies, "business analyst", "business analysis",
+           "plan stratégique", "strategic planning", "business planning", "corporate planning", "feuille de route",
+           "schéma directeur", prospective, "chief of staff", "visiting associate", "go-to-market"]
   weak: [transformation, management, "business analyst", associate, analyst, advisory, performance, operations,
-         opérations, "due diligence", "M&A", "corporate finance"]
+         opérations, "due diligence", "M&A", "corporate finance", organisation, organization, "change management",
+         "conduite du changement", innovation, "business development", PMO, "project management", "gestion de projet"]
   exclude: [développeur, developer, "data engineer", "data scientist", "data analyst", devops, SAP, ServiceNow,
             Salesforce, cybersécurité, cybersecurity, "office manager", assistant, assistante, RH, "ressources humaines",
             recrutement, recruitment, "talent acquisition", marketing, communication, graphiste, designer, juriste,

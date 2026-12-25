@@ -7,7 +7,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lexique as LX  # noqa: E402
+from pipeline import zones as Z  # noqa: E402
 
 CASES = [
     # variantes d'écriture d'un rôle du périmètre
@@ -44,9 +46,26 @@ CASES = [
     ("Consultant stagiaire", "Adjacent"),
     ("Consulting Intern", "Adjacent"),
     ("Stage Conseil", "Adjacent"),
-    ("Stage Consultant en management", "Adjacent"),
+    ("Stage Consultant en management", "Cœur"),                        # Cœur depuis le 25/12 (conseil en management)
     ("STAGE - Project Management Officer H/F", "Adjacent"),
     ("Consultant AI Advisory - Stage de fin d'études Paris - Theodo Data & AI", "Adjacent"),
+    # mots ajoutés le 25/12 (« plein d'autres mots »)
+    ("Stage Plan de transformation Groupe", "Cœur"),
+    ("Stage Schéma directeur et feuille de route", "Cœur"),
+    ("Corporate Planning Intern", "Cœur"),
+    ("Stage Business Plan & études de marché", "Cœur"),
+    ("Stage Prospective et innovation", "Cœur"),
+    ("Go-to-Market Intern", "Cœur"),
+    ("Stage Business Analysist Medtech H/F", "Cœur"),
+    ("Visiting Consultant - Dubai", "Cœur"),
+    ("Consultant(e) stagiaire en Supply Chain & Operations - F/H Paris", "Adjacent"),
+    ("Stage Consultant Administration publique", "Adjacent"),
+    ("Consultant stagiaire Transformation RH", "Adjacent"),
+    ("Stage Project Office", "Adjacent"),
+    ("Stage Chargé d'analyse et de pilotage", "Adjacent"),
+    ("Stagiaire RH généraliste", None),
+    ("Stage Acheteur Supply Chain", None),
+    ("Management Trainee Food & Beverage", None),
     # rôles voisins, y compris stratégie appliquée à un thème
     ("Stage - Consultant Transformation Digitale", "Adjacent"),
     ("Chargé de projets RSE (F/H) en stage", "Adjacent"),
@@ -81,8 +100,36 @@ STAGE_CASES = ["Intership - Global Business Controller", "Founder's Associate - 
                "Off-cycle internship", "Traineeship Strategy", "Gap Year Program (F/H) - 2027", "SFE – Consultant"]
 
 
+FINANCE_SEULE = [("Private Equity Analyst Intern - Luxembourg", True), ("Fund Accounting Intern", True),
+                 ("SaT - Intern - Transaction Services", True), ("IR Advisory Intern", True), ("Credit Analyst Internship Geneva", True),
+                 ("Strategy Consultant Internship - Private Equity - Lyon", False), ("Strategy& Trainee", False),
+                 ("Asset Management Consulting - Strategy and Organisation Intern", False),
+                 ("Group Strategy and Development Intern", False), ("Business Analyst Intern", False),
+                 ("Consulting Intern - Financial Services", False)]
+# lieu -> zone attendue (pipeline/zones.py) ; None : hors zone, ou Île-de-France jugée ailleurs
+LIEUX = [("Lyon, 69002, France", "France"), ("Sainte-Croix-en-Plaine", None), ("FRA-Lille", "France"), ("villeurbanne", "France"), ("France", None),
+         ("Luxembourg, Luxembourg", "Luxembourg"), ("Arlon, Luxembourg, Belgium", None), ("Brussels, Belgium", "Bruxelles"),
+         ("Diegem", "Bruxelles"), ("Geneva, Switzerland", "Genève"), ("Geneva, Illinois, United States", None),
+         ("Zürich, Switzerland", None), ("Dubai, United Arab Emirates", "Dubaï"), ("Abu Dhabi", None),
+         ("Riyadh, Saudi Arabia", "Riyad"), ("Casablanca, Morocco", "Casablanca"), ("Rabat, Morocco", None),
+         ("New York, NY", None), ("Singapore", None), ("Fribourg, FR, Switzerland", None)]
+
+
 def main() -> int:
     bad = 0
+    for title, want in FINANCE_SEULE:
+        if LX.finance_seule(title) != want:
+            bad += 1
+            print(f"ÉCART : finance_seule({title!r}) devrait être {want}")
+    for lieu, want in LIEUX:
+        got = (Z.zone(lieu) or (None,))[0]
+        if got != want:
+            bad += 1
+            print(f"ÉCART : zone({lieu!r}) -> {got}, attendu {want}")
+    for title, want in (("Consultant Internship 2027 - Saudi National", True), ("Internship Middle East 2027", False)):
+        if Z.reserve_aux_nationaux(title) != want:
+            bad += 1
+            print(f"ÉCART : réservé aux nationaux ? {title!r}")
     for title, want in CASES:
         got, why = LX.role(title, "", NAMES.get(title, []))
         if got != want:
@@ -92,7 +139,8 @@ def main() -> int:
         if not LX.is_stage(title):
             bad += 1
             print(f"ÉCART : {title!r} n'est pas reconnu comme un stage")
-    print(f"{len(CASES) + len(STAGE_CASES) - bad}/{len(CASES) + len(STAGE_CASES)} cas conformes")
+    total = len(CASES) + len(STAGE_CASES) + len(FINANCE_SEULE) + len(LIEUX) + 2
+    print(f"{total - bad}/{total} cas conformes")
     return 1 if bad else 0
 
 

@@ -23,6 +23,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import lexique as LX
+from pipeline import zones as Z
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "data" / "base_publique" / "data"
@@ -132,16 +133,22 @@ def load(directory: Path = DIR, today: date | None = None) -> Base:
         for r in batch:
             total += 1
             title = norm(r.get("title"))
-            if not r.get("url") or not IDF.search(norm(r.get("location"))):
+            if not r.get("url"):
+                continue
+            idf = bool(IDF.search(norm(r.get("location"))))
+            if not idf and not Z.zone(r.get("location")):
                 continue
             if APPRENTI.search(title):
                 continue
             # intitulé sans le mot « stage » mais rôle du périmètre et poste junior (Ardian « Relations Investisseurs –
             # Janvier 2027 », « Founder's Associate – CEO office ») : la page est ouverte, le texte dit si c'est un stage
-            if not LX.is_stage(title) and not junior_core(r.get("title") or "", r.get("company") or ""):
+            # hors Île-de-France : seulement les vrais stages, et pas la finance
+            if not LX.is_stage(title) and not (idf and junior_core(r.get("title") or "", r.get("company") or "")):
+                continue
+            if not idf and LX.finance_seule(r.get("title") or ""):
                 continue
             records.append(r)
-    return Base(True, f"base publique du {day} : {total} offres, {len(records)} stages en Île-de-France", day, records)
+    return Base(True, f"base publique du {day} : {total} offres, {len(records)} stages en Île-de-France et dans les autres zones", day, records)
 
 
 NOT_INTERN = re.compile(r"\b(?:cdi|cdd|freelance|vie|account executive|executive|volunteer|benevole|responsable|expert"

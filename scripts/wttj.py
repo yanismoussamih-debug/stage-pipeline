@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
 import lexique as LX
+from pipeline import zones as Z
 
 INDEX = "https://www.welcometothejungle.com/sitemaps/index.xml.gz"
 SOURCE = "Welcome to the Jungle"
@@ -36,6 +37,7 @@ IDF = re.compile(
 class Found:
     note: str
     offers: list[dict] = field(default_factory=list)  # {url, lang, company_slug, title, city, lastmod}
+    ecartes: list[str] = field(default_factory=list)  # intitulés de stages dont aucun mot n'est connu du lexique
 
 
 WHY = {"motif": ""}  # raison du dernier échec, écrite dans le journal
@@ -89,7 +91,7 @@ def collect(fetcher, today: date | None = None) -> Found:
     maps = [u for u, _ in LOC.findall(text) if "job-listings" in u]
     if not maps:
         return Found("plan du site WTTJ sans fichier d'offres")
-    seen, out, total, unread = set(), [], 0, 0
+    seen, out, total, unread, ecartes = set(), [], 0, 0, []
     oldest = today - timedelta(days=MAX_AGE_DAYS)
     for m in maps:
         body = download_gz(fetcher, m)
@@ -103,14 +105,22 @@ def collect(fetcher, today: date | None = None) -> Found:
                 continue
             lang, company, slug = j.groups()
             title, city = split_slug(slug)
-            if not IDF.search(LX.norm(city)):
+            idf = bool(IDF.search(LX.norm(city)))
+            if not idf and not Z.zone(city):
                 continue
             try:
                 if lastmod and datetime.fromisoformat(lastmod.replace("Z", "+00:00")).date() < oldest:
                     continue
             except ValueError:
                 pass
-            if not (LX.is_stage(title) and LX.role(title, "", [company.replace("-", " ")])[0] in ("Cœur", "Adjacent")):
+            if not LX.is_stage(title):
+                continue
+            role, why = LX.role(title, "", [company.replace("-", " ")])
+            if role not in ("Cœur", "Adjacent"):
+                if why.startswith("rôle hors") and lang == "fr":
+                    ecartes.append(f"{title} | {company} | {city}")
+                continue
+            if not idf and LX.finance_seule(title):
                 continue
             key = (company, slug)
             if key in seen:  # même offre en /fr et /en
@@ -120,5 +130,6 @@ def collect(fetcher, today: date | None = None) -> Found:
                 url = url.replace("/en/companies/", "/fr/companies/", 1)
             out.append({"url": url, "company_slug": company, "title": title, "city": city, "lastmod": lastmod})
     note = (f"plan du site WTTJ : {len(maps) - unread}/{len(maps)} fichiers lus, {total} offres, "
-            f"{len(out)} stages du périmètre en Île-de-France (mis à jour depuis moins de {MAX_AGE_DAYS} jours)")
-    return Found(note, out)
+            f"{len(out)} stages du périmètre en Île-de-France et dans les autres zones "
+            f"(mis à jour depuis moins de {MAX_AGE_DAYS} jours)")
+    return Found(note, out, ecartes)

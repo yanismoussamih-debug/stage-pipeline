@@ -63,7 +63,10 @@ import base_publique as B  # noqa: E402
 import lexique as LX  # noqa: E402
 import reprise as R  # noqa: E402
 import wttj as W  # noqa: E402
+import iagora as I  # noqa: E402
 from pipeline.models import Firm  # noqa: E402
+from pipeline import zones as Z  # noqa: E402
+from pipeline.normalize import idf_place  # noqa: E402
 from pipeline.normalize import (cabinet_exclusion, classify_internship, classify_scope, filters, find_term,  # noqa: E402
                                 find_term_cs, stale_vintage)
 from pipeline.state import State  # noqa: E402
@@ -129,6 +132,10 @@ CABINET_SIGNAL = {"Roland Berger": 85, "Oliver Wyman": 85, "Kearney": 85, "Strat
                   "Deloitte (Monitor / Strategy)": 78, "OC&C Strategy Consultants": 78, "Arthur D. Little": 75,
                   "Advancy": 75, "CVA (Corporate Value Associates)": 75, "Simon-Kucher": 75, "Emerton": 72, "Indefi": 70}
 ADJACENT_MALUS = 5
+STRAT_TIERS = {"MBB", "Tier 2", "Boutique strat"}
+# « 2 months at least », « minimum 2 mois » : une durée minimale, pas un stage court
+DUREE_MINI = re.compile(r"(?:at least|minimum(?: of)?|min\.?|au moins|as of|from)\s+\d+\s*(?:mois|months?)"
+                        r"|\d+\s*(?:mois|months?)\s+(?:at least|minimum|min\b|or more|ou plus|au moins)", re.I)
 BIG_BOARDS = {"workday", "yello", "smartrecruiters", "successfactors", "oleeo", "icims", "eightfold", "phenom", "avature"}
 GLOBAL_BOARDS = {"EY-Parthenon", "EY Consulting", "Strategy& (PwC)", "PwC (Advisory)", "Kearney", "Oliver Wyman",
                  "Accenture (Strategy & Consulting)", "KPMG (Advisory)", "Deloitte (Monitor / Strategy)", "Simon-Kucher"}
@@ -153,6 +160,11 @@ def role_of(title: str, text: str, cabinet: Firm | None, names: list[str] | None
     prio = [t for t in filters()["perimetre"]["exclude_prioritaire"] if norm(t) not in own]
     if cabinet is not None:  # cabinets : règles validées du pipeline (filters.yaml), puis filtre practice du tracker
         why = classify_scope(title, text) or cabinet_exclusion(cabinet.name, title)
+        # cabinet de stratégie, intitulé qui ne dit que « stage » (« Stagiaire » chez Roland Berger Casablanca,
+        # « Internship Middle East 2027 » chez Oliver Wyman) : c'est un stage de conseil (25/12/2026)
+        if why and why.startswith("hors périmètre (ni conseil") and cabinet.tier in STRAT_TIERS and \
+                LX.role(title, "", names or [])[0] == "Vague":
+            why = None
         if why:
             return None, why
         if cabinet.filtre_practice and not (find_term(title, cabinet.filtre_practice)
@@ -184,36 +196,42 @@ EXTRA_IDF = ["Arcueil", "Châtillon", "Montigny-le-Bretonneux", "Fontenay-sous-B
 EXTRA_HORS_IDF = ["Rotterdam", "Gosselies", "Tournai", "Diegem", "Antwerpen", "Antwerp", "Anvers", "Liège", "Gent", "Ghent",
                   "Namur", "Utrecht", "Eindhoven", "Cologne", "Köln", "Stuttgart", "Hambourg", "Toulouse", "Nantes",
                   "Rennes", "Grenoble", "Lille", "Lyon", "Marseille", "Bordeaux", "Nice", "Strasbourg", "Montpellier"]
+ZONE_SUR = "autre zone de recherche"
 MULTI = re.compile(r"\d+\s+(?:locations|lieux|sites|emplacements)", re.I)
 IDF_DEPTS = re.compile(r"hauts[- ]de[- ]seine|seine[- ]saint[- ]denis|val[- ]de[- ]marne|yvelines|essonne|val[- ]d.oise"
                        r"|seine[- ]et[- ]marne", re.I)
 
 
 def place_of(o: RawOffer) -> tuple[str | None, str]:
-    """(lieu affiché ou None si hors Île-de-France, comment c'est su)."""
+    """(lieu affiché ou None si hors des zones cherchées, comment c'est su). Zones : Île-de-France d'abord, puis reste de
+    la France, Luxembourg, Bruxelles, Genève, Dubaï, Riyad, Casablanca (pipeline/zones.py)."""
     where = (o.location or "").strip()
     if where and not MULTI.search(where):
-        p = L.target_place(where)
-        if p == "Casablanca":
-            return None, "Casablanca"
+        p = idf_place(where) or idf_place(where.replace(" ", "-")) or find_term(where.replace(" ", "-"), EXTRA_IDF)
         if p:
-            return p, "lieu de l'offre"
-        p = L.target_place(where.replace(" ", "-")) or find_term(where.replace(" ", "-"), EXTRA_IDF)
-        if p and p != "Casablanca":
             return p, "lieu de l'offre"
         if IDF_DEPTS.search(where):
             return "Île-de-France", "lieu de l'offre"
+        z = Z.zone(where)
+        if z:
+            return z[1], ZONE_SUR
         rest = re.sub(r"[\W\d_]+", " ", where)
         for term in LIEU["a_verifier"] + ["FR", "France métropolitaine", "Europe", "EMEA", "Multiple", "Plusieurs"]:
             rest = re.sub(rf"\b{re.escape(term)}\b", " ", rest, flags=re.I)
         if rest.strip():
-            return None, f"hors Île-de-France ({where[:60]})"
+            return None, f"hors zone ({where[:60]})"
         return "France (à vérifier)", "lieu de l'offre"
-    p = L.target_place(o.title) or (L.target_place(o.text[:2500]) if o.text else None)
-    if p and p != "Casablanca":
+    p = idf_place(o.title)
+    if p:
         return p, "intitulé ou texte de l'offre"
+    z = Z.zone(o.title, strict=True)
+    if z:
+        return z[1], ZONE_SUR
     if find_term(o.title, LIEU["hors_idf"] + EXTRA_HORS_IDF):
-        return None, "hors Île-de-France (intitulé)"
+        return None, "hors zone (intitulé)"
+    p = idf_place(o.text[:2500]) if o.text else None
+    if p:
+        return p, "intitulé ou texte de l'offre"
     return "non indiqué", "lieu non donné par la liste"
 
 
@@ -614,6 +632,10 @@ def make_ctx(fetcher: Fetcher, browser: Browser | None, e: "Employer") -> Contex
     return Context(fetcher, browser, lambda m: None, prefilter, SELECTORS)
 
 
+ZONE_SEARCHES = ("internship Luxembourg", "internship Brussels", "internship Geneva", "internship Dubai",
+                 "internship Riyadh", "stage Casablanca")
+
+
 def phenom(fetcher: Fetcher, url: str, company: str, search_url: str | None = None,
            browser: Browser | None = None) -> list[RawOffer] | None:
     """Sites carrière Phenom (careers.axa.com, jobs.sanofi.com…) : recherche « stage / stagiaire / intern / internship »
@@ -641,14 +663,14 @@ def phenom(fetcher: Fetcher, url: str, company: str, search_url: str | None = No
     # Paris d'abord : si la limite de temps par site coupe la lecture, les stages parisiens sont déjà là
     # (« intern » / « internship » seuls ramenaient 500 annonces du monde entier : Thales, MSD, P&G à 9 min chacun)
     keywords = ("stage Paris", "internship Paris", "intern Paris", "stage", "stagiaire", "internship France",
-                "intern France")
+                "intern France", *ZONE_SEARCHES)
     if browser is not None:  # Playwright : quelques secondes par page, on se limite à Paris
         keywords = keywords[:3]
     for kw in keywords:
         if cut:
             break
         start = 0
-        while start < (100 if browser is not None else 300):
+        while start < (100 if browser is not None else 20 if kw in ZONE_SEARCHES else 300):
             sep = "&" if "?" in search_url else "?"
             try:
                 page = fetch(f"{search_url}{sep}keywords={quote(kw)}&from={start}&s=1")
@@ -944,12 +966,19 @@ def verdict(e: Employer, o: RawOffer) -> tuple[dict | None, str]:
     lieu, how = place_of(o)
     if lieu is None:
         return None, how
+    if Z.reserve_aux_nationaux(title):
+        return None, "réservé aux ressortissants du pays (Saudi / UAE nationals)"
+    if how == ZONE_SUR:  # hors Île-de-France : conseil, stratégie, business analyst… mais pas la finance (Yanis, 25/12)
+        if LX.finance_seule(title):
+            return None, "finance hors Île-de-France (pas demandé)"
+        if e.cabinet is not None and LX.role(title, "", [e.name, *e.aliases])[0] is None:
+            return None, "hors cible hors Île-de-France (cabinet)"
     if lieu == "non indiqué" and e.name in GLOBAL_BOARDS and not re.search(r"paris|france", title, re.I):
         return None, "lieu non indiqué sur un site carrière mondial"
     dur = L.duration_phrase(text) or (o.contract or "")
     months = [int(x) for x in re.findall(r"\b(\d{1,2})\s*(?:mois|months?)", dur)]
     weeks = [int(x) for x in re.findall(r"\b(\d{1,2})\s*(?:semaines|weeks)", dur)]
-    if (months and max(months) <= 3) or (weeks and max(weeks) <= 13):
+    if ((months and max(months) <= 3) or (weeks and max(weeks) <= 13)) and not DUREE_MINI.search(text):
         return None, "stage de 3 mois ou moins"
     for mo, y in MONTH_YEAR.findall(title):
         m = L.month_num(mo)
@@ -974,6 +1003,11 @@ def add_wttj(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverag
     except Exception as exc:  # noqa: BLE001 — WTTJ en panne n'arrête pas l'extraction
         found = W.Found(f"erreur {type(exc).__name__} : {exc}")
     print(f"  {found.note}", flush=True)
+    if found.ecartes:  # pour élargir le lexique : stages dont aucun mot n'est connu, sur la page des journaux
+        uniques = sorted(set(found.ecartes))
+        print(f"INTITULÉS SANS MOT CONNU : {len(uniques)} (400 au plus)", flush=True)
+        for t in uniques[:: max(1, len(uniques) // 400)][:400]:
+            print(f"  ? {t}", flush=True)
     status = "lu" if found.offers else "non lu"
     old = R.charger(WTTJ_LAST)
     if found.offers and not (TEST or ONLY):
@@ -1013,6 +1047,28 @@ def add_wttj(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverag
             c["statut"] = "WTTJ seul"
     print(f"  {sum(mine.values())} offre(s) d'employeurs de la liste, "
           f"{len(found.offers) - sum(mine.values())} chez {len(pseudo)} entreprise(s) hors liste", flush=True)
+
+
+def add_iagora(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverage: dict[str, dict], fetcher) -> None:
+    """iAgora : stages à Luxembourg, Bruxelles, Genève, Dubaï, Riyad et Casablanca (scripts/iagora.py)."""
+    print("ÉTAPE iAgora : stages par ville hors de France", flush=True)
+    try:
+        lu = I.collect(fetcher, detail_from_page)
+    except Exception as exc:  # noqa: BLE001 — iAgora en panne n'arrête pas l'extraction
+        lu = I.Lu(f"erreur {type(exc).__name__} : {exc}")
+    print(f"  {lu.note}", flush=True)
+    coverage["iAgora (stages par ville)"] = {"statut": "lu" if lu.offres else "non lu", "categorie": "Source",
+                                             "comment": lu.note, "erreur": "" if lu.offres else lu.note,
+                                             "annonces": len(lu.offres), "site": I.BASE}
+    keys = {B.squash(n): e for e in reversed(emps) for n in [e.name, *e.aliases]}
+    pseudo: dict[str, Employer] = {}
+    for f in lu.offres:
+        name = f["company"] or "Entreprise non montrée (iAgora)"
+        e = keys.get(B.squash(name)) or pseudo.setdefault(name, Employer(
+            name=name, categorie=B.CATEGORIE, signal=B.SIGNAL, ats="iagora", detection="iAgora", listes=["iagora"]))
+        raw.append((e, RawOffer(source=I.SOURCE, title=f["title"], url=f["url"], company=name, location=f["location"],
+                                text=f["text"], published=f["published"], contract="Stage", ats="iagora",
+                                job_id=f["id"], detail_read=f["lu"])))
 
 
 def have(c: dict) -> bool:
@@ -1284,6 +1340,8 @@ def main() -> None:
         add_public_base(emps, raw, coverage)
         if not over_budget():
             add_wttj(emps, raw, coverage, fetcher)
+        if not over_budget():
+            add_iagora(emps, raw, coverage, fetcher)
 
         print("ÉTAPE JobTeaser : offres publiées par ces employeurs sur JobTeaser", flush=True)
         try:
@@ -1564,7 +1622,7 @@ def write_xlsx(rows: list[dict], everything: list[dict], coverage: dict[str, dic
         f"Extraction du {TODAY:%d/%m/%Y} : sites carrière de {len(coverage)} employeurs (config/entreprises.yaml + "
         "onglet Cabinets du tracker).",
         "",
-        "Offres ciblées : stages en Île-de-France, rôle stratégie / M&A / corporate development / CEO office / "
+        "Offres ciblées : stages en Île-de-France, reste de la France, Luxembourg, Bruxelles, Genève, Dubaï, Riyad et Casablanca, rôle stratégie / M&A / corporate development / CEO office / "
         "investissement / conseil (Cœur) ou transformation, business development, opérations, business analyst (Adjacent).",
         "Début février–avril : Oui = février, mars ou avril 2027 écrit dans l'offre, ou dates flexibles ; Inconnu = rien "
         "d'écrit ou « dès que possible » ; Non = autre mois écrit (souvent janvier : à négocier).",

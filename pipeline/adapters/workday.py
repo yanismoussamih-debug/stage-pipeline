@@ -47,11 +47,12 @@ def parse_detail(data: dict, host: str, site: str, path: str = "") -> RawOffer:
     )
 
 
-COUNTRY = re.compile(r"^(?:france|fr|frankreich|francia)$", re.I)
+COUNTRY = re.compile(r"^(?:france|fr|frankreich|francia|luxembourg|belgium|belgique|switzerland|suisse|united arab emirates"
+                     r"|[ée]mirats arabes unis|saudi arabia|arabie saoudite|morocco|maroc)$", re.I)
 
 
 def france_facet(data: dict) -> dict[str, list[str]]:
-    """Filtre « pays = France » proposé par le site lui-même (facettes de la réponse), s'il existe : les grands
+    """Filtre « pays » (France et pays des zones de recherche) proposé par le site lui-même (facettes de la réponse), s'il existe : les grands
     sites Workday (Accenture, Thales, banques) renvoient sinon des centaines d'offres du monde entier par recherche.
     Facettes imbriquées gérées (locationMainGroup > locationCountry). {} si aucune facette pays « France »."""
     found: dict[str, list[str]] = {}

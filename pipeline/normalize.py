@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 
 from .discover import norm
+from .zones import zone
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -74,8 +75,11 @@ def idf_place(text: str) -> str | None:
 
 
 def location_may_be_idf(where: str | None) -> bool:
-    """Pré-filtre avant de lire une offre : lieu vide, IDF, France, remote ou lieux multiples."""
+    """Pré-filtre avant de lire une offre : lieu vide, IDF, France, remote, lieux multiples, ou une des zones ajoutées
+    le 25/12/2026 (pipeline/zones.py : reste de la France, Luxembourg, Bruxelles, Genève, Dubaï, Riyad, Casablanca)."""
     if not where or not where.strip():
+        return True
+    if zone(where):
         return True
     if idf_place(where) or find_term(where, filters()["lieu"]["a_verifier"]):
         return True

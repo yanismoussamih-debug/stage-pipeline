@@ -94,5 +94,56 @@ f.client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(3
 verifie("robots.txt en panne chez Welcome to the Jungle : ses règles connues restent appliquées",
         f.allowed(W + "/sitemaps/index.xml.gz") and f.allowed(W + "/fr/companies/a/jobs/b")
         and not f.allowed(W + "/fr/jobs?query=stage") and not f.allowed(W + "/me/profil"))
+# iAgora : listes par ville, fiches, règles robots.txt (25/12/2026)
+import iagora as I  # noqa: E402
+
+LISTE = ("<html><body>" + "".join(
+    f'<div><a href="/work/fr/offre/{t}-luxembourg-consulting/{i}"><h3>{n}</h3></a><span>Entreprise non montrée</span></div>'
+    for i, (t, n) in enumerate([("stage", "Strategy& Trainee"), ("stage", "Private Equity Intern"), ("emploi", "Consultant"),
+                                ("stage", "Business Analyst Intern"), ("stage", "Stage Juriste")], 100)) + "</body></html>")
+FICHE = ('<html><head><title>Strategy& Trainee chez PwC - Stage - Luxembourg</title></head><body><h1>Strategy& Trainee</h1><p>'
+         + "Six-month internship, start date March 2027. " * 12 + "</p></body></html>")
+
+
+def iagora(req: httpx.Request) -> httpx.Response:
+    if "/offre/" in req.url.path:
+        return httpx.Response(200, text=FICHE, headers={"content-type": "text/html"})
+    ok = req.url.path.endswith("luxembourg-city") and "offset" not in str(req.url)
+    return httpx.Response(200 if ok else 404, text=LISTE, headers={"content-type": "text/html"})
+
+
+f.client = httpx.Client(transport=httpx.MockTransport(iagora))
+f._robots["https://www.iagora.com"] = None
+lu = I.collect(f, X.detail_from_page)
+verifie("iAgora : garde stratégie et business analyst, pas la finance, ni les emplois, ni les juristes",
+        sorted(o["title"] for o in lu.offres) == ["Business Analyst Intern", "Strategy& Trainee"])
+verifie("iAgora : nom de l'entreprise lu sur la fiche", {o["company"] for o in lu.offres} == {"PwC"})
+raw, cov = [], {}
+X.add_iagora([], raw, cov, f)
+lignes = [X.verdict(e, o)[0] for e, o in raw]
+verifie("iAgora : offres retenues avec leur ville et leur début", all(l and l["lieu"] == "Luxembourg" and l["depart"] == "Oui"
+                                                                       for l in lignes) and len(lignes) == 2)
+interdit = X._fetch.parse_robots(200, "text/plain", "User-agent: *\nDisallow: /work/")
+f._robots["https://www.iagora.com"] = interdit
+verifie("iAgora : interdit par robots.txt, rien n'est lu", not I.collect(f, X.detail_from_page).offres)
+
+# zones de recherche
+ligne = lambda titre, lieu, cab=None: X.verdict(  # noqa: E731
+    X.Employer("Oliver Wyman", "Conseil", 80, cabinet=cab), RawOffer("Site", titre, "https://o.fr/1", location=lieu, text="x" * 400))
+verifie("zones : Bruxelles, Riyad, Casablanca, Lyon gardées", all(ligne("Strategy Consulting Intern", v)[0] for v in (
+    "Brussels, Belgium", "Riyadh, Saudi Arabia", "Casablanca, Morocco", "Lyon, France", "Dubai, United Arab Emirates",
+    "Geneva, Switzerland", "Luxembourg")))
+verifie("zones : Madrid, Singapour écartés", not any(ligne("Strategy Consulting Intern", v)[0] for v in ("Madrid, Spain", "Singapore")))
+verifie("zones : finance hors Île-de-France écartée, gardée à Paris",
+        ligne("Private Equity Analyst Intern", "Luxembourg")[0] is None and ligne("Private Equity Analyst Intern", "Paris")[0])
+RB = X.Firm(row=0, name="Roland Berger", tier="Tier 2")
+verifie("cabinet de stratégie : « Stagiaire » à Casablanca et « 2 months at least » à Bruxelles gardés",
+        X.verdict(X.Employer("Roland Berger", "Cabinet (Tier 2)", 85, cabinet=RB),
+                  RawOffer("Site", "Stagiaire", "https://o.fr/2", location="Casablanca, Morocco"))[0]
+        and X.verdict(X.Employer("Roland Berger", "Cabinet (Tier 2)", 85, cabinet=RB),
+                      RawOffer("Site", "Consulting Intern (all genders)", "https://o.fr/3", location="Brussels, Belgium",
+                               text="We offer internships as of 2 months at least for Master students. " * 9))[0])
+verifie("zones : programme réservé aux Saoudiens écarté",
+        ligne("CONSULTANT INTERNSHIP 2027 – SAUDI NATIONAL", "Riyadh, Saudi Arabia")[0] is None)
 print(f"{len(faux)} erreur(s)")
 raise SystemExit(bool(faux))
