@@ -920,6 +920,9 @@ def enrich(o: RawOffer, fetcher: Fetcher, browser: Browser | None = None) -> Non
 
 def start_columns(title: str, text: str) -> dict:
     cols = L.text_columns(text or "")
+    # « … as of February 2027 » dans l'intitulé : il prime sur une autre date lue dans le texte
+    if cols["depart"] == "Non" and any(int(y) == 2027 and L.month_num(mo) in (2, 3, 4) for mo, y in MONTH_YEAR.findall(title or "")):
+        cols.update(depart="Oui", depart_raison="début annoncé entre février et avril (intitulé)", debut_tel_quel=f"intitulé : {title}"[:160])
     if cols["depart"] == "Inconnu":  # « Stage Stratégie – Mars 2027 » : le mois de l'intitulé compte
         for mo, y in MONTH_YEAR.findall(title or ""):
             m = L.month_num(mo)

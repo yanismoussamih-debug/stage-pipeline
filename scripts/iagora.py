@@ -76,6 +76,21 @@ def entreprise(html: str) -> str | None:
     return m.group(1).strip() if m and not INCONNUE.search(m.group(1)) else None
 
 
+DEBUT = re.compile(r"(?:D[ée]but d.emploi|Job start(?:ing)?(?: date)?|Start date)\s*:\s*([A-Za-zÀ-ÿ]{3,9}\.?\s+20\d\d)", re.I)
+
+
+def nettoie(text: str) -> str:
+    """Texte de l'annonce seul : sans le menu du site ni la date de publication, prise à tort pour la date de début
+    (« Publié: 27 Oct 2026 » faisait écarter un stage « as of February 2027 », vu le 25/12/2026)."""
+    debut = DEBUT.search(text)
+    m = re.search(r"Description du poste\s*:|Job Description\s*:", text)
+    corps = text[m.end():] if m else text
+    fin = re.search(r"\b(?:Publi[ée]|Posted on)\s*:\s*\d", corps)
+    corps = corps[:fin.start()] if fin and fin.start() > 200 else re.sub(
+        r"\b(?:Publi[ée]|Posted on)\s*:[^)]{0,60}\)?", " ", corps)
+    return (f"Date de début : {debut.group(1)}. " if debut else "") + corps.strip()
+
+
 def voulu(title: str) -> bool:
     return (LX.role(title)[0] in ("Cœur", "Adjacent") and not LX.finance_seule(title)
             and not Z.reserve_aux_nationaux(title))
@@ -104,7 +119,7 @@ def collect(fetcher, detail) -> Lu:
         page = fetcher.get(o["url"], max_age=DETAIL_MAX_AGE)
         d = detail(page) if page.ok else {}
         lieu = d.get("location")
-        offres.append({**o, "company": entreprise(page.text) if page.ok else None, "text": d.get("text") or "",
+        offres.append({**o, "company": entreprise(page.text) if page.ok else None, "text": nettoie(d.get("text") or ""),
                        "published": d.get("published"), "lu": page.ok,
                        "location": lieu if lieu and (Z.zone(lieu) or (None,))[0] == o["zone"] else o["zone"]})
     note = f"iAgora : {len(vues)} stages lus ({', '.join(notes)}), {len(offres)} conseil / stratégie / business analyst"

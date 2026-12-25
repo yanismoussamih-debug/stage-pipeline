@@ -127,6 +127,14 @@ interdit = X._fetch.parse_robots(200, "text/plain", "User-agent: *\nDisallow: /w
 f._robots["https://www.iagora.com"] = interdit
 verifie("iAgora : interdit par robots.txt, rien n'est lu", not I.collect(f, X.detail_from_page).offres)
 
+PAGE = ("Accueil Stage Entreprises Description du poste: " + "Join our strategy team for real client work. " * 9
+        + "Publié: 27 Oct 2026 (vérifié le 25 Déc 2026) Durée d'emploi: 6 mois Début d'emploi: Feb 2027 Langues: Anglais")
+verifie("iAgora : la date de publication n'est pas prise pour la date de début",
+        X.start_columns("Technology Strategy Intern", I.nettoie(PAGE))["depart"] == "Oui"
+        and "Publié" not in I.nettoie(PAGE))
+verifie("début écrit dans l'intitulé : il prime sur le texte",
+        X.start_columns("Internship as of February 2027", "Internship start date: October 2026.")["depart"] == "Oui"
+        and X.start_columns("Internship - Strategy", "Internship start date: September 2027.")["depart"] == "Non")
 # zones de recherche
 ligne = lambda titre, lieu, cab=None: X.verdict(  # noqa: E731
     X.Employer("Oliver Wyman", "Conseil", 80, cabinet=cab), RawOffer("Site", titre, "https://o.fr/1", location=lieu, text="x" * 400))
