@@ -1,0 +1,2641 @@
+# Logiciel de recrutement de chaque employeur de config/entreprises.yaml, trouvé par scripts/extraction_entreprises.py.
+# Corrigeable à la main (ats, identifiant, site_carriere) : la correction est gardée tant que --redetecter n'est pas utilisé.
+AFD:
+  ats: generic
+  identifiant: cornerstone:afd
+  site_carriere: https://afd.csod.com/ux/ats/careersite/5/home?c=afd
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-16'
+AG2R La Mondiale:
+  ats: workday
+  identifiant: ag2rlamondiale.wd3.myworkdayjobs.com/Candidats
+  site_carriere: https://www.ag2rlamondiale.fr/recrutement
+  careers_cfg: null
+  confiance: haute
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage) ; accès :
+    bloqué (www.ag2rlamondiale.fr)'
+  detecte_le: '2026-12-10'
+AMF:
+  ats: generic
+  identifiant: talentsoft:amf-career
+  site_carriere: https://amf-career.talent-soft.com/accueil.aspx
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-10'
+AXA:
+  ats: generic
+  identifiant: icims:careers-en-axa
+  site_carriere: https://careers.axa.com/careers-home/jobs
+  careers_cfg: https://careers.axa.com/global/en/
+  confiance: haute
+  detection: 'accès : robots.txt (careers-en-axa.icims.com)'
+  detecte_le: '2026-12-06'
+AbbVie:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.abbvie.com)'
+  detecte_le: '2026-12-08'
+Abénex:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.abenex.com/carrieres
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-12'
+Accor:
+  ats: smartrecruiters
+  identifiant: null
+  site_carriere: https://careers.accor.com/jobs
+  careers_cfg: https://careers.accor.com/fr/fr/stages-et-alternances
+  confiance: moyenne
+  detection: 'page carrière = Site carrière du tracker ; SmartRecruiters détecté sans identifiant ; accès : robots.txt (careers.accor.com)'
+  detecte_le: '2026-12-06'
+Accuracy:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.accuracy.com/careers/joining-accuracy/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-14'
+Adeo:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-06'
+Advent International:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-12'
+Advolis Orfis:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://advolis-orfis.com/nos-offres/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-14'
+Agicap:
+  ats: null
+  identifiant: null
+  site_carriere: https://career.agicap.com/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides ; accès : robots.txt (career.agicap.com)'
+  detecte_le: '2026-12-16'
+Air France-KLM:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.airfranceklm.com)'
+  detecte_le: '2026-12-06'
+Air Liquide:
+  ats: workday
+  identifiant: airliquidehr.wd3.myworkdayjobs.com/AirLiquideExternalCareer
+  site_carriere: https://airliquidehr.wd3.myworkdayjobs.com/fr-FR/AirLiquideExternalCareer
+  careers_cfg: https://airliquidehr.wd3.myworkdayjobs.com/fr-FR/AirLiquideExternalCareer
+  confiance: haute
+  detection: 'page carrière connue : lien direct vers le logiciel'
+  detecte_le: '2026-12-06'
+Airbus:
+  ats: workday
+  identifiant: ag.wd3.myworkdayjobs.com/Airbus
+  site_carriere: https://ag.wd3.myworkdayjobs.com/en-US/Airbus
+  careers_cfg: https://ag.wd3.myworkdayjobs.com/en-US/Airbus
+  confiance: haute
+  detection: 'page carrière connue : lien direct vers le logiciel'
+  detecte_le: '2026-12-06'
+Aircall:
+  ats: greenhouse
+  identifiant: aircallioinc
+  site_carriere: https://job-boards.greenhouse.io/aircallioinc
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 100 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Alan:
+  ats: ashby
+  identifiant: alan
+  site_carriere: https://jobs.ashbyhq.com/alan
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 135 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Alantra:
+  ats: workday
+  identifiant: alantra.wd3.myworkdayjobs.com/Alantra
+  site_carriere: https://www.alantra.com/careers/apply/
+  careers_cfg: null
+  confiance: moyenne
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage) ; outil de
+    recrutement protégé par un anti-robot : collecte directe impossible (passer par Consultor / alertes) ; accès : bloqué (alantra.wd3.myworkdayjobs.com)'
+  detecte_le: '2026-12-11'
+Algolia:
+  ats: greenhouse
+  identifiant: algolia
+  site_carriere: https://job-boards.greenhouse.io/algolia
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 24 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Allianz France:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.allianz.fr)'
+  detecte_le: '2026-12-09'
+Allianz Trade:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.allianz-trade.com)'
+  detecte_le: '2026-12-15'
+Alstom:
+  ats: generic
+  identifiant: successfactors:ALSTOM
+  site_carriere: https://jobsearch.alstom.com/search/?createNewAlert=false&q=&locationsearch=&optionsFacetsDD_country=&optionsFacetsDD_department=&optionsFacetsDD_shifttype=Stage%2FApprenti&locale=en_GB
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+Altarea:
+  ats: smartrecruiters
+  identifiant: ALTAREA
+  site_carriere: https://careers.smartrecruiters.com/ALTAREA
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 10 offre(s) en ligne'
+  detecte_le: '2026-12-09'
+Alten:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.alten.com)'
+  detecte_le: '2026-12-08'
+Altman Solon:
+  ats: greenhouse
+  identifiant: altmansolonuslp
+  site_carriere: https://www.altmansolon.com/careers/student-opportunities
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 16 offre(s) en ligne'
+  detecte_le: '2026-12-14'
+Amazon:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://atoz.amazon/en-us/jobs
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-14'
+Amundi:
+  ats: null
+  identifiant: null
+  site_carriere: https://about.amundi.com/join-us
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-09'
+Ankorstore:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière introuvable ; accès : robots.txt (my.ankorstore.com)'
+  detecte_le: '2026-12-13'
+Antin Infrastructure Partners:
+  ats: teamtailor
+  identifiant: antininfrastructurepartners-1655458195.teamtailor.com
+  site_carriere: https://www.antin-ip.com/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 1 offre(s) en ligne'
+  detecte_le: '2026-12-11'
+Apax:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-11'
+Apollo:
+  ats: workday
+  identifiant: athene.wd5.myworkdayjobs.com/Apollo_Careers
+  site_carriere: https://www.apollo.com/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'signature trouvée seulement dans le code de la page ; board vérifié : 53 offre(s) en ligne'
+  detecte_le: '2026-12-12'
+ArcelorMittal:
+  ats: generic
+  identifiant: oracle:emfg.fa.em4.oraclecloud.com
+  site_carriere: https://france.arcelormittal.com/nous-rejoindre/postuler
+  careers_cfg: https://france.arcelormittal.com/nous-rejoindre/postuler
+  confiance: haute
+  detection: page carrière = Site carrière du tracker
+  detecte_le: '2026-12-06'
+Ardian:
+  ats: workday
+  identifiant: ardian.wd103.myworkdayjobs.com/ArdianCareers
+  site_carriere: https://ardian.wd103.myworkdayjobs.com/ArdianCareers
+  careers_cfg: https://ardian.wd103.myworkdayjobs.com/ArdianCareers
+  confiance: haute
+  detection: 'page carrière connue : lien direct vers le logiciel'
+  detecte_le: '2026-12-06'
+Ares Management:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.aresmgmt.com)'
+  detecte_le: '2026-12-12'
+ArianeGroup:
+  ats: workday
+  identifiant: arianegroup.wd3.myworkdayjobs.com/EXTERNALALL
+  site_carriere: https://www.ariane.group/carriere/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-07'
+Arkema:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.arkema.com/global/fr/careers/future-graduates/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+Arkéa:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-15'
+Artefact:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 1 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.artefact.com)'
+  detecte_le: '2026-12-15'
+Astorg:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 1 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.astorg.com)'
+  detecte_le: '2026-12-11'
+AstraZeneca:
+  ats: workday
+  identifiant: astrazeneca.wd3.myworkdayjobs.com/careers
+  site_carriere: https://astrazeneca.wd3.myworkdayjobs.com/careers
+  careers_cfg: https://astrazeneca.wd3.myworkdayjobs.com/careers
+  confiance: haute
+  detection: 'page carrière connue : lien direct vers le logiciel'
+  detecte_le: '2026-12-06'
+Atos:
+  ats: generic
+  identifiant: successfactors:Atos
+  site_carriere: https://www.atos.ai/en/careers/life-atos
+  careers_cfg: null
+  confiance: haute
+  detection: 'accès : robots.txt (career5.successfactors.eu)'
+  detecte_le: '2026-12-08'
+Auchan:
+  ats: none
+  identifiant: null
+  site_carriere: https://www.auchan-retail.com/fr/nous-rejoindre/
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-06'
+Ayvens:
+  ats: workday
+  identifiant: ayvens.wd3.myworkdayjobs.com/AyvensCareers
+  site_carriere: https://www.ayvens.com/en-cp/careers/
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière devinée (aucun lien trouvé) ; board non vérifié (interdit par robots.txt)
+  detecte_le: '2026-12-08'
+BDO France:
+  ats: teamtailor
+  identifiant: recrutement.bdo.fr
+  site_carriere: https://recrutement.bdo.fr
+  careers_cfg: https://www.bdo.fr/fr-fr/carrieres
+  confiance: moyenne
+  detection: page carrière = Site carrière du tracker
+  detecte_le: '2026-12-14'
+BIC:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-09'
+BNP Paribas:
+  ats: null
+  identifiant: null
+  site_carriere: https://group.bnpparibas/emploi-carriere
+  careers_cfg: https://group.bnpparibas/emploi-carriere
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 3 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (group.bnpparibas)'
+  detecte_le: '2026-12-06'
+BPCE:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://recrutement.bpce.fr/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-09'
+Back Market:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.backmarket.fr)'
+  detecte_le: '2026-12-13'
+Bain Capital:
+  ats: workday
+  identifiant: baincapital.wd1.myworkdayjobs.com/External_Public
+  site_carriere: https://www.baincapital.com/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 28 offre(s) en ligne'
+  detecte_le: '2026-12-12'
+Bank of America:
+  ats: workday
+  identifiant: ghr.wd1.myworkdayjobs.com/lateral-us
+  site_carriere: https://careers.bankofamerica.com/en-us/students
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière devinée (aucun lien trouvé) ; identifiant « ghr.wd1.myworkdayjobs.com/lateral-us » ne ressemble pas au nom du cabinet ; board non vérifié
+    (interdit par robots.txt)
+  detecte_le: '2026-12-10'
+Banque de France:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.banque-france.fr)'
+  detecte_le: '2026-12-10'
+Barclays:
+  ats: null
+  identifiant: null
+  site_carriere: https://home.barclays/careers/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-10'
+Bayer:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.bayer.com)'
+  detecte_le: '2026-12-08'
+Bel:
+  ats: generic
+  identifiant: successfactors
+  site_carriere: https://jobs.groupe-bel.com/search/viewalljobs?searchResultView=LIST
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-06'
+BlaBlaCar:
+  ats: lever
+  identifiant: blablacar
+  site_carriere: https://jobs.blablacar.com/vacancies
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 7 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+BlackRock:
+  ats: generic
+  identifiant: radancy
+  site_carriere: https://careers.blackrock.com/search-jobs
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-15'
+Blackstone:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.blackstone.com)'
+  detecte_le: '2026-12-11'
+Bolloré:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.bollore.com)'
+  detecte_le: '2026-12-08'
+Bouygues:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.bouygues.com)'
+  detecte_le: '2026-12-06'
+Bouygues Construction:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 1 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.bouygues-construction.com)'
+  detecte_le: '2026-12-15'
+Bpifrance:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.bpifrance.fr)'
+  detecte_le: '2026-12-10'
+Brevo:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.brevo.com/careers/
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-14'
+Bridgepoint:
+  ats: smartrecruiters
+  identifiant: null
+  site_carriere: https://www.bridgepointgroup.com/about-us/joining-the-team/other-opportunities
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable ; SmartRecruiters détecté sans identifiant
+  detecte_le: '2026-12-11'
+Bristol Myers Squibb:
+  ats: workday
+  identifiant: bristolmyerssquibb.wd5.myworkdayjobs.com/BMS
+  site_carriere: https://careers.bms.com
+  careers_cfg: null
+  confiance: moyenne
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage) ; outil de
+    recrutement protégé par un anti-robot : collecte directe impossible (passer par Consultor / alertes) ; accès : bloqué (bristolmyerssquibb.wd5.myworkdayjobs.com)'
+  detecte_le: '2026-12-08'
+Brookfield:
+  ats: workday
+  identifiant: brookfield.wd5.myworkdayjobs.com/brookfield
+  site_carriere: https://www.brookfield.com/careers/life-at-brookfield
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 125 offre(s) en ligne'
+  detecte_le: '2026-12-12'
+Bryan, Garnier & Co:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; accès : certificat TLS refusé (www.bryangarnier.com) ; robots.txt (www.bryangarnier.com)'
+  detecte_le: '2026-12-15'
+Bureau Veritas:
+  ats: generic
+  identifiant: phenom
+  site_carriere: https://jobs.bureauveritas.com/fr/fr/
+  careers_cfg: https://www.bureauveritas.fr/nous-rejoindre
+  confiance: haute
+  detection: page carrière = Site carrière du tracker
+  detecte_le: '2026-12-06'
+CEA:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.cea.fr/recrutement/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-16'
+CMA CGM:
+  ats: none
+  identifiant: null
+  site_carriere: https://www.cmacgm-group.com/en/talents
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-07'
+CNES:
+  ats: generic
+  identifiant: digitalrecruiters:api
+  site_carriere: https://recrutement.cnes.fr/fr/annonces
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-16'
+CNP Assurances:
+  ats: generic
+  identifiant: talentsoft:cnp-recrute
+  site_carriere: https://cnp-recrute.talent-soft.com/accueil.aspx/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-10'
+CVC Capital Partners:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.cvc.com/about/working-at-cvc/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-11'
+Caisse des Dépôts:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.caissedesdepots.fr/recrutement/comment-nous-rejoindre/acceder-nos-offres-demploi-stage-et-apprentissage
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-10'
+Canal+:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.canalplusgroup.com/fr/join-us
+  careers_cfg: null
+  confiance: basse
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode
+    laissés vides ; accès : bloqué (jobs.canalplus.com)'
+  detecte_le: '2026-12-08'
+Capgemini:
+  ats: generic
+  identifiant: successfactors:capgemitecP3
+  site_carriere: https://www.capgemini.com/careers/career-paths/students-and-graduates/
+  careers_cfg: https://careers.capgemini.com
+  confiance: haute
+  detection: 'accès : robots.txt (career5.successfactors.eu)'
+  detecte_le: '2026-12-06'
+Carlyle:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.carlyle.com)'
+  detecte_le: '2026-12-11'
+Carmignac:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.carmignac.com/carrieres
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-10'
+Carrefour:
+  ats: null
+  identifiant: null
+  site_carriere: https://recrute.carrefour.fr
+  careers_cfg: https://recrute.carrefour.fr
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (recrute.carrefour.fr)'
+  detecte_le: '2026-12-06'
+Cegid:
+  ats: generic
+  identifiant: digitalrecruiters:api
+  site_carriere: https://jobs.cegid.com/en/annonces
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-16'
+Chanel:
+  ats: workday
+  identifiant: cc.wd3.myworkdayjobs.com/chanelcareers
+  site_carriere: https://cc.wd3.myworkdayjobs.com/chanelcareers
+  careers_cfg: https://cc.wd3.myworkdayjobs.com/chanelcareers
+  confiance: haute
+  detection: 'page carrière connue : lien direct vers le logiciel'
+  detecte_le: '2026-12-06'
+Cinven:
+  ats: null
+  identifiant: null
+  site_carriere: https://cinven.pinpointhq.com/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-11'
+Citi:
+  ats: workday
+  identifiant: citi.wd5.myworkdayjobs.com/2
+  site_carriere: https://jobs.citi.com/search-jobs
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière devinée (aucun lien trouvé) ; board non vérifié (interdit par robots.txt)
+  detecte_le: '2026-12-10'
+Clariane:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.clariane.com)'
+  detecte_le: '2026-12-15'
+Clarins:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; accès : robots.txt (www.clarins.com)'
+  detecte_le: '2026-12-06'
+Club Med:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-08'
+Coca-Cola Europacific Partners:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.cocacolaep.com)'
+  detecte_le: '2026-12-06'
+Coface:
+  ats: smartrecruiters
+  identifiant: Coface
+  site_carriere: https://careers.smartrecruiters.com/Coface/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 8 offre(s) en ligne'
+  detecte_le: '2026-12-10'
+Colas:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.colas.com/fr/nous-rejoindre
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides ; accès : robots.txt (careers.colasjobs.com)'
+  detecte_le: '2026-12-15'
+Contentsquare:
+  ats: lever
+  identifiant: contentsquare
+  site_carriere: https://jobs.lever.co/contentsquare/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 22 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Coty:
+  ats: generic
+  identifiant: successfactors
+  site_carriere: https://careers.coty.com/go/Open-Positions/8765801
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-06'
+Covivio:
+  ats: wttj
+  identifiant: covivio
+  site_carriere: https://www.covivio.eu/fr/talents/nous-rejoindre/
+  careers_cfg: null
+  confiance: moyenne
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; outil de recrutement protégé par un anti-robot : collecte directe impossible (passer par Consultor
+    / alertes) ; accès : bloqué (www.welcometothejungle.com)'
+  detecte_le: '2026-12-08'
+Criteo:
+  ats: workday
+  identifiant: criteo.wd3.myworkdayjobs.com/Criteo_Career_Site
+  site_carriere: https://careers.criteo.com/en/jobs/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-09'
+Crédit Agricole:
+  ats: generic
+  identifiant: talentsoft:casa-recrute
+  site_carriere: https://groupecreditagricole.jobs/fr/
+  careers_cfg: https://groupecreditagricole.jobs/fr/
+  confiance: haute
+  detection: page carrière = Site carrière du tracker ; signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-06'
+Crédit Agricole CIB:
+  ats: generic
+  identifiant: talentsoft:casa-recrute
+  site_carriere: https://groupecreditagricole.jobs/fr/nos-marques/credit-agricole-cib/nos-offres/
+  careers_cfg: null
+  confiance: haute
+  detection: signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-09'
+Crédit Mutuel Alliance Fédérale:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://recrutement.creditmutuel.fr/fr/nos_offres.html
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-09'
+DC Advisory:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.dcadvisory.com)'
+  detecte_le: '2026-12-11'
+Danone:
+  ats: generic
+  identifiant: icims:www
+  site_carriere: https://careers.danone.com/en-global/jobs.html
+  careers_cfg: https://careers.danone.com
+  confiance: haute
+  detection: 'signature trouvée seulement dans le code de la page ; accès : certificat TLS refusé (danonechina.avature.cn)'
+  detecte_le: '2026-12-06'
+Dassault Aviation:
+  ats: generic
+  identifiant: talentsoft:dassault-aviation-cand
+  site_carriere: https://dassault-aviation-cand.talent-soft.com/offre-de-emploi/emploi-stage-chef-de-projet-communication-marque-employeur-et-integration-groupe-f-h_15993.aspx
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-07'
+Dassault Systèmes:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.3ds.com/careers
+  careers_cfg: https://www.3ds.com/careers/our-teams/strategy
+  confiance: haute
+  detection: page carrière = Site carrière du tracker
+  detecte_le: '2026-12-06'
+Datadog:
+  ats: none
+  identifiant: null
+  site_carriere: https://careers.datadoghq.com/
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-14'
+Dataiku:
+  ats: greenhouse
+  identifiant: dataiku
+  site_carriere: https://job-boards.greenhouse.io/dataiku
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 31 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Decathlon:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.decathlon.com/blogs/careers
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-06'
+Deezer:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-13'
+Deutsche Bank:
+  ats: generic
+  identifiant: yello:db
+  site_carriere: https://careers.db.com/students-graduates/#/graduate/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-10'
+Devoteam:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.devoteam.com)'
+  detecte_le: '2026-12-14'
+Diageo:
+  ats: workday
+  identifiant: diageo.wd3.myworkdayjobs.com/Diageo_Careers
+  site_carriere: https://www.diageo.com/en/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-06'
+Dior:
+  ats: generic
+  identifiant: talentlink:emea3
+  site_carriere: https://www.dior.com/carrieres/
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière devinée (aucun lien trouvé)
+  detecte_le: '2026-12-06'
+Disney:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-15'
+Doctolib:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.doctolib.fr)'
+  detecte_le: '2026-12-13'
+EDF:
+  ats: generic
+  identifiant: talentsoft:edf-recrute
+  site_carriere: https://www.edf.fr/edf-recrute/etre-etudiant-chez-edf/alternance-stage-these-et-vie
+  careers_cfg: null
+  confiance: haute
+  detection: signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-06'
+EQT:
+  ats: greenhouse
+  identifiant: eqtpartners
+  site_carriere: https://job-boards.eu.greenhouse.io/eqtpartners
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 19 offre(s) en ligne'
+  detecte_le: '2026-12-11'
+Edenred:
+  ats: workday
+  identifiant: wd3.myworkdaysite.com/recruiting/edenpeople/Edenred_Careers
+  site_carriere: https://wd3.myworkdaysite.com/fr-FR/recruiting/edenpeople/Edenred_Careers
+  careers_cfg: null
+  confiance: haute
+  detection: board non vérifié (pas d'endpoint public)
+  detecte_le: '2026-12-08'
+Edmond de Rothschild:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.edmond-de-rothschild.com/en/careers
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-10'
+Egis:
+  ats: smartrecruiters
+  identifiant: my-applications
+  site_carriere: https://jobs.egis-group.com
+  careers_cfg: null
+  confiance: moyenne
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; identifiant « my-applications » ne ressemble pas au nom du cabinet ; board non vérifié (bloqué
+    (HTTP 200)) ; outil de recrutement protégé par un anti-robot : collecte directe impossible (passer par Consultor / alertes) ; accès : bloqué (jobs.smartrecruiters.com)'
+  detecte_le: '2026-12-07'
+Eiffage:
+  ats: workday
+  identifiant: eiffage.wd3.myworkdayjobs.com/eiffage_careers
+  site_carriere: https://eiffage.wd3.myworkdayjobs.com/eiffage_careers
+  careers_cfg: https://eiffage.wd3.myworkdayjobs.com/eiffage_careers
+  confiance: haute
+  detection: 'page carrière connue : lien direct vers le logiciel'
+  detecte_le: '2026-12-06'
+Ekimetrics:
+  ats: lever
+  identifiant: ekimetrics
+  site_carriere: https://jobs.lever.co/ekimetrics
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 31 offre(s) en ligne'
+  detecte_le: '2026-12-15'
+Elior:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.eliorgroup.com/career/job-offers
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-09'
+Elis:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://ch.elis.com/fr/groupe/rejoindre
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+Enedis:
+  ats: generic
+  identifiant: talentsoft:enedis-recrute
+  site_carriere: https://www.enedis.fr/hub-carriere
+  careers_cfg: null
+  confiance: haute
+  detection: signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-07'
+Engie:
+  ats: generic
+  identifiant: successfactors
+  site_carriere: https://jobs.engie.com/go/students-us/9419755/
+  careers_cfg: https://jobs.engie.com
+  confiance: haute
+  detection: 'accès : robots.txt (hcm55.sapsf.eu)'
+  detecte_le: '2026-12-06'
+Equans:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.equans.com)'
+  detecte_le: '2026-12-15'
+Eramet:
+  ats: generic
+  identifiant: successfactors
+  site_carriere: https://jobs.eramet.com/go/DECOUVREZ-TOUTES-NOS-OFFRES/8822101/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+EssilorLuxottica:
+  ats: generic
+  identifiant: successfactors
+  site_carriere: https://careers.essilorluxottica.com/search/
+  careers_cfg: https://careers.essilorluxottica.com
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-06'
+Estée Lauder Companies:
+  ats: generic
+  identifiant: eightfold:elcompanies
+  site_carriere: https://www.elcompanies.com/en/careers/research-and-development-jobs
+  careers_cfg: null
+  confiance: haute
+  detection: signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-06'
+Eurazeo:
+  ats: generic
+  identifiant: cornerstone:eurazeo
+  site_carriere: https://www.eurazeo.com/fr/groupe/carrieres/championing-your-talent
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-11'
+Eurofins Scientific:
+  ats: smartrecruiters
+  identifiant: Eurofins
+  site_carriere: https://careers.eurofins.com/students-and-graduates/
+  careers_cfg: https://careers.eurofins.com/fr/
+  confiance: haute
+  detection: 'page carrière = Site carrière du tracker ; board vérifié : 16 offre(s) en ligne'
+  detecte_le: '2026-12-06'
+Euronext:
+  ats: workday
+  identifiant: hrhub.wd3.myworkdayjobs.com/Euronext_Career_Page
+  site_carriere: https://www.euronext.com/en/about/careers/open-positions
+  careers_cfg: https://www.euronext.com/en/about/careers/open-positions
+  confiance: moyenne
+  detection: 'page carrière = Site carrière du tracker ; 3 page(s) refusée(s) par un anti-robot (non contourné) ; board non vérifié (bloqué (HTTP 429)) ; outil de
+    recrutement protégé par un anti-robot : collecte directe impossible (passer par Consultor / alertes) ; accès : bloqué (hrhub.wd3.myworkdayjobs.com)'
+  detecte_le: '2026-12-06'
+Eutelsat:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.eutelsat.com/group/careers
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-09'
+Evercore:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.evercore.com/careers/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-11'
+FDJ United:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; accès : certificat TLS refusé (www.groupefdj.com) ; robots.txt (www.groupefdj.com)'
+  detecte_le: '2026-12-08'
+FTI Consulting:
+  ats: workday
+  identifiant: fticonsulting.wd108.myworkdayjobs.com/FTIConsultingCareers
+  site_carriere: https://fticonsulting.wd108.myworkdayjobs.com/FTIConsultingCareers/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 222 offre(s) en ligne'
+  detecte_le: '2026-12-14'
+Ferrero:
+  ats: generic
+  identifiant: successfactors:ferreroint
+  site_carriere: https://www.ferrerocareers.com/int/en/
+  careers_cfg: null
+  confiance: haute
+  detection: 'accès : robots.txt (career5.successfactors.eu)'
+  detecte_le: '2026-12-06'
+Finexsi:
+  ats: none
+  identifiant: null
+  site_carriere: https://finexsi.eu/carriere/
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-14'
+Fnac Darty:
+  ats: none
+  identifiant: null
+  site_carriere: https://www.fnacdarty.com/talents/
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-09'
+Forvia:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.forvia.com)'
+  detecte_le: '2026-12-08'
+Forvis Mazars:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://careers-be.forvismazars.com/jobs/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-14'
+Framatome:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.framatome.com)'
+  detecte_le: '2026-12-07'
+France Télévisions:
+  ats: generic
+  identifiant: successfactors
+  site_carriere: https://recrutement.francetelevisions.fr/go/Nos-offres-d&apos;emploi/8993455/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+GE Vernova:
+  ats: workday
+  identifiant: gevernova.wd5.myworkdayjobs.com/Vernova_ExternalSite
+  site_carriere: https://careers.gevernova.com/fr/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-07'
+GRTgaz:
+  ats: generic
+  identifiant: talentsoft:natran-recrute
+  site_carriere: https://natran-coll.talent-soft.com/accueil.aspx
+  careers_cfg: null
+  confiance: basse
+  detection: site officiel inaccessible ou non vérifié
+  detecte_le: '2026-12-07'
+GSK:
+  ats: generic
+  identifiant: phenom
+  site_carriere: https://www.gsk.com/en-gb/careers/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-07'
+Galeries Lafayette:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-06'
+Gecina:
+  ats: workday
+  identifiant: gecina.wd3.myworkdayjobs.com/GecinaExterne
+  site_carriere: https://www.gecina.fr/fr/rejoignez-nous
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (interdit par robots.txt) ; accès : robots.txt (gecina.wd3.myworkdayjobs.com)'
+  detecte_le: '2026-12-08'
+General Atlantic:
+  ats: greenhouse
+  identifiant: generalatlantic
+  site_carriere: https://www.generalatlantic.com/careers/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 14 offre(s) en ligne'
+  detecte_le: '2026-12-12'
+Generali France:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.generali.fr)'
+  detecte_le: '2026-12-09'
+Getlink:
+  ats: recruitee
+  identifiant: jobs.getlinkgroup.com
+  site_carriere: https://jobs.getlinkgroup.com/?locale=fr_FR
+  careers_cfg: null
+  confiance: moyenne
+  detection: signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-08'
+Goldman Sachs:
+  ats: generic
+  identifiant: avature:recruiting360
+  site_carriere: https://www.goldmansachs.com/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'signature trouvée seulement dans le code de la page ; accès : robots.txt (higher.gs.com)'
+  detecte_le: '2026-12-10'
+Google:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-14'
+Grant Thornton:
+  ats: wttj
+  identifiant: grant-thornton
+  site_carriere: https://www.grantthornton.fr/fr/people-culture/nous-rejoindre/
+  careers_cfg: null
+  confiance: moyenne
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; outil de recrutement protégé par un anti-robot : collecte directe impossible (passer par Consultor
+    / alertes) ; accès : bloqué (www.welcometothejungle.com)'
+  detecte_le: '2026-12-14'
+Groupama:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-10'
+Groupe ADP:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.groupeadp.fr)'
+  detecte_le: '2026-12-08'
+Groupe Avril:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; accès : certificat TLS refusé (www.groupeavril.com) ; robots.txt (www.groupeavril.com)'
+  detecte_le: '2026-12-15'
+Groupe Casino:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.plesio.fr/equipe/formation-et-gestion-de-carriere/
+  careers_cfg: null
+  confiance: basse
+  detection: '2 page(s) refusée(s) par un anti-robot (non contourné) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode
+    laissés vides ; accès : bloqué (recrute.groupe-casino.fr)'
+  detecte_le: '2026-12-06'
+Groupe Rocher:
+  ats: none
+  identifiant: null
+  site_carriere: https://groupe-rocher.com/candidats/10-raisons-de-nous-rejoindre
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-06'
+HSBC:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.hsbc.com/careers/life-at-hsbc
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-09'
+Havas:
+  ats: workday
+  identifiant: wd3.myworkdaysite.com/recruiting/havas/GroupExternalCareerSite
+  site_carriere: https://www.havas.com/who-we-are/our-careers/
+  careers_cfg: null
+  confiance: haute
+  detection: board non vérifié (pas d'endpoint public)
+  detecte_le: '2026-12-08'
+Heineken:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière introuvable ; accès : robots.txt (careers.theheinekencompany.com, www.theheinekencompany.com)'
+  detecte_le: '2026-12-06'
+Hermès:
+  ats: null
+  identifiant: null
+  site_carriere: https://talents.hermes.com/fr-FR/sites/CX
+  careers_cfg: https://talents.hermes.com/
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-06'
+Hg:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.hgcapital.com/life-at-hg
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-12'
+Houlihan Lokey:
+  ats: workday
+  identifiant: hl.wd1.myworkdayjobs.com/Campus
+  site_carriere: https://hl.com/careers/
+  careers_cfg: null
+  confiance: moyenne
+  detection: 'identifiant « hl.wd1.myworkdayjobs.com/Campus » ne ressemble pas au nom du cabinet ; board non vérifié (trop de requêtes (429) : domaine mis de côté
+    pour ce passage)'
+  detecte_le: '2026-12-11'
+Hugging Face:
+  ats: generic
+  identifiant: workable:huggingface
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière introuvable ; 6 page(s) refusée(s) par un anti-robot (non contourné) ; outil de recrutement protégé par un anti-robot : collecte directe
+    impossible (passer par Consultor / alertes) ; accès : bloqué (apply.workable.com, huggingface.co)'
+  detecte_le: '2026-12-14'
+IK Partners:
+  ats: recruitee
+  identifiant: ikpartners.recruitee.com
+  site_carriere: https://ikpartners.com/careers/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 2 offre(s) en ligne'
+  detecte_le: '2026-12-12'
+ING:
+  ats: workday
+  identifiant: ing.wd3.myworkdayjobs.com/ICSGBLCOR
+  site_carriere: https://careers.ing.com/en/search-jobs
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-15'
+Icade:
+  ats: generic
+  identifiant: talentsoft:icade-career
+  site_carriere: https://icade-career.talent-soft.com/offre-de-emploi/liste-offres.aspx
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+Iliad:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.iliad.fr/carrieres
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-08'
+Imerys:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.imerys.com)'
+  detecte_le: '2026-12-08'
+InVivo:
+  ats: generic
+  identifiant: talentsoft:invivo-recrute
+  site_carriere: https://www.invivo-group.com/fr/carrieres/nos-offres-demploi
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-15'
+InfraVia Capital Partners:
+  ats: null
+  identifiant: null
+  site_carriere: https://infraviacapital.com/life-at-infravia-culture/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-12'
+Ipsen:
+  ats: workday
+  identifiant: ipsen.wd103.myworkdayjobs.com/Ipsen_Careers
+  site_carriere: https://www.ipsen.com/careers/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-08'
+Ipsos:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.ipsos.com/fr-fr/rejoindre-ipsos
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-08'
+J.P. Morgan:
+  ats: generic
+  identifiant: yello:jpmc
+  site_carriere: https://www.jpmorganchase.com/careers/explore-opportunities/students-and-graduates
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-10'
+JCDecaux:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.jcdecaux.com/talent/careers
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-08'
+Jefferies:
+  ats: generic
+  identifiant: oleeo:jefferies
+  site_carriere: https://www.jefferies.com/careers/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-11'
+Johnson & Johnson:
+  ats: workday
+  identifiant: jj.wd5.myworkdayjobs.com/JJ
+  site_carriere: https://www.careers.jnj.com/en/early-career-programs/internships/
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière devinée (aucun lien trouvé) ; identifiant « jj.wd5.myworkdayjobs.com/JJ » ne ressemble pas au nom du cabinet ; board non vérifié (interdit
+    par robots.txt)
+  detecte_le: '2026-12-08'
+KKR:
+  ats: greenhouse
+  identifiant: stage
+  site_carriere: https://www.kkr.com/careers
+  careers_cfg: null
+  confiance: moyenne
+  detection: 'identifiant « stage » ne ressemble pas au nom du cabinet ; board vérifié : 124 offre(s) en ligne'
+  detecte_le: '2026-12-11'
+KNDS:
+  ats: teamtailor
+  identifiant: kndsuk.teamtailor.com
+  site_carriere: https://kndsuk.teamtailor.com/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 13 offre(s) en ligne'
+  detecte_le: '2026-12-07'
+Keensight Capital:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-12'
+Keolis:
+  ats: generic
+  identifiant: successfactors
+  site_carriere: https://careers.keolis.com/go/_/9278001/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-07'
+Kepler Cheuvreux:
+  ats: teamtailor
+  identifiant: keplercheuvreux.teamtailor.com
+  site_carriere: https://keplercheuvreux.teamtailor.com/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 3 offre(s) en ligne'
+  detecte_le: '2026-12-16'
+Kering:
+  ats: workday
+  identifiant: kering.wd3.myworkdayjobs.com/Kering
+  site_carriere: https://www.kering.com/fr/talent/offres-d-emploi/europe/balenciaga-events-intern-march-2027-fm/
+  careers_cfg: https://www.kering.com
+  confiance: haute
+  detection: board non vérifié (bloqué (HTTP 429))
+  detecte_le: '2026-12-06'
+Klépierre:
+  ats: generic
+  identifiant: oracle:fa-ewfm-saasfaprod1.fa.ocs.oraclecloud.com
+  site_carriere: https://fa-ewfm-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/fr/sites/klepierre
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+L'Occitane:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-15'
+L'Oréal:
+  ats: generic
+  identifiant: radancy
+  site_carriere: https://careers.loreal.com/en/internship-apprenticeship
+  careers_cfg: https://careers.loreal.com
+  confiance: haute
+  detection: 'accès : robots.txt (careers.loreal.com)'
+  detecte_le: '2026-12-06'
+LBO France:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.lbofrance.com/nous-contacter/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-12'
+LVMH:
+  ats: none
+  identifiant: null
+  site_carriere: https://www.lvmh.com/fr/nous-rejoindre/nos-offres
+  careers_cfg: https://www.lvmh.com/fr/nous-rejoindre/nos-offres
+  confiance: moyenne
+  detection: page carrière = Site carrière du tracker
+  detecte_le: '2026-12-06'
+La Banque Postale:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.labanquepostale.com)'
+  detecte_le: '2026-12-09'
+La Poste:
+  ats: generic
+  identifiant: successfactors
+  site_carriere: https://recrutement.lapostegroupe.com/offres/
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-06'
+Lacoste:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.lacoste.com)'
+  detecte_le: '2026-12-06'
+Lactalis:
+  ats: generic
+  identifiant: successfactors:groupelact
+  site_carriere: https://jobs.lactalisexperience.fr/search/?createNewAlert=false&q=&locationsearch=&optionsFacetsDD_shifttype=&optionsFacetsDD_department=
+  careers_cfg: null
+  confiance: haute
+  detection: 'accès : robots.txt (career5.successfactors.eu)'
+  detecte_le: '2026-12-06'
+Lagardère:
+  ats: teamtailor
+  identifiant: careers.lagardere.com
+  site_carriere: https://careers.lagardere.com/jobs
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-09'
+Lazard:
+  ats: generic
+  identifiant: oracle:icbpjb.fa.ocs.oraclecloud.com
+  site_carriere: https://icbpjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/LazardProfessionalCareers/jobs
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-10'
+Leboncoin:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.leboncoin.fr)'
+  detecte_le: '2026-12-13'
+Ledger:
+  ats: ashby
+  identifiant: ledger
+  site_carriere: https://careers.ledger.com/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 17 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Ledouble:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.ledouble.fr/nous-rejoindre/
+  careers_cfg: https://www.ledouble.fr/nous-rejoindre/
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; accès : robots.txt (www.ledouble.fr)'
+  detecte_le: '2026-12-14'
+Legrand:
+  ats: generic
+  identifiant: oracle:iadugs.fa.ocs.oraclecloud.com
+  site_carriere: https://www.legrand.com/fr/carrieres/rejoignez-nous/nos-offres-demploi
+  careers_cfg: https://www.legrandgroup.com
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-06'
+Les Mousquetaires:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-06'
+Lincoln International:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.lincolninternational.com/careers-and-culture/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-15'
+Longchamp:
+  ats: workday
+  identifiant: longchamp.wd116.myworkdayjobs.com/Longchamp_Careers
+  site_carriere: https://www.longchamp.com/us/en/maison-longchamp/careers/recruitment.html
+  careers_cfg: null
+  confiance: haute
+  detection: board non vérifié (bloqué (HTTP 429))
+  detecte_le: '2026-12-06'
+M6:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.groupem6.fr/offres/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-09'
+MAIF:
+  ats: generic
+  identifiant: talentsoft:privacy-sdk
+  site_carriere: https://entreprise.maif.fr/rejoignez-nous
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-10'
+MBDA:
+  ats: workday
+  identifiant: mbda.wd3.myworkdayjobs.com/MBDA-Italy
+  site_carriere: https://mbda.wd3.myworkdayjobs.com/MBDA-Italy
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière introuvable ; 3 page(s) refusée(s) par un anti-robot (non contourné) ; board non vérifié (trop de requêtes (429) : domaine mis de côté
+    pour ce passage) ; accès : bloqué (www.mbda-systems.com)'
+  detecte_le: '2026-12-07'
+MSD:
+  ats: workday
+  identifiant: msd.wd5.myworkdayjobs.com/SearchJobs
+  site_carriere: https://jobs.msd.com/gb/en
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (interdit par robots.txt) ; accès : robots.txt (msd.wd5.myworkdayjobs.com)'
+  detecte_le: '2026-12-07'
+Macif:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.macif.fr)'
+  detecte_le: '2026-12-10'
+Malakoff Humanis:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://carrieres.malakoffhumanis.com/offre-de-emploi/liste-toutes-offres.aspx?all=1&mode=layer
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-10'
+Malt:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.malt.fr)'
+  detecte_le: '2026-12-13'
+ManoMano:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.manomano.fr)'
+  detecte_le: '2026-12-13'
+Mars:
+  ats: generic
+  identifiant: phenom
+  site_carriere: https://jobs.kellanova.com/go/View-All-Jobs/9476800/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-06'
+Meridiam:
+  ats: recruitee
+  identifiant: meridiam.recruitee.com
+  site_carriere: https://www.meridiam.com/careers/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 5 offre(s) en ligne'
+  detecte_le: '2026-12-12'
+Michelin:
+  ats: workday
+  identifiant: michelinhr.wd3.myworkdayjobs.com/Michelin
+  site_carriere: https://recrutement.michelin.fr/votre-carriere-chez-michelin/alternance-stage
+  careers_cfg: https://recrutement.michelin.fr/fr/etudiants/vos-opportunites_france
+  confiance: haute
+  detection: 'page carrière = Site carrière du tracker ; board vérifié : 694 offre(s) en ligne'
+  detecte_le: '2026-12-06'
+Microsoft:
+  ats: null
+  identifiant: null
+  site_carriere: https://careers.microsoft.com/v2/global/en/home.html
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-14'
+Mirakl:
+  ats: greenhouse
+  identifiant: mirakl
+  site_carriere: https://www.mirakl.com/company/careers/jobs/
+  careers_cfg: null
+  confiance: haute
+  detection: 'signature trouvée seulement dans le code de la page ; board vérifié : 25 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Mirova:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.mirova.com/fr/nous-rejoindre
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-12'
+Mistral AI:
+  ats: ashby
+  identifiant: mistral.ai
+  site_carriere: https://mistral.ai/careers/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 291 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Moelis:
+  ats: workday
+  identifiant: moelis.wd1.myworkdayjobs.com/Experienced-Hires
+  site_carriere: https://www.moelis.com/careers/working-at-moelis/
+  careers_cfg: null
+  confiance: haute
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage) ; accès :
+    bloqué (moelis-careers.tal.net)'
+  detecte_le: '2026-12-11'
+Mondelez:
+  ats: workday
+  identifiant: wd3.myworkdaysite.com/recruiting/mdlz/External
+  site_carriere: https://www.mondelezinternational.com/careers/career-areas/
+  careers_cfg: null
+  confiance: moyenne
+  detection: identifiant « wd3.myworkdaysite.com/recruiting/mdlz/External » ne ressemble pas au nom du cabinet ; board non vérifié (pas d'endpoint public)
+  detecte_le: '2026-12-06'
+Montagu:
+  ats: null
+  identifiant: null
+  site_carriere: https://montagu.com/life-at-montagu/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-12'
+Morgan Stanley:
+  ats: generic
+  identifiant: eightfold:morganstanley
+  site_carriere: https://www.morganstanley.com/careers/career-opportunities-search
+  careers_cfg: null
+  confiance: moyenne
+  detection: signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-10'
+Murex:
+  ats: workday
+  identifiant: murex.wd3.myworkdayjobs.com/MurexCareerPage1
+  site_carriere: https://murex.wd3.myworkdayjobs.com/MurexCareerPage1
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière introuvable ; board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-16'
+Natixis CIB:
+  ats: null
+  identifiant: null
+  site_carriere: https://natixis.groupebpce.com/carrieres
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-09'
+Naval Group:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.naval-group.com/fr/nous-rejoindre
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-07'
+Neoen:
+  ats: generic
+  identifiant: digitalrecruiters:api
+  site_carriere: https://careers.neoen.com/fr/annonces
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-09'
+Nestlé:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.nestle.com)'
+  detecte_le: '2026-12-06'
+Nexans:
+  ats: wttj
+  identifiant: nexans
+  site_carriere: https://career.nexans.com/?locale=en_US
+  careers_cfg: null
+  confiance: moyenne
+  detection: signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-08'
+Nexity:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.nexity.fr)'
+  detecte_le: '2026-12-08'
+Nomura:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.nomura.com/careers/
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-15'
+Novartis:
+  ats: workday
+  identifiant: novartis.wd3.myworkdayjobs.com/novartis_careers
+  site_carriere: https://novartis.wd3.myworkdayjobs.com/novartis_careers
+  careers_cfg: https://novartis.wd3.myworkdayjobs.com/novartis_careers
+  confiance: haute
+  detection: 'page carrière connue : lien direct vers le logiciel'
+  detecte_le: '2026-12-06'
+OPmobility:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.opmobility.com/join-us/job-openings
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-09'
+OVHcloud:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-09'
+Oddo BHF:
+  ats: none
+  identifiant: null
+  site_carriere: https://www.oddo-bhf.com/careers/
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-10'
+Omnes Capital:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.omnescapital.com/culture-and-careers
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-12'
+Orange:
+  ats: generic
+  identifiant: icims:careers-orange
+  site_carriere: https://orange.jobs/gb/en/search-results
+  careers_cfg: https://orange.jobs/fr/fr/etudiant/stages-france
+  confiance: haute
+  detection: page carrière = Site carrière du tracker ; signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-06'
+Orano:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://jobs.orano.group/fr_FR/jobs/SearchJobs
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-07'
+Owkin:
+  ats: ashby
+  identifiant: owkin
+  site_carriere: https://www.owkin.com/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 6 offre(s) en ligne'
+  detecte_le: '2026-12-14'
+PAI Partners:
+  ats: recruitee
+  identifiant: paipartners.recruitee.com
+  site_carriere: https://careers.paipartners.com/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 5 offre(s) en ligne'
+  detecte_le: '2026-12-11'
+PJT Partners:
+  ats: workday
+  identifiant: pjtpartners.wd1.myworkdayjobs.com/Careers
+  site_carriere: https://www.pjtpartners.com/careers
+  careers_cfg: null
+  confiance: moyenne
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage) ; outil de
+    recrutement protégé par un anti-robot : collecte directe impossible (passer par Consultor / alertes) ; accès : bloqué (pjtpartners.wd1.myworkdayjobs.com)'
+  detecte_le: '2026-12-11'
+Partech:
+  ats: lever
+  identifiant: agicap
+  site_carriere: https://portfoliojobs.partechpartners.com/jobs
+  careers_cfg: null
+  confiance: moyenne
+  detection: 'identifiant « agicap » ne ressemble pas au nom du cabinet ; signature trouvée seulement dans le code de la page ; board vérifié : 23 offre(s) en ligne'
+  detecte_le: '2026-12-12'
+Partners Group:
+  ats: smartrecruiters
+  identifiant: PartnersGroupAG
+  site_carriere: https://www.partnersgroup.com/en/careers/open-positions/partners-group
+  careers_cfg: null
+  confiance: haute
+  detection: board non vérifié (HTTP 200)
+  detecte_le: '2026-12-12'
+PayFit:
+  ats: teamtailor
+  identifiant: careers.payfit.com
+  site_carriere: https://careers.payfit.com/jobs
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-13'
+Pennylane:
+  ats: ashby
+  identifiant: pennylane
+  site_carriere: https://www.pennylane.com/fr/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 206 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+PepsiCo:
+  ats: generic
+  identifiant: icims:uscareers-pepsico
+  site_carriere: https://www.pepsicojobs.com/main/jobs
+  careers_cfg: null
+  confiance: haute
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.pepsico.com)'
+  detecte_le: '2026-12-06'
+Perella Weinberg:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (pwpartners.com)'
+  detecte_le: '2026-12-11'
+Permira:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.permira.com/people/life-at-permira
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-12'
+Pernod Ricard:
+  ats: workday
+  identifiant: pernodricard.wd3.myworkdayjobs.com/pernod-ricard
+  site_carriere: https://pernodricard.wd3.myworkdayjobs.com/pernod-ricard
+  careers_cfg: https://pernodricard.wd3.myworkdayjobs.com/pernod-ricard
+  confiance: haute
+  detection: 'page carrière connue : lien direct vers le logiciel'
+  detecte_le: '2026-12-06'
+Peugeot Invest:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-12'
+Pfizer:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.pfizer.com)'
+  detecte_le: '2026-12-07'
+Pierre Fabre:
+  ats: workday
+  identifiant: pierrefabre.wd3.myworkdayjobs.com/External_Career_Site
+  site_carriere: https://www.pierre-fabre.com/en/join-us
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-07'
+Pluxee:
+  ats: workday
+  identifiant: pluxee.wd3.myworkdayjobs.com/Pluxee_Career_Site
+  site_carriere: https://www.pluxeegroup.com/careers/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-15'
+Procter & Gamble:
+  ats: workday
+  identifiant: pg.wd5.myworkdayjobs.com/1000
+  site_carriere: https://www.pgcareers.com/us/en
+  careers_cfg: null
+  confiance: moyenne
+  detection: identifiant « pg.wd5.myworkdayjobs.com/1000 » ne ressemble pas au nom du cabinet ; board non vérifié (interdit par robots.txt)
+  detecte_le: '2026-12-06'
+Publicis Groupe:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.publicisgroupe.com/fr/le-groupe/carrieres/presentation
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-06'
+Puig:
+  ats: generic
+  identifiant: successfactors:Puig
+  site_carriere: https://careers.puig.com/en
+  careers_cfg: null
+  confiance: moyenne
+  detection: signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-06'
+Qonto:
+  ats: ashby
+  identifiant: qonto
+  site_carriere: https://qonto.com/fr/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 60 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Quadient:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.quadient.com/en-us/careers/job-categories
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-15'
+RATP:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.ratp.fr)'
+  detecte_le: '2026-12-06'
+RTE:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.rte-france.com/carrieres/alternance-stage
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-07'
+Renault:
+  ats: workday
+  identifiant: alliancewd.wd3.myworkdayjobs.com/renault-group-careers
+  site_carriere: https://www.renaultgroup.com/carrieres-renault/nos-offres-monde/
+  careers_cfg: https://www.renaultgroup.com
+  confiance: haute
+  detection: board non vérifié (interdit par robots.txt)
+  detecte_le: '2026-12-06'
+Rexel:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.rexel.com/fr/carrieres
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-08'
+Richemont:
+  ats: workday
+  identifiant: richemont.wd3.myworkdayjobs.com/richemont
+  site_carriere: https://careers.richemont.com/en/jobs/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-06'
+Roche:
+  ats: workday
+  identifiant: roche.wd3.myworkdayjobs.com/roche-ext
+  site_carriere: https://careers.roche.com/global/en
+  careers_cfg: null
+  confiance: haute
+  detection: board non vérifié (interdit par robots.txt)
+  detecte_le: '2026-12-07'
+Roquette:
+  ats: workday
+  identifiant: roquette.wd3.myworkdayjobs.com/External
+  site_carriere: https://www.roquette.com/careers/job-opportunities
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-15'
+Rothschild & Co:
+  ats: workday
+  identifiant: rothschildandco.wd3.myworkdayjobs.com/RothschildAndCo_Lateral
+  site_carriere: https://www.rothschildandco.com/en/careers/students-and-graduates/opportunities/
+  careers_cfg: null
+  confiance: haute
+  detection: board non vérifié (interdit par robots.txt)
+  detecte_le: '2026-12-10'
+Rubis:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-08'
+Rémy Cointreau:
+  ats: none
+  identifiant: null
+  site_carriere: https://www.remy-cointreau.com/fr/talents/
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-09'
+SAP:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; accès : robots.txt (www.sap.com)'
+  detecte_le: '2026-12-16'
+SCOR:
+  ats: generic
+  identifiant: oracle:fa-errt-saasfaprod1.fa.ocs.oraclecloud.com
+  site_carriere: https://www.scor.com/en/careers/why-join-us
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-10'
+SEB:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.groupeseb.com/fr/node/913
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-09'
+SFR:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://recrutement.sfr.com/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+SMCP:
+  ats: smartrecruiters
+  identifiant: null
+  site_carriere: https://www.smcp.com/fr/talents/
+  careers_cfg: null
+  confiance: moyenne
+  detection: SmartRecruiters détecté sans identifiant ; signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-15'
+SNCF:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.groupe-sncf.com)'
+  detecte_le: '2026-12-06'
+STMicroelectronics:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; accès : robots.txt (www.st.com)'
+  detecte_le: '2026-12-06'
+Safran:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.safran-group.com
+  careers_cfg: https://www.safran-group.com
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.safran-group.com)'
+  detecte_le: '2026-12-06'
+Sagard:
+  ats: workday
+  identifiant: sagardholdings.wd10.myworkdayjobs.com/sagardcareers
+  site_carriere: https://www.sagard.com/pcareers2023/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 35 offre(s) en ligne'
+  detecte_le: '2026-12-12'
+Saint-Gobain:
+  ats: null
+  identifiant: null
+  site_carriere: https://joinus.saint-gobain.com
+  careers_cfg: https://joinus.saint-gobain.com
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (joinus.saint-gobain.com)'
+  detecte_le: '2026-12-06'
+Salesforce:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.salesforce.com/company/careers/university/internships/
+  careers_cfg: null
+  confiance: basse
+  detection: '4 page(s) refusée(s) par un anti-robot (non contourné) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode
+    laissés vides ; accès : bloqué (careers.salesforce.com, www.salesforce.com)'
+  detecte_le: '2026-12-14'
+Sanofi:
+  ats: workday
+  identifiant: sanofi.wd3.myworkdayjobs.com/SanofiCareers
+  site_carriere: https://jobs.sanofi.com/en/search_jobs/stage/20874/1/1
+  careers_cfg: https://jobs.sanofi.com/en/search_jobs/stage/20874/1/1
+  confiance: moyenne
+  detection: 'page carrière = Site carrière du tracker ; signature trouvée seulement dans le code de la page ; board non vérifié (trop de requêtes (429) : domaine
+    mis de côté pour ce passage)'
+  detecte_le: '2026-12-06'
+Sartorius:
+  ats: workday
+  identifiant: sartorius.wd3.myworkdayjobs.com/sartoriuscareers
+  site_carriere: https://www.sartorius.com/en/company/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-08'
+Saur:
+  ats: workday
+  identifiant: saur.wd103.myworkdayjobs.com/SAUR-Career
+  site_carriere: https://www.saur.com/en/careers/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-15'
+Savencia:
+  ats: generic
+  identifiant: oracle:eoct.fa.em2.oraclecloud.com
+  site_carriere: https://eoct.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/fr/sites/careers/jobs?mode=location
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-06'
+Schneider Electric:
+  ats: generic
+  identifiant: taleo:schneiderele
+  site_carriere: https://careers.se.com/jobs
+  careers_cfg: https://careers.se.com
+  confiance: moyenne
+  detection: '2 page(s) refusée(s) par un anti-robot (non contourné) ; signature trouvée seulement dans le code de la page ; outil de recrutement protégé par un anti-robot
+    : collecte directe impossible (passer par Consultor / alertes) ; accès : bloqué (careers.se.com)'
+  detecte_le: '2026-12-06'
+Sephora:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.sephora.fr)'
+  detecte_le: '2026-12-15'
+Servier:
+  ats: null
+  identifiant: null
+  site_carriere: https://servier.com/carrieres/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-07'
+Seven2:
+  ats: wttj
+  identifiant: seven2
+  site_carriere: https://seven2.welcomekit.co/
+  careers_cfg: null
+  confiance: haute
+  detection: 'accès : robots.txt (www.welcometothejungle.com)'
+  detecte_le: '2026-12-11'
+Shift Technology:
+  ats: greenhouse
+  identifiant: shifttechnology
+  site_carriere: https://www.shift-technology.com/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 15 offre(s) en ligne'
+  detecte_le: '2026-12-13'
+Siemens:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://jobs.siemens.com/fr_FR/externaljobs/SearchJobs/?42392=%5B67940248%5D&42392_format=17551&listFilterMode=1&folderRecordsPerPage=6
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-07'
+Siparex:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: page carrière introuvable
+  detecte_le: '2026-12-12'
+Société Générale:
+  ats: generic
+  identifiant: taleo:socgen
+  site_carriere: https://careers.societegenerale.com/rechercher
+  careers_cfg: https://careers.societegenerale.com
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-06'
+Sodexo:
+  ats: smartrecruiters
+  identifiant: Sodexo
+  site_carriere: https://www.sodexo.com/working-at-sodexo/find-a-job
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 10 offre(s) en ligne'
+  detecte_le: '2026-12-08'
+Soitec:
+  ats: generic
+  identifiant: icims:careers-soitec
+  site_carriere: https://careers-soitec.icims.com/jobs/search
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+Solvay:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.solvay.com/en/career/job-opportunities
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-07'
+Sopra Steria:
+  ats: smartrecruiters
+  identifiant: SopraSteria1
+  site_carriere: https://careers.soprasteria.com/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 0 offre(s) en ligne'
+  detecte_le: '2026-12-08'
+Sorare:
+  ats: null
+  identifiant: null
+  site_carriere: https://sorare.com/carrieres
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-13'
+Sorgem:
+  ats: none
+  identifiant: null
+  site_carriere: https://sorgem.com/nous-rejoindre/
+  careers_cfg: https://sorgem.com/nous-rejoindre/
+  confiance: moyenne
+  detection: page carrière = Site carrière du tracker
+  detecte_le: '2026-12-14'
+Spendesk:
+  ats: teamtailor
+  identifiant: career.spendesk.com
+  site_carriere: https://career.spendesk.com/fr/jobs
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-13'
+Spie:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.spie.com/fr/rejoindre-spie
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-08'
+Stellantis:
+  ats: null
+  identifiant: null
+  site_carriere: https://careers.stellantis.com/career-areas-2/
+  careers_cfg: https://careers.stellantis.com
+  confiance: basse
+  detection: '4 page(s) refusée(s) par un anti-robot (non contourné) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode
+    laissés vides ; accès : bloqué (careers.stellantis.com)'
+  detecte_le: '2026-12-06'
+Stripe:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://stripe.com/careers/search
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-14'
+Suez:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.suez.com)'
+  detecte_le: '2026-12-07'
+Swile:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.swile.co/careers
+  careers_cfg: null
+  confiance: basse
+  detection: '1 page(s) refusée(s) par un anti-robot (non contourné) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode
+    laissés vides ; accès : bloqué (www.welcometothejungle.com)'
+  detecte_le: '2026-12-13'
+TF1:
+  ats: null
+  identifiant: null
+  site_carriere: https://groupe-tf1.fr/fr/talents/notre-politique-rh
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-09'
+TPG:
+  ats: greenhouse
+  identifiant: tpgcareers
+  site_carriere: https://job-boards.greenhouse.io/tpgcareers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 9 offre(s) en ligne'
+  detecte_le: '2026-12-12'
+Talan:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.talan.com/americas/fr/nos-offres-demploi
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-14'
+Technip Energies:
+  ats: generic
+  identifiant: oracle:hcxg.fa.em2.oraclecloud.com
+  site_carriere: https://hcxg.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs
+  careers_cfg: null
+  confiance: haute
+  detection: '3 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.ten.com)'
+  detecte_le: '2026-12-09'
+Teleperformance:
+  ats: generic
+  identifiant: icims:careerseng-teleperformance
+  site_carriere: https://www.tp.com/en-us/careers/work-from-home-opportunity/
+  careers_cfg: null
+  confiance: basse
+  detection: site officiel inaccessible ou non vérifié
+  detecte_le: '2026-12-08'
+Tereos:
+  ats: generic
+  identifiant: cornerstone:tereos
+  site_carriere: https://tereos.com/fr/carrieres/
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-15'
+Thales:
+  ats: workday
+  identifiant: thales.wd3.myworkdayjobs.com/Careers
+  site_carriere: https://careers.thalesgroup.com/global/en/search-results
+  careers_cfg: https://careers.thalesgroup.com/fr/fr
+  confiance: moyenne
+  detection: 'page carrière = Site carrière du tracker ; signature trouvée seulement dans le code de la page ; board non vérifié (trop de requêtes (429) : domaine
+    mis de côté pour ce passage)'
+  detecte_le: '2026-12-06'
+The Coca-Cola Company:
+  ats: teamtailor
+  identifiant: jvalle.teamtailor.com
+  site_carriere: https://www.coca-colacompany.com/careers/job-search/systemjobs
+  careers_cfg: null
+  confiance: moyenne
+  detection: 'identifiant « jvalle.teamtailor.com » ne ressemble pas au nom du cabinet ; board vérifié : 20 offre(s) en ligne'
+  detecte_le: '2026-12-06'
+Tikehau Capital:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.tikehaucapital.com/en/careers
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-11'
+TotalEnergies:
+  ats: generic
+  identifiant: oracle:fa-eocc-saasfaprod1.fa.ocs.oraclecloud.com
+  site_carriere: https://jobs.totalenergies.com/fr_FR/careers/SearchJobs
+  careers_cfg: https://jobs.totalenergies.com/fr_FR/careers/SearchJobsFiltered?domain=2&domainName=Strategy+Economics+Business
+  confiance: haute
+  detection: page carrière = Site carrière du tracker
+  detecte_le: '2026-12-06'
+Transdev:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.transdev.com/nous-rejoindre
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-07'
+UBS:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.ubs.com/global/en/careers/professional-careers.html
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-11'
+Ubisoft:
+  ats: generic
+  identifiant: site maison
+  site_carriere: https://www.ubisoft.com/en-us/company/careers/our-jobs
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+Unibail-Rodamco-Westfield:
+  ats: workday
+  identifiant: urw.wd3.myworkdayjobs.com/urw_career_site
+  site_carriere: https://westfieldgroup.com/join-us/international-graduate-program
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-06'
+Unilever:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.unilever.com)'
+  detecte_le: '2026-12-06'
+Valeo:
+  ats: workday
+  identifiant: valeo.wd3.myworkdayjobs.com/valeo_jobs
+  site_carriere: https://www.valeo.com/fr/carrieres/
+  careers_cfg: null
+  confiance: haute
+  detection: 'board non vérifié (trop de requêtes (429) : domaine mis de côté pour ce passage)'
+  detecte_le: '2026-12-08'
+Vallourec:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.vallourec.com/talent-room/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-08'
+Veepee:
+  ats: null
+  identifiant: null
+  site_carriere: https://careers.veepee.com/veepee-tech/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-13'
+Veltys:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.veltys.com/carriere/
+  careers_cfg: null
+  confiance: basse
+  detection: 'aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-14'
+Veolia:
+  ats: generic
+  identifiant: radancy
+  site_carriere: https://jobs.veolia.com/fr/saved-jobs
+  careers_cfg: https://jobs.veolia.com
+  confiance: moyenne
+  detection: signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-06'
+Verallia:
+  ats: generic
+  identifiant: successfactors
+  site_carriere: https://jobs.verallia.com/?locale=fr_FR
+  careers_cfg: null
+  confiance: moyenne
+  detection: ''
+  detecte_le: '2026-12-08'
+Vinci:
+  ats: generic
+  identifiant: radancy
+  site_carriere: https://jobs.vinci.com/en/search-jobs
+  careers_cfg: https://jobs.vinci.com
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-06'
+Vinted:
+  ats: greenhouse
+  identifiant: null
+  site_carriere: https://careers.vinted.com/fr?gh_src=xo3s2xe2teu&utm_source=vinted&utm_medium=web
+  careers_cfg: null
+  confiance: moyenne
+  detection: Greenhouse détecté sans identifiant ; signature trouvée seulement dans le code de la page
+  detecte_le: '2026-12-16'
+Vivendi:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; accès : certificat TLS refusé (www.vivendi.com) ; robots.txt (www.vivendi.com)'
+  detecte_le: '2026-12-08'
+Voodoo:
+  ats: ashby
+  identifiant: voodoo
+  site_carriere: https://voodoo.io/careers
+  careers_cfg: null
+  confiance: haute
+  detection: 'board vérifié : 100 offre(s) en ligne'
+  detecte_le: '2026-12-14'
+Warburg Pincus:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'site officiel inaccessible ou non vérifié ; page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (warburgpincus.com)'
+  detecte_le: '2026-12-12'
+Wendel:
+  ats: null
+  identifiant: null
+  site_carriere: null
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière introuvable ; 2 page(s) refusée(s) par un anti-robot (non contourné) ; accès : bloqué (www.wendelgroup.com)'
+  detecte_le: '2026-12-11'
+Withings:
+  ats: generic
+  identifiant: workable:withings
+  site_carriere: https://www.withings.com/en-us/pages/careers
+  careers_cfg: null
+  confiance: moyenne
+  detection: '2 page(s) refusée(s) par un anti-robot (non contourné) ; outil de recrutement protégé par un anti-robot : collecte directe impossible (passer par Consultor
+    / alertes) ; accès : bloqué (apply.workable.com)'
+  detecte_le: '2026-12-14'
+Worldline:
+  ats: generic
+  identifiant: successfactors:Worldline
+  site_carriere: https://jobs.worldline.com/search/?q=&locationsearch=&searchResultView=LIST
+  careers_cfg: null
+  confiance: haute
+  detection: ''
+  detecte_le: '2026-12-08'
+bioMérieux:
+  ats: null
+  identifiant: null
+  site_carriere: https://www.biomerieux.com/corp/en/candidates/working-at-biomerieux.html
+  careers_cfg: null
+  confiance: basse
+  detection: 'page carrière devinée (aucun lien trouvé) ; aucun outil ni liste d''offres détecté, pas de mention de candidature spontanée : ATS et mode laissés vides'
+  detecte_le: '2026-12-08'
