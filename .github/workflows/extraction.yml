@@ -45,6 +45,7 @@ jobs:
         run: |
           python scripts/test_lexique.py
           python scripts/test_signal_mbb.py
+          python scripts/test_note_fiche.py
           python scripts/test_robustesse.py
 
       - name: Reprendre le cache des pages

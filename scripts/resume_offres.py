@@ -31,3 +31,42 @@ for r in fiches:
         r.get("vue_a") or r.get("vue_le") or "", r.get("depart", ""), r.get("debut_tel_quel") or "", r.get("duree") or "",
         r.get("publiee") or "", r.get("entreprise", ""), (r.get("intitule") or "")[:110], r.get("lien", ""),
         r.get("extrait") or "(fiche non lue par le robot : ouvrir le lien)")))
+
+# Note d'après la fiche (scripts/note_fiche.py). Une fiche non lue n'a PAS de note : elle est « à lire », jamais écartée.
+from urllib.parse import urlsplit
+
+COPIES = ("iagora.com", "freehire.me", "simplyhired.", "talent.com", "jooble.", "ziprecruiter.", "stage.fr")
+
+
+def vu_ou(r):
+    """D'où vient le lien : l'employeur, Welcome to the Jungle (publié par l'employeur) ou une copie à remonter."""
+    h = urlsplit(r.get("lien") or "").netloc
+    if r.get("repris_du"):
+        return f"pas revu aujourd'hui (lecture du {r['repris_du']})"
+    if any(c in h for c in COPIES):
+        return "COPIE : trouver la page de l'employeur"
+    return "Welcome to the Jungle, présent aujourd'hui" if "welcometothejungle" in h else "site de l'employeur, présent aujourd'hui"
+
+
+def ligne(tag, *champs):
+    print(tag + " | " + " | ".join(str(c) for c in champs))
+
+
+lues = sorted((r for r in fiches if r.get("note_etat") == "lue"), key=lambda r: -(r.get("note_fiche") or 0))
+a_lire = sorted((r for r in fiches if r.get("note_etat") != "lue"),
+                key=lambda r: (r.get("note_priorite") or 2, tuple(-ord(c) for c in str(r.get("vue_a") or r.get("vue_le") or "")[:16])))
+print(f"=== NOTES : {len(lues)} fiches lues et notées, {len(a_lire)} à lire (sans note) ===")
+print("NOTE | NOTE SUR 100 | PREMIÈRE VUE | ENTREPRISE | INTITULÉ | LIEN | OÙ | POURQUOI")
+for r in lues:
+    ligne("NOTE", r.get("note_fiche"), r.get("vue_a") or r.get("vue_le") or "", r.get("entreprise", ""),
+          (r.get("intitule") or "")[:110], r.get("lien", ""), vu_ou(r), r.get("note_pourquoi", ""))
+print("À LIRE | PRIORITÉ | PREMIÈRE VUE | ENTREPRISE | INTITULÉ | LIEN | OÙ")
+for r in a_lire:
+    ligne("À LIRE", r.get("note_priorite") or 2, r.get("vue_a") or r.get("vue_le") or "", r.get("entreprise", ""),
+          (r.get("intitule") or "")[:110], r.get("lien", ""), vu_ou(r))
+
+ecartees = data.get("ecartees") or []
+print(f"=== ÉCARTÉES SUR L'INTITULÉ, FICHE NON LUE : {len(ecartees)} ===")
+print("ÉCARTÉE | MOTIF | ENTREPRISE | INTITULÉ | LIEN")
+for r in ecartees[:1500]:
+    ligne("ÉCARTÉE", r.get("selection", "")[6:], r.get("entreprise", ""), (r.get("intitule") or "")[:110], r.get("lien", ""))

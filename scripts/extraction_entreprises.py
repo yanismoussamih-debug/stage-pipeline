@@ -61,6 +61,7 @@ from pipeline.discover import Discoverer, Seed, find_signatures, load_seeds, nor
 from pipeline.fetch import DETAIL_MAX_AGE, Browser, Fetcher, Page, absolute, domain_key, host_of  # noqa: E402
 import base_publique as B  # noqa: E402
 import lexique as LX  # noqa: E402
+import note_fiche as NF  # noqa: E402
 import reprise as R  # noqa: E402
 import wttj as W  # noqa: E402
 import iagora as I  # noqa: E402
@@ -943,7 +944,7 @@ MISSIONS = re.compile(r"(?:vos|tes|les|nos)?\s*(?:principales\s+)?missions?\b|vo
                       r"what you.ll do|what you will do|your role|responsibilities|vous serez amen|vous participerez", re.I)
 
 
-def extrait(text: str, taille: int = 600) -> str:
+def extrait(text: str, taille: int = 900) -> str:
     """Le passage de l'annonce qui dit ce qu'on fait (missions), pour trier sans rouvrir chaque page."""
     t = re.sub(r"\s+", " ", text or "").strip()
     m = MISSIONS.search(t, min(200, len(t) // 4)) or MISSIONS.search(t)
@@ -995,7 +996,10 @@ def verdict(e: Employer, o: RawOffer) -> tuple[dict | None, str]:
     if cols["depart"] == "Non" and "déjà passé" in cols["depart_raison"]:
         return None, cols["depart_raison"]
     signal = max(0, min(100, e.signal - (ADJACENT_MALUS if role == "Adjacent" else 0)))
-    return {"entreprise": e.name, "categorie": e.categorie, "signal": signal, "role": role, "intitule": title,
+    nf = NF.note_fiche(e.name, title, text)
+    return {"note_fiche": nf.note, "note_etat": nf.etat, "note_priorite": nf.priorite, "note_pourquoi": nf.pourquoi,
+            "repris_du": (o.extra or {}).get("repris_du") or "",
+            "entreprise": e.name, "categorie": e.categorie, "signal": signal, "role": role, "intitule": title,
             "lieu": lieu if lieu != "non indiqué" else "non indiqué (à vérifier)", "publiee": o.published, "lien": o.url,
             "ats": o.ats or e.ats or "", "texte_lu": bool(text.strip()), "note": note or "", "duree": dur,
             "extrait": extrait(text), **cols}, ""
@@ -1449,7 +1453,7 @@ def main() -> None:
             if internship and lieu is not None:
                 everything.append({"entreprise": e.name, "categorie": e.categorie, "intitule": o.title, "lieu": lieu,
                                    "publiee": o.published, "lien": o.url,
-                                   "selection": "Oui" if row is not None else f"Non : {why}"})
+                                   "selection": "Oui" if row is not None else f"Non : {why}", "texte_lu": bool((o.text or "").strip())})
             c = coverage.setdefault(e.name, {"annonces": 0}) if e.categorie != B.CATEGORIE else {}
             c["stages_idf"] = c.get("stages_idf", 0) + int(internship and lieu is not None)
             c["retenues"] = c.get("retenues", 0) + int(row is not None)
@@ -1489,8 +1493,11 @@ def main() -> None:
         fetcher.close()
 
     write_xlsx(final, everything, coverage)
+    # stages écartés sur leur intitulé, sans que la fiche ait été lue : écrits dans le journal, pour voir les trous du filet
+    ecartees = [r for r in everything if not r.get("texte_lu") and re.match(
+        r"Non : (?:rôle hors|hors périmètre|hors practice|hors cible|intitulé vague)", r["selection"])]
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps({"offres": final, "couverture": coverage}, ensure_ascii=False, default=str, indent=1),
+    OUT_JSON.write_text(json.dumps({"offres": final, "couverture": coverage, "ecartees": ecartees}, ensure_ascii=False, default=str, indent=1),
                         encoding="utf-8")
     lus = sum(c.get("statut") in ("lu", "JobTeaser seul", "WTTJ seul", "base publique seule")
               or str(c.get("statut")).startswith("repris") for c in coverage.values())
