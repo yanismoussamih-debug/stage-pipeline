@@ -87,6 +87,15 @@ PRIO1 = _rx(r"strat[ea]g\w*", r"startegy", r"chief of staff", r"bras droit", r"r
             r"pilotage", r"plan", r"\bveille\b", r"visiting associate", r"\btrainee\b", r"direction generale")
 
 
+# adresse d'une page d'accueil ou d'une liste d'offres : le texte lu est celui du site, pas celui de la fiche
+PAGE_LISTE = _rx(r"/accueil\.aspx/?(?:\?|$)", r"/careersite/\d+/home/?(?:\?|$)")
+
+
+def page_de_liste(lien: str | None) -> bool:
+    """Vrai si le lien mène à la page d'accueil du site carrière (Talentsoft, Cornerstone), commune à toutes ses offres."""
+    return bool(PAGE_LISTE.search((lien or "").lower()))
+
+
 class Note(NamedTuple):
     note: int | None
     etat: str       # « lue » ou « à lire »

@@ -996,13 +996,14 @@ def verdict(e: Employer, o: RawOffer) -> tuple[dict | None, str]:
     if cols["depart"] == "Non" and "déjà passé" in cols["depart_raison"]:
         return None, cols["depart_raison"]
     signal = max(0, min(100, e.signal - (ADJACENT_MALUS if role == "Adjacent" else 0)))
-    nf = NF.note_fiche(e.name, title, text)
+    lu = "" if NF.page_de_liste(o.url) else text  # le texte d'une page d'accueil n'est pas celui de la fiche : pas de note
+    nf = NF.note_fiche(e.name, title, lu)
     return {"note_fiche": nf.note, "note_etat": nf.etat, "note_priorite": nf.priorite, "note_pourquoi": nf.pourquoi,
             "repris_du": (o.extra or {}).get("repris_du") or "",
             "entreprise": e.name, "categorie": e.categorie, "signal": signal, "role": role, "intitule": title,
             "lieu": lieu if lieu != "non indiqué" else "non indiqué (à vérifier)", "publiee": o.published, "lien": o.url,
-            "ats": o.ats or e.ats or "", "texte_lu": bool(text.strip()), "note": note or "", "duree": dur,
-            "extrait": extrait(text), **cols}, ""
+            "ats": o.ats or e.ats or "", "texte_lu": bool(lu.strip()), "note": note or "", "duree": dur,
+            "extrait": extrait(lu), **cols}, ""
 
 
 def add_wttj(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverage: dict[str, dict], fetcher) -> None:

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from note_fiche import note_fiche  # noqa: E402
+from note_fiche import note_fiche, page_de_liste  # noqa: E402
 
 REMPLI = " Stage conventionné de six mois au siège, gratification selon le niveau d'études, restaurant d'entreprise, équipe à taille humaine." * 3
 CASES = [  # entreprise, intitulé, texte, note mini, note maxi
@@ -55,7 +55,16 @@ def main() -> int:
     if note_fiche("Boîte Inconnue", "stage strategie h f", "").priorite != 1:
         bad += 1
         print("ÉCHEC : un intitulé de stratégie non lu doit être à lire d'abord")
-    total = len(CASES) + 4
+    # page d'accueil d'un site carrière : ce n'est pas la fiche
+    liens = (("https://amf-career.talent-soft.com/accueil.aspx", True), ("https://cnp-recrute.talent-soft.com/accueil.aspx/", True),
+             ("https://afd.csod.com/ux/ats/careersite/5/home?c=afd", True),
+             ("https://amf-career.talent-soft.com/offre-de-emploi/emploi-stage-direction_847.aspx", False),
+             ("https://afd.csod.com/ux/ats/careersite/5/home/requisition/123?c=afd", False))
+    for lien, attendu in liens:
+        if page_de_liste(lien) != attendu:
+            bad += 1
+            print(f"ÉCHEC page de liste : {lien}")
+    total = len(CASES) + 4 + len(liens)
     print(f"{total - bad}/{total} cas conformes")
     return 1 if bad else 0
 
