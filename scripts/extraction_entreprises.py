@@ -1125,6 +1125,17 @@ def recent(day: str | None, days: int) -> bool:
         return False
 
 
+NAV_BLOQUE = "bloqué "  # devant la date : le site a figé le navigateur, il n'était pas seulement vide
+
+
+def nav_a_sauter(note: str | None, derniere: dict | None) -> bool:
+    """Site à ne pas rouvrir au navigateur pendant quelques jours. Un site lu avec succès ces derniers jours est rouvert
+    même s'il a répondu vide une fois : une seule réponse vide faisait perdre une semaine de lecture."""
+    if (note or "").startswith(NAV_BLOQUE):
+        return recent(note[len(NAV_BLOQUE):], NAV_EMPTY_DAYS)
+    return recent(note, NAV_EMPTY_DAYS) and not R.recente(derniere, TODAY)
+
+
 def add_public_base(emps: list[Employer], raw: list[tuple[Employer, RawOffer]], coverage: dict[str, dict]) -> None:
     """Base publique job-board-data (voir scripts/base_publique.py) : offres des employeurs de la liste que notre robot
     n'a pas pu lire aujourd'hui, et offres des entreprises absentes de la liste. Aucune requête réseau."""
@@ -1251,7 +1262,8 @@ def main() -> None:
                     retry.append(e)
                 record(e, offers, how, err, n, len(emps))
         nav_empty = json.loads(NAV_EMPTY.read_text(encoding="utf-8")) if NAV_EMPTY.exists() else {}
-        skipped = [e for e in retry if recent(nav_empty.get(e.name), NAV_EMPTY_DAYS)]
+        last_good = R.charger(LAST_GOOD)
+        skipped = [e for e in retry if nav_a_sauter(nav_empty.get(e.name), last_good.get(e.name))]
         retry = [e for e in retry if e not in skipped]
         if skipped:
             print(f"  navigateur : {len(skipped)} site(s) restés vides au navigateur il y a moins de {NAV_EMPTY_DAYS} jours, "
@@ -1320,7 +1332,7 @@ def main() -> None:
                 if not blocked or current is None:
                     break
                 stuck += 1
-                nav_empty[current.name] = TODAY.isoformat()  # revu dans une semaine
+                nav_empty[current.name] = NAV_BLOQUE + TODAY.isoformat()  # revu dans une semaine
                 todo_nav = [x for x in todo_nav if x is not current]
                 print(f"  navigateur bloqué plus de {nav_wait / 60:.0f} min sur {current.name} : site sauté, "
                       f"{len(todo_nav)} site(s) encore à relire", flush=True)

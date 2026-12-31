@@ -162,6 +162,17 @@ def microdata(tree: HTMLParser, prop: str) -> str | None:
     return value.strip() or None
 
 
+def microdata_description(tree: HTMLParser) -> str:
+    """Tous les blocs « description » de la fiche : certains sites (SuccessFactors) la découpent, et le premier bloc ne
+    contient que la présentation de l'entreprise, pas les missions."""
+    blocs: list[str] = []
+    for node in tree.css('[itemprop="description"]'):
+        texte = (node.attributes.get("content") or html_to_text(node.html) or "").strip()
+        if texte and not any(texte in b for b in blocs):
+            blocs = [b for b in blocs if b not in texte] + [texte]
+    return "\n".join(blocs)
+
+
 def detail_from_page(page: Page) -> dict[str, Any]:
     """Titre, lieu, date, contrat et texte d'une page d'offre : JSON-LD, sinon microdonnées, sinon HTML."""
     posting = jsonld_jobposting(page.text) or {}
@@ -174,7 +185,7 @@ def detail_from_page(page: Page) -> dict[str, Any]:
     if not location:
         parts = [microdata(tree, p) for p in ("addressLocality", "postalCode", "addressRegion", "addressCountry")]
         location = ", ".join(p for p in parts if p) or None
-    description = html_to_text(posting.get("description")) or (microdata(tree, "description") or "")
+    description = html_to_text(posting.get("description")) or microdata_description(tree)
     return {
         "title": html.unescape(str(posting.get("title") or microdata(tree, "title") or h1)).strip(),
         "location": location,

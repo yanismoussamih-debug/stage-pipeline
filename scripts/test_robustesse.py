@@ -135,6 +135,18 @@ verifie("iAgora : la date de publication n'est pas prise pour la date de début"
 verifie("début écrit dans l'intitulé : il prime sur le texte",
         X.start_columns("Internship as of February 2027", "Internship start date: October 2026.")["depart"] == "Oui"
         and X.start_columns("Internship - Strategy", "Internship start date: September 2027.")["depart"] == "Non")
+# site vide une seule fois au navigateur, et fiche découpée en plusieurs blocs
+hier, vieux = (X.TODAY - timedelta(days=1)).isoformat(), (X.TODAY - timedelta(days=9)).isoformat()
+verifie("site lu d'habitude, vide une fois : rouvert au navigateur", not X.nav_a_sauter(hier, {"jour": hier, "offres": []}))
+verifie("site toujours vide : laissé une semaine, puis revu", X.nav_a_sauter(hier, None) and not X.nav_a_sauter(vieux, None))
+verifie("site qui fige le navigateur : laissé une semaine même s'il a été lu",
+        X.nav_a_sauter(X.NAV_BLOQUE + hier, {"jour": hier, "offres": []}))
+BLOCS = ("<html><body><h1>Stage transformation</h1>" + "".join(f'<span itemprop="description"><p>{t}</p></span>' for t in (
+    "Who we are. " * 30, "Missions : construire le plan de transformation. " * 8)) + "</body></html>")
+f.client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=BLOCS, headers={"content-type": "text/html"})))
+f._robots["https://blocs.fr"] = None
+verifie("fiche en plusieurs blocs : les missions sont lues, pas seulement la présentation",
+        "plan de transformation" in X.detail_from_page(f.get("https://blocs.fr/o/1"))["text"])
 # zones de recherche
 ligne = lambda titre, lieu, cab=None: X.verdict(  # noqa: E731
     X.Employer("Oliver Wyman", "Conseil", 80, cabinet=cab), RawOffer("Site", titre, "https://o.fr/1", location=lieu, text="x" * 400))
